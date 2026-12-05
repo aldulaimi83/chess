@@ -2,41 +2,301 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Play Checkers Online Free vs AI or Friends | Youooo Games</title>
-  <meta name="description" content="Play checkers online free with no signup. Challenge AI, play local two-player checkers, or create an online room with friends." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Play Checkers Online Free vs Computer or a Friend | Youooo Games</title>
+  <meta name="description" content="Play checkers (draughts) online free against the computer on three levels or a friend on the same device. Forced captures, multi-jumps and kings. No signup." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://game.youooo.com/checkers.html" />
+  <meta name="theme-color" content="#f8f2e8" />
+  <meta property="og:title" content="Checkers — Play Free Online | Youooo Games" />
+  <meta property="og:description" content="Classic checkers against the computer or a friend. Free, no signup." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://game.youooo.com/checkers.html" />
   <link rel="icon" href="youooo_logo.png" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="arcade.css?v=1" />
+  <style>
+    .cb-wrap { width: 100%; max-width: 600px; }
+    .cb-player { display: flex; align-items: center; justify-content: space-between; padding: 6px 4px; font-weight: 700; }
+    .cb-player.turn .who::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--teal); margin-right: 7px; box-shadow: 0 0 0 4px rgba(43,168,155,.2); }
+    .cb-player .count { color: var(--muted); font-size: .9rem; }
+    .board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 6px solid #5b3a24; box-shadow: 0 10px 30px rgba(69,49,28,.18); }
+    .sq { position: relative; border: 0; padding: 0; min-width: 0; min-height: 0; aspect-ratio: 1; display: grid; place-items: center; cursor: pointer; }
+    .sq.l { background: #ecd8b6; cursor: default; } .sq.d { background: #7a5236; }
+    .sq.last { background: #9b7a3c; }
+    .sq.sel { box-shadow: inset 0 0 0 4px #ffe066; }
+    .sq.must::before { content: ''; position: absolute; inset: 8%; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255,224,102,.75); }
+    .sq.hint::after { content: ''; position: absolute; width: 32%; height: 32%; border-radius: 50%; background: rgba(255,224,102,.7); }
+    .pc { width: 78%; height: 78%; border-radius: 50%; display: grid; place-items: center; pointer-events: none; font-size: clamp(14px, 4.5vw, 28px); transition: transform .15s; }
+    .pc.r { background: radial-gradient(circle at 35% 30%, #ff8a8a, #d62828 55%, #8f1414); box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), 0 3px 4px rgba(0,0,0,.35); color: #ffe7a3; }
+    .pc.w { background: radial-gradient(circle at 35% 30%, #ffffff, #e9e4da 55%, #b9b0a1); box-shadow: inset 0 -4px 0 rgba(0,0,0,.18), 0 3px 4px rgba(0,0,0,.35); color: #b07a00; }
+    .pc::after { content: ''; position: absolute; width: 50%; height: 50%; border-radius: 50%; border: 2px solid rgba(0,0,0,.12); }
+    .sq.sel .pc { transform: scale(1.08); }
+    .cb-status { margin: 0 0 10px; font-weight: 800; font-size: 1.05rem; }
+    .cb-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cb-btns .ag-btn { padding: 10px; font-size: .92rem; }
+    .ag-stage { flex-direction: column; }
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"VideoGame","name":"Youooo Checkers","url":"https://game.youooo.com/checkers.html","description":"Classic checkers against the computer or a friend, with forced captures, multi-jumps and kings.","genre":["Board game","Strategy"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Youooo Games"}}
+  </script>
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3c95568bc0b4d2382a4e6c5a51c4242"}'></script>
 </head>
-<body class="seo-landing-body">
-  <main class="game-seo-page checkers-seo">
-    <a class="seo-logo-link" href="index.html"><img src="youooo_logo.png" alt="Youooo Games" /></a>
-    <article class="game-seo-card">
-      <p class="seo-eyebrow">Free Online Checkers</p>
-      <h1>Play Checkers Online Free with No Signup</h1>
-      <p>
-        Play checkers online free in your browser. Youooo Checkers includes AI mode, local two-player mode,
-        and online rooms for playing classic draughts with friends.
-      </p>
-      <p>
-        This free checkers game is built for quick matches, easy controls, and mobile-friendly play. Practice jumps,
-        captures, kings, and strategy without installing anything.
-      </p>
-      <ul>
-        <li>Play checkers online free no signup.</li>
-        <li>AI, local, and online room modes.</li>
-        <li>Classic checkers gameplay in the browser.</li>
-      </ul>
-      <a class="seo-play-button" href="classic-games.html#checkers">Play Checkers Now</a>
-      <nav class="seo-related-links" aria-label="Other games">
-        <a href="chess.html">Chess</a>
-        <a href="gems-crush.html">Gems Crush</a>
-      </nav>
-    </article>
+<body>
+  <header class="ag-bar">
+    <a class="ag-back" href="games.html">← Games</a>
+    <h1 class="ag-title">⛀ Checkers</h1>
+    <div class="ag-stats">
+      <div class="ag-stat"><small>Wins</small><b id="sW">0</b></div>
+      <div class="ag-stat"><small>Draws</small><b id="sD">0</b></div>
+      <div class="ag-stat"><small>Losses</small><b id="sL">0</b></div>
+    </div>
+    <div class="ag-controls">
+      <button class="ag-icon" id="soundBtn" type="button"></button>
+      <button class="ag-icon" id="newBtn" type="button" aria-label="New game" title="New game">＋</button>
+    </div>
+  </header>
+
+  <main class="ag-main">
+    <section class="ag-stage" aria-label="Checkers board">
+      <div class="cb-wrap">
+        <div class="cb-player" id="topBar"><span class="who" id="topName">Computer</span><span class="count" id="topCount"></span></div>
+        <div class="board" id="board"></div>
+        <div class="cb-player" id="botBar"><span class="who" id="botName">You</span><span class="count" id="botCount"></span></div>
+      </div>
+      <div class="ag-overlay" id="overlay" hidden></div>
+    </section>
+    <aside class="ag-side">
+      <div class="ag-card">
+        <p class="cb-status" id="status">Red to move</p>
+        <div class="cb-btns">
+          <button class="ag-btn ghost" id="undoBtn" type="button">↶ Undo</button>
+          <button class="ag-btn ghost" id="hintBtn" type="button">💡 Hint</button>
+        </div>
+      </div>
+      <div class="ag-card">
+        <h2>Rules</h2>
+        <ul>
+          <li>Pieces move one square diagonally forward. Red moves first.</li>
+          <li>Jump over an opponent's piece to capture it. <b>Captures are mandatory</b>, and you must keep jumping if you can.</li>
+          <li>Reach the far row to become a ♛ king, which moves forward and backward.</li>
+          <li>Win by capturing or blocking all of your opponent's pieces.</li>
+        </ul>
+      </div>
+      <div class="ag-card">
+        <h2>More games</h2>
+        <div class="ag-more"><a href="chess.html">Chess</a><a href="mesopotamia-mahjong.html">Mahjong</a><a href="gems-crush.html">Gems Crush</a><a href="snake.html">Snake</a><a href="games.html">All games</a></div>
+      </div>
+    </aside>
   </main>
+
+  <section class="ag-about">
+    <div class="ag-card">
+      <h2>Play checkers online free</h2>
+      <p>Play classic checkers (English draughts) in your browser against the computer on Easy, Medium or Hard, or with a friend on the same device. Forced captures, multi-jump chains and kings follow the standard rules. Your game saves automatically.</p>
+    </div>
+  </section>
+
+  <script src="arcade.js?v=1"></script>
+  <script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    const boardEl = $('board'), overlayEl = $('overlay');
+    Arcade.bindSoundButton($('soundBtn'));
+    const LEVELS = { easy: { depth: 2, noise: 1.5 }, medium: { depth: 5, noise: .2 }, hard: { depth: 8, noise: 0 } };
+    let cfg = Arcade.store.get('checkers_cfg', { mode: 'ai', level: 'medium', side: 'r' });
+    // board: 64 cells, null | {c:'r'|'w', k:bool}. Red starts at the bottom (rows 5-7) and moves up.
+    let B, turn, history, path, selected, over, thinking, quiet, hint, gen = 0, lastMove = null;
+
+    const other = c => c === 'r' ? 'w' : 'r';
+    const dark = i => (Math.floor(i / 8) + i % 8) % 2 === 1;
+    function initial() { const b = new Array(64).fill(null); for (let i = 0; i < 64; i++) if (dark(i)) { const r = Math.floor(i / 8); if (r < 3) b[i] = { c: 'w', k: false }; if (r > 4) b[i] = { c: 'r', k: false }; } return b; }
+    const copy = b => b.map(p => p ? { ...p } : null);
+
+    // Moves: {path:[from, ..., to], caps:[...], crown:bool}
+    function dirs(p) { const f = p.c === 'r' ? -1 : 1; return p.k ? [[-1, -1], [-1, 1], [1, -1], [1, 1]] : [[f, -1], [f, 1]]; }
+    function jumpsFrom(b, i, p, pathSoFar, caps, out) {
+      const r = Math.floor(i / 8), c = i % 8; let found = false;
+      for (const [dr, dc] of dirs(p)) {
+        const mr = r + dr, mc = c + dc, tr = r + 2 * dr, tc = c + 2 * dc;
+        if (tr < 0 || tr > 7 || tc < 0 || tc > 7) continue;
+        const mid = mr * 8 + mc, to = tr * 8 + tc;
+        if (!b[mid] || b[mid].c === p.c || b[to] || caps.includes(mid)) continue;
+        found = true;
+        const crown = !p.k && (tr === 0 || tr === 7);
+        if (crown) { out.push({ path: [...pathSoFar, to], caps: [...caps, mid], crown: true }); continue; }   // crowning ends the move
+        const nb = copy(b); nb[to] = nb[pathSoFar[0]]; nb[pathSoFar[0]] = null;
+        jumpsFrom(nb, to, p, [...pathSoFar, to], [...caps, mid], out);
+      }
+      if (!found && caps.length) out.push({ path: pathSoFar, caps, crown: false });
+    }
+    function genMoves(b, col) {
+      const jumps = [], steps = [];
+      for (let i = 0; i < 64; i++) {
+        const p = b[i]; if (!p || p.c !== col) continue;
+        jumpsFrom(b, i, p, [i], [], jumps);
+        if (jumps.length) continue;
+        const r = Math.floor(i / 8), c = i % 8;
+        for (const [dr, dc] of dirs(p)) { const tr = r + dr, tc = c + dc; if (tr < 0 || tr > 7 || tc < 0 || tc > 7) continue; const to = tr * 8 + tc; if (!b[to]) steps.push({ path: [i, to], caps: [], crown: !p.k && (tr === 0 || tr === 7) }); }
+      }
+      return jumps.length ? jumps : steps;
+    }
+    function applyMove(b, m) {
+      const nb = copy(b), from = m.path[0], to = m.path[m.path.length - 1];
+      nb[to] = nb[from]; if (from !== to) nb[from] = null;
+      m.caps.forEach(i => { nb[i] = null; });
+      if (m.crown) nb[to].k = true;
+      return nb;
+    }
+    function evalBoard(b, col) {
+      let s = 0;
+      for (let i = 0; i < 64; i++) {
+        const p = b[i]; if (!p) continue;
+        const r = Math.floor(i / 8), c = i % 8;
+        let v = p.k ? 175 : 100;
+        if (!p.k) v += (p.c === 'r' ? 7 - r : r) * 3;               // advancement
+        if (c >= 2 && c <= 5 && r >= 2 && r <= 5) v += 6;          // centre
+        if (!p.k && (p.c === 'r' ? r === 7 : r === 0)) v += 8;      // back-row guard
+        s += p.c === col ? v : -v;
+      }
+      return s;
+    }
+    function negamax(b, col, depth, alpha, beta) {
+      const ms = genMoves(b, col);
+      if (!ms.length) return -10000 - depth;
+      if (depth === 0) { if (ms[0].caps.length) depth = 1; else return evalBoard(b, col); }   // finish forced captures
+      let best = -Infinity;
+      ms.sort((x, y) => y.caps.length - x.caps.length);
+      for (const m of ms) { const v = -negamax(applyMove(b, m), other(col), depth - 1, -beta, -alpha); if (v > best) best = v; if (v > alpha) alpha = v; if (alpha >= beta) break; }
+      return best;
+    }
+    function bestMove(b, col, lvl) {
+      const ms = genMoves(b, col); if (ms.length === 1) return ms[0];
+      const scored = ms.map(m => ({ m, v: -negamax(applyMove(b, m), other(col), lvl.depth - 1, -Infinity, Infinity) + (Math.random() - .5) * lvl.noise * 100 }));
+      scored.sort((x, y) => y.v - x.v); return scored[0].m;
+    }
+
+    // ---------- Game flow ----------
+    const key = () => B.map(p => p ? p.c + (p.k ? 'K' : '') : '.').join('') + turn;
+    function newGame(save = true) { B = initial(); turn = 'r'; history = []; path = []; selected = null; over = null; thinking = false; quiet = 0; hint = null; lastMove = null; gen++; if (save) persist(); render(); maybeAi(); }
+    function persist() { Arcade.store.set('checkers_game', over ? null : { cfg, history: history.map(h => h.m) }); }
+    function restore() {
+      const s = Arcade.store.get('checkers_game', null); if (!s || !s.history || !s.history.length) return false;
+      cfg = s.cfg; newGame(false);
+      for (const m of s.history) { const legal = genMoves(B, turn).find(x => x.path.join() === m.path.join()); if (!legal) break; doMove(legal, true); }
+      render(); maybeAi(); return true;
+    }
+    function doMove(m, silent) {
+      history.push({ m, B: copy(B), turn, quiet });
+      B = applyMove(B, m); quiet = m.caps.length || m.crown ? 0 : quiet + 1; lastMove = m;
+      turn = other(turn); path = []; selected = null; hint = null;
+      if (!silent) Arcade.play(m.crown ? 'level' : m.caps.length ? 'capture' : 'move');
+      const ms = genMoves(B, turn);
+      if (!ms.length) end(other(turn), (B.some(p => p && p.c === turn) ? 'no moves left' : 'all pieces captured'), silent);
+      else if (quiet >= 80) end(null, '40 moves without a capture', silent);
+      persist();
+    }
+    function end(winner, reason, silent) {
+      over = { winner, reason };
+      if (cfg.mode === 'ai' && !silent) { const s = Arcade.store.get('checkers_stats', { w: 0, d: 0, l: 0 }); s[winner === null ? 'd' : winner === cfg.side ? 'w' : 'l']++; Arcade.store.set('checkers_stats', s); }
+      persist();
+      if (silent) return;
+      Arcade.play(winner && cfg.mode === 'ai' && winner !== cfg.side ? 'over' : 'win');
+      const name = c => c === 'r' ? 'Red' : 'White';
+      let title = winner ? name(winner) + ' wins' : 'Draw';
+      if (cfg.mode === 'ai' && winner) title = winner === cfg.side ? 'You win! 🎉' : 'Computer wins';
+      setTimeout(() => Arcade.overlay(overlayEl, `<h2>${title}</h2><p>${reason[0].toUpperCase() + reason.slice(1)}</p><div class="ag-actions"><button class="ag-btn" data-act="again">Play again</button><button class="ag-btn ghost" data-act="setup">Change settings</button><button class="ag-btn ghost" data-act="close">Review the board</button></div>`), 450);
+    }
+    function maybeAi() {
+      if (over || cfg.mode !== 'ai' || turn === cfg.side) return;
+      thinking = true; render(); const g0 = gen;
+      setTimeout(() => {
+        if (g0 !== gen) return;
+        const m = bestMove(B, turn, LEVELS[cfg.level]);
+        setTimeout(() => { if (g0 !== gen) return; thinking = false; doMove(m); render(); maybeAi(); }, 250);
+      }, 300);
+    }
+    function humanTurn() { return !over && !thinking && (cfg.mode === 'friend' || turn === cfg.side); }
+
+    function click(i) {
+      if (!humanTurn() || !dark(i)) return;
+      const ms = genMoves(B, turn);
+      if (path.length) {
+        const cont = ms.filter(m => m.path.slice(0, path.length).join() === path.join() && m.path[path.length] === i);
+        if (cont.length) {
+          path = [...path, i];
+          const done = cont.find(m => m.path.length === path.length);
+          if (done && cont.length === 1) { doMove(done); render(); maybeAi(); return; }
+          if (done) { doMove(done); render(); maybeAi(); return; }
+          Arcade.play('capture'); render(); return;          // mid multi-jump: keep going
+        }
+        if (path.length > 1) { Arcade.toast('Keep jumping — you must finish the capture'); return; }
+      }
+      if (B[i] && B[i].c === turn && ms.some(m => m.path[0] === i)) { path = [i]; selected = i; Arcade.play('tap'); }
+      else if (B[i] && B[i].c === turn) { Arcade.toast(ms[0].caps.length ? 'A capture is available — you must take it' : 'That piece can\'t move'); path = []; selected = null; }
+      else { path = []; selected = null; }
+      render();
+    }
+    function undo() {
+      if (!history.length) return; gen++; thinking = false;
+      let n = cfg.mode === 'ai' ? (turn === cfg.side ? 2 : 1) : 1; n = Math.min(n, history.length);
+      if (over) over = null, Arcade.overlay(overlayEl, null);
+      let h; for (let k = 0; k < n; k++) h = history.pop();
+      B = h.B; turn = h.turn; quiet = h.quiet; path = []; selected = null; hint = null; lastMove = history.length ? history[history.length - 1].m : null;
+      persist(); render(); maybeAi();
+    }
+    function showHint() { if (!humanTurn()) return; const m = bestMove(B, turn, { depth: 6, noise: 0 }); hint = m; path = [m.path[0]]; selected = m.path[0]; render(); }
+
+    function setup() {
+      const seg = (k, opts) => `<div class="ag-seg">${opts.map(([v, l]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${cfg[k] === v}">${l}</button>`).join('')}</div>`;
+      Arcade.overlay(overlayEl, `<h2>New game</h2><p style="margin-bottom:8px">Opponent</p>${seg('mode', [['ai', '🤖 Computer'], ['friend', '👥 Friend']])}
+        <div id="aiOpts" ${cfg.mode === 'ai' ? '' : 'hidden'}><p style="margin-bottom:8px">Difficulty</p>${seg('level', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']])}
+        <p style="margin-bottom:8px">Play as</p>${seg('side', [['r', '🔴 Red (first)'], ['w', '⚪ White']])}</div>
+        <div class="ag-actions"><button class="ag-btn" data-act="start">Start game</button></div>`);
+    }
+    overlayEl.addEventListener('click', e => {
+      const s = e.target.closest('[data-k]');
+      if (s) { cfg[s.dataset.k] = s.dataset.v; overlayEl.querySelectorAll(`[data-k="${s.dataset.k}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === s))); const ao = $('aiOpts'); if (ao) ao.hidden = cfg.mode !== 'ai'; Arcade.play('tap'); return; }
+      const a = e.target.closest('[data-act]'); if (!a) return;
+      if (a.dataset.act === 'start' || a.dataset.act === 'again') { Arcade.store.set('checkers_cfg', cfg); Arcade.overlay(overlayEl, null); Arcade.recordPlay('checkers'); newGame(); }
+      if (a.dataset.act === 'setup') setup();
+      if (a.dataset.act === 'close') Arcade.overlay(overlayEl, null);
+    });
+    $('newBtn').onclick = setup; $('undoBtn').onclick = undo; $('hintBtn').onclick = showHint;
+    boardEl.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) click(+b.dataset.i); });
+
+    function render() {
+      const flip = cfg.mode === 'ai' && cfg.side === 'w';
+      const ms = (!over && humanTurn()) ? genMoves(B, turn) : [];
+      const targets = path.length ? ms.filter(m => m.path.slice(0, path.length).join() === path.join() && m.path.length > path.length).map(m => m.path[path.length]) : [];
+      const must = !path.length && ms.length && ms[0].caps.length ? new Set(ms.map(m => m.path[0])) : new Set();
+      const lastSet = new Set(lastMove ? lastMove.path : []);
+      let html = '';
+      for (let k = 0; k < 64; k++) {
+        const i = flip ? 63 - k : k, p = (path.length > 1 && i === path[path.length - 1]) ? B[path[0]] : (path.length > 1 && i === path[0] ? null : B[i]);
+        const cls = ['sq', dark(i) ? 'd' : 'l'];
+        if (lastSet.has(i)) cls.push('last'); if (i === selected || (path.length > 1 && i === path[path.length - 1])) cls.push('sel');
+        if (must.has(i)) cls.push('must'); if (targets.includes(i) || (hint && path.length === 1 && i === hint.path[1])) cls.push('hint');
+        html += `<button class="${cls.join(' ')}" data-i="${i}" aria-label="square ${i}${p ? (p.c === 'r' ? ' red' : ' white') + (p.k ? ' king' : '') : ''}">${p ? `<span class="pc ${p.c}">${p.k ? '♛' : ''}</span>` : ''}</button>`;
+      }
+      boardEl.innerHTML = html;
+      const bottom = flip ? 'w' : 'r', top = other(bottom);
+      const label = c => cfg.mode === 'ai' ? (c === cfg.side ? 'You' : `Computer (${cfg.level})`) : (c === 'r' ? 'Red' : 'White');
+      const count = c => { const n = B.filter(p => p && p.c === c).length, k = B.filter(p => p && p.c === c && p.k).length; return `${n} pieces${k ? ` · ${k} ♛` : ''}`; };
+      $('topName').textContent = (top === 'r' ? '🔴 ' : '⚪ ') + label(top); $('botName').textContent = (bottom === 'r' ? '🔴 ' : '⚪ ') + label(bottom);
+      $('topCount').textContent = count(top); $('botCount').textContent = count(bottom);
+      $('topBar').classList.toggle('turn', !over && turn === top); $('botBar').classList.toggle('turn', !over && turn === bottom);
+      const name = turn === 'r' ? 'Red' : 'White';
+      $('status').textContent = over ? (over.winner ? (over.winner === 'r' ? 'Red' : 'White') + ' wins — ' + over.reason : 'Draw — ' + over.reason)
+        : thinking ? 'Computer is thinking…' : (cfg.mode === 'ai' ? (turn === cfg.side ? 'Your move' : 'Computer to move') : name + ' to move') + (must.size ? ' — capture available!' : '') + (path.length > 1 ? ' — keep jumping!' : '');
+      const s = Arcade.store.get('checkers_stats', { w: 0, d: 0, l: 0 }); $('sW').textContent = s.w; $('sD').textContent = s.d; $('sL').textContent = s.l;
+      $('undoBtn').disabled = !history.length;
+    }
+
+    B = initial(); turn = 'r'; history = []; path = []; quiet = 0;
+    if (!restore()) { render(); setup(); }
+    window.__ck = { get over() { return over; }, get turn() { return turn; }, get thinking() { return thinking; }, moves: () => genMoves(B, turn).map(m => ({ path: m.path, caps: m.caps.length })), click, count: c => B.filter(p => p && p.c === c).length, kings: () => B.filter(p => p && p.k).length, setCfg: c => { cfg = c; }, newGame, undo, setBoard: (b, t) => { B = b; turn = t; render(); } };
+  })();
+  </script>
 </body>
 </html>

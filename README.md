@@ -1,82 +1,34 @@
 # Youooo Games
 
-Youooo Games is a static browser-gaming platform published at [game.youooo.com](https://game.youooo.com). It combines an original dashboard interface with eleven playable games and remains compatible with GitHub Pages.
+Youooo Games is a static browser-gaming platform published at [game.youooo.com](https://game.youooo.com). Every game is a self-contained page that runs on GitHub Pages with no build step and no external game libraries.
 
 ## Platform pages
 
-- `index.html` — platform home
-- `dashboard.html` — local player progress, favorites, and activity
-- `games.html` — searchable and filterable game library
-- `leaderboards.html` — clearly labeled demonstration leaderboards
-- `achievements.html` — achievement progress stored on the current device
-- `rewards.html` — seven-day demonstration reward calendar
-- `admin.html` — safe front-end administration prototype
-- `classic-games.html` — preserved playable hub for Chess, Checkers, Gems Crush, Snake, and Merge Fruit
+- `index.html` — home
+- `games.html` — searchable game library
+- `dashboard.html` — local progress, favorites and recent activity
+- `achievements.html` — achievements stored on the current device
 
-Shared platform presentation and behavior live in `platform.css` and `platform.js`. The older game hub continues to use `style.css`, `script.js`, `leaderboard.js`, `snake-extra.js`, `merge-fruit-extra.js`, and `gems-upgrade.js`.
+Shared platform code lives in `platform.css` and `platform.js`.
 
-## Games and routes
+## Games
 
-| Game | Play route |
-| --- | --- |
-| Chess | `classic-games.html#chess` |
-| Checkers | `classic-games.html#checkers` |
-| Gems Crush | `classic-games.html#gems-crush` |
-| Snake | `classic-games.html#snake` |
-| Merge Fruit | `classic-games.html#merge-fruit` |
-| Mesopotamia Mahjong | `mesopotamia-mahjong.html` |
-| Stickman Escape | `stickman-escape.html` |
-| Stickman Arena | `stickman-arena.html` |
-| Stickman Maze Run | `stickman-maze-run.html` |
-| Stickman Smart Escape | `stickman-smart-escape.html` |
-| Stickman Odyssey | `stickman-odyssey.html` |
+| Game | Page | Notes |
+| --- | --- | --- |
+| Chess | `chess.html` | Engine in `chess-engine.js` (also runs as a Web Worker for the AI) |
+| Checkers | `checkers.html` | Forced captures, multi-jumps, kings, 3 AI levels |
+| Gems Crush | `gems-crush.html` | Match-3 with line gems, bombs, rainbow gems and levels |
+| Snake | `snake.html` | Three speeds, golden apples, swipe and D-pad |
+| Merge Fruit | `merge-fruit.html` | Physics fruit-merging puzzle |
+| Mesopotamia Mahjong | `mesopotamia-mahjong.html` | |
+| Stickman Escape | `stickman-escape.html` | |
+| Stickman Arena | `stickman-arena.html` | |
+| Stickman Maze Run | `stickman-maze-run.html` | |
+| Stickman Smart Escape | `stickman-smart-escape.html` | |
+| Stickman Odyssey | `stickman-odyssey.html` | |
 
-The public SEO landing routes `chess.html`, `checkers.html`, `gems-crush.html`, `snake.html`, and `merge-fruit.html` remain available and direct players to the matching preserved game view.
+The five classic games share `arcade.css` and `arcade.js` (header, overlays, generated sound effects, best scores, swipe input). `classic-games.html` only redirects old links to the new pages.
 
-## Local persistence
+## Never commit secrets
 
-The dashboard uses the `youooo_platform_state_v1` localStorage record for:
-
-- Player display name
-- Favorites
-- Recent and played games
-- Coins and XP
-- Daily reward streak and history
-- Achievement progress derived from local activity
-
-This data stays on the visitor’s device. The demo leaderboards, example chart, and admin metrics are interface prototypes and are not presented as live server data.
-
-## Artwork
-
-The new platform uses local CSS color compositions and text-based game symbols so it does not depend on third-party imagery. These are intentional lightweight placeholders. They can later be replaced with optimized screenshots created from the actual games while keeping the same card markup and accessible labels.
-
-## Run locally
-
-From the repository root:
-
-```bash
-python3 -m http.server 8000
-```
-
-Then open `http://localhost:8000/`.
-
-## Deployment
-
-GitHub Pages serves the repository from `main`. Keep `CNAME` exactly:
-
-```text
-game.youooo.com
-```
-
-The site has no build step. Commit static files and push to `main` to deploy.
-
-## Backup
-
-The homepage that preceded the dashboard rebuild is preserved in two ways:
-
-- Git branch: `backup/pre-gaming-dashboard-20260718`
-- Playable repository route: `classic-games.html`
-
-## License
-
-See `LICENSE`.
+This repository is public and served as a website. `.gitignore` blocks key files (`*.pem`, `*.key`), `.env` files and similar. Keep credentials out of this repo.
