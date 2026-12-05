@@ -3,7 +3,7 @@
   'use strict';
 
   const GAMES = [
-    { id: 'stickman-odyssey', title: 'Stickman Odyssey', cat: 'Platformer', tags: ['Adventure', 'Yo-yo'], url: 'stickman-odyssey.html', desc: 'Explore five connected worlds with a yo-yo and a whistle, collect artifacts and find the treasure room.' },
+    { id: 'stickman-odyssey', title: 'Stickman Odyssey', cat: 'Platformer', tags: ['Adventure', 'Yo-yo'], url: 'stickman-odyssey.html', badge: 'New', desc: '20 levels, 5 bosses and sneaky trap floors. Swing with the yo-yo, whistle to reveal secret paths.' },
     { id: 'chess', title: 'Chess', cat: 'Strategy', tags: ['vs Computer', '2 Players'], url: 'chess.html', badge: 'New', desc: 'Full-rules chess against the computer on Easy, Medium or Hard, or against a friend on the same device.' },
     { id: 'merge-fruit', title: 'Merge Fruit', cat: 'Puzzle', tags: ['Physics', 'Relaxing'], url: 'merge-fruit.html', badge: 'New', desc: 'Drop fruit into the jar, merge matching pairs, and grow all the way to a watermelon.' },
     { id: 'gems-crush', title: 'Gems Crush', cat: 'Puzzle', tags: ['Match-3', 'Levels'], url: 'gems-crush.html', badge: 'New', desc: 'Swap gems, build line blasts, bombs and rainbow gems, and beat each level\'s goal.' },
