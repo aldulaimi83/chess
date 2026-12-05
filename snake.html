@@ -7,17 +7,17 @@
   <meta name="description" content="Play Snake online free in your browser. Eat apples, grow longer, avoid crashing, choose speed, and chase your high score with no signup." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://game.youooo.com/snake.html" />
-  <meta name="theme-color" content="#f8f2e8" />
+  <meta name="theme-color" content="#0d0e1a" />
   <meta property="og:title" content="Snake — Play Free Online | Youooo Games" />
   <meta property="og:description" content="Classic Snake with three speeds, golden apples and swipe controls. Free, no signup." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://game.youooo.com/snake.html" />
   <link rel="icon" href="youooo_logo.png" />
-  <link rel="stylesheet" href="arcade.css?v=1" />
+  <link rel="stylesheet" href="arcade.css?v=2" />
   <style>
     .snake-pad { display: none; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 56px); gap: 8px; justify-content: center; margin-top: 14px; }
-    .snake-pad button { border: 0; border-radius: 14px; background: #f3ebdf; font-size: 1.4rem; color: var(--ink); box-shadow: 0 4px 0 #ddcdb6; }
-    .snake-pad button:active { transform: translateY(2px); box-shadow: 0 2px 0 #ddcdb6; }
+    .snake-pad button { border: 0; border-radius: 14px; background: var(--chip); font-size: 1.4rem; color: var(--ink); box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+    .snake-pad button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
     .snake-pad .up { grid-column: 2; }
     .snake-pad .left { grid-column: 1; grid-row: 2; }
     .snake-pad .down { grid-column: 2; grid-row: 2; }
@@ -88,7 +88,7 @@
     </div>
   </section>
 
-  <script src="arcade.js?v=1"></script>
+  <script src="arcade.js?v=2"></script>
   <script>
   (function () {
     const N = 20;                                   // grid size

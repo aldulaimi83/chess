@@ -83,8 +83,8 @@
   // ---------- Play tracking (feeds the platform dashboard) ----------
   function recordPlay(id) {
     const key = 'youooo_platform_state_v1';
-    const state = store.get(key, null);
-    if (!state || typeof state !== 'object') return;
+    let state = store.get(key, null);
+    if (!state || typeof state !== 'object') state = { favorites: [], recent: [], plays: [], xp: 0 };
     state.plays = Array.isArray(state.plays) ? state.plays : [];
     state.recent = Array.isArray(state.recent) ? state.recent : [];
     state.plays.unshift({ id, at: new Date().toISOString() });

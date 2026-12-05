@@ -7,18 +7,19 @@
   <meta name="description" content="Play chess online free against the computer (easy, medium, hard) or a friend on the same device. Full rules, move list, undo and hints. No signup." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://game.youooo.com/chess.html" />
-  <meta name="theme-color" content="#f8f2e8" />
+  <meta name="theme-color" content="#0d0e1a" />
   <meta property="og:title" content="Chess — Play Free Online | Youooo Games" />
   <meta property="og:description" content="Play chess against the computer or a friend. Free, fast, no signup." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://game.youooo.com/chess.html" />
   <link rel="icon" href="youooo_logo.png" />
-  <link rel="stylesheet" href="arcade.css?v=1" />
+  <link rel="stylesheet" href="arcade.css?v=2" />
   <style>
     .cb-wrap { width: 100%; max-width: 600px; }
     .cb-player { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 4px; font-weight: 700; }
     .cb-player .cap { font-size: 1.05rem; letter-spacing: -2px; color: var(--muted); min-height: 1.3em; }
     .cb-player .cap b { letter-spacing: 0; font-size: .8rem; margin-left: 6px; color: var(--teal); }
+    .cb-player .cap { color: #d9dcf2; }
     .cb-player.turn .who::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--teal); margin-right: 7px; box-shadow: 0 0 0 4px rgba(43,168,155,.2); }
     .board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(69,49,28,.18); border: 6px solid #6b4a2e; }
     .sqr { position: relative; border: 0; padding: 0; min-width: 0; min-height: 0; aspect-ratio: 1; overflow: hidden; display: grid; place-items: center; font-family: "Segoe UI Symbol", "Noto Sans Symbols2", "DejaVu Sans", "Arial Unicode MS", serif; font-size: clamp(26px, 8.2vw, 58px); line-height: 1; cursor: pointer; }
@@ -103,7 +104,7 @@
     </div>
   </section>
 
-  <script src="arcade.js?v=1"></script>
+  <script src="arcade.js?v=2"></script>
   <script src="chess-engine.js?v=2"></script>
   <script>
   (function () {

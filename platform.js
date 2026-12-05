@@ -1,208 +1,161 @@
-(() => {
+// Youooo Games — platform shell (home, library, my games)
+(function () {
   'use strict';
 
   const GAMES = [
-    { id:'chess', title:'Chess', category:'Strategy', icon:'♟', color:'#9a6840', url:'chess.html', description:'Play the computer on three levels or a friend.', rating:'4.8' },
-    { id:'checkers', title:'Checkers', category:'Strategy', icon:'⛀', color:'#7b6858', url:'checkers.html', description:'Classic checkers vs the computer or a friend.', rating:'4.7' },
-    { id:'gems-crush', title:'Gems Crush', category:'Match-3', icon:'💎', color:'#f2a15f', url:'gems-crush.html', description:'Match gems, build bombs and rainbow combos.', rating:'4.8' },
-    { id:'mesopotamia-mahjong', title:'Mesopotamia Mahjong', category:'Mahjong', icon:'✦', color:'#caa571', url:'mesopotamia-mahjong.html', description:'Match ancient clay tiles across handcrafted layouts.', rating:'4.9' },
-    { id:'snake', title:'Snake', category:'Arcade', icon:'🐍', color:'#6fa654', url:'snake.html', description:'Classic snake with three speeds and golden apples.', rating:'4.6' },
-    { id:'merge-fruit', title:'Merge Fruit', category:'Arcade', icon:'🍉', color:'#ea7965', url:'merge-fruit.html', description:'Drop and merge fruit until you grow a watermelon.', rating:'4.7' },
-    { id:'stickman-escape', title:'Stickman Escape', category:'Stickman', icon:'🏃', color:'#5d7faf', url:'stickman-escape.html', description:'Run, jump, dodge traps, and find the portal.', rating:'4.8' },
-    { id:'stickman-arena', title:'Stickman Arena', category:'Stickman', icon:'⚔️', color:'#d15d5f', url:'stickman-arena.html', description:'Fight enemy waves and unlock arena weapons.', rating:'4.8' },
-    { id:'stickman-maze-run', title:'Stickman Maze Run', category:'Stickman', icon:'🧩', color:'#8668ad', url:'stickman-maze-run.html', description:'Solve unpredictable platform mazes full of traps.', rating:'4.7' },
-    { id:'stickman-smart-escape', title:'Stickman Smart Escape', category:'Stickman', icon:'🧠', color:'#2ca99d', url:'stickman-smart-escape.html', description:'Think through tricks, time traps, and escape.', rating:'4.9' },
-    { id:'stickman-odyssey', title:'Stickman Odyssey', category:'Stickman', icon:'🗺️', color:'#6b999c', url:'stickman-odyssey.html', description:'Explore connected worlds with a yo-yo and whistle.', rating:'4.9' }
+    { id: 'stickman-odyssey', title: 'Stickman Odyssey', cat: 'Platformer', tags: ['Adventure', 'Yo-yo'], url: 'stickman-odyssey.html', desc: 'Explore five connected worlds with a yo-yo and a whistle, collect artifacts and find the treasure room.' },
+    { id: 'chess', title: 'Chess', cat: 'Strategy', tags: ['vs Computer', '2 Players'], url: 'chess.html', badge: 'New', desc: 'Full-rules chess against the computer on Easy, Medium or Hard, or against a friend on the same device.' },
+    { id: 'merge-fruit', title: 'Merge Fruit', cat: 'Puzzle', tags: ['Physics', 'Relaxing'], url: 'merge-fruit.html', badge: 'New', desc: 'Drop fruit into the jar, merge matching pairs, and grow all the way to a watermelon.' },
+    { id: 'stickman-arena', title: 'Stickman Arena', cat: 'Platformer', tags: ['Action', 'Waves'], url: 'stickman-arena.html', desc: 'Fight waves of challengers, collect coins and unlock new weapons in the arena.' },
+    { id: 'gems-crush', title: 'Gems Crush', cat: 'Puzzle', tags: ['Match-3', 'Levels'], url: 'gems-crush.html', badge: 'New', desc: 'Swap gems, build line blasts, bombs and rainbow gems, and beat each level\'s goal.' },
+    { id: 'stickman-smart-escape', title: 'Stickman Smart Escape', cat: 'Platformer', tags: ['Puzzle', 'Traps'], url: 'stickman-smart-escape.html', desc: 'Twenty trap-filled chambers. Find the key, read the tricks and reach the exit.' },
+    { id: 'mesopotamia-mahjong', title: 'Mesopotamia Mahjong', cat: 'Puzzle', tags: ['Mahjong', 'Campaign'], url: 'mesopotamia-mahjong.html', desc: 'Match ancient clay tablets across handcrafted layouts and a daily challenge.' },
+    { id: 'snake', title: 'Snake', cat: 'Arcade', tags: ['Classic', 'Speed'], url: 'snake.html', badge: 'New', desc: 'The classic. Eat apples, grab golden bonuses and don\'t bite your tail.' },
+    { id: 'stickman-maze-run', title: 'Stickman Maze Run', cat: 'Platformer', tags: ['Runner', 'Random'], url: 'stickman-maze-run.html', desc: 'Every run is a new maze of shifting gaps, fake floors and moving traps.' },
+    { id: 'checkers', title: 'Checkers', cat: 'Strategy', tags: ['vs Computer', '2 Players'], url: 'checkers.html', badge: 'New', desc: 'Classic checkers with forced captures, multi-jumps and kings. Play the computer or a friend.' },
+    { id: 'stickman-escape', title: 'Stickman Escape', cat: 'Platformer', tags: ['30 Levels', 'Classic'], url: 'stickman-escape.html', desc: 'Guide Tamer through thirty chambers, collect coins and reach the final portal.' }
   ];
+  GAMES.forEach(g => { g.thumb = `thumbs/${g.id}.webp`; });
+  const CATS = ['All', 'Arcade', 'Puzzle', 'Strategy', 'Platformer'];
 
-  const ACHIEVEMENTS = [
-    { id:'first-play', icon:'▶', name:'First Steps', description:'Play your first game.', target:1, reward:10, type:'plays' },
-    { id:'explorer', icon:'🧭', name:'Explorer', description:'Try five different games.', target:5, reward:25, type:'unique' },
-    { id:'collector', icon:'♥', name:'Game Collector', description:'Add three games to favorites.', target:3, reward:30, type:'favorites' },
-    { id:'regular', icon:'🔥', name:'Regular', description:'Play twenty total game sessions.', target:20, reward:75, type:'plays' },
-    { id:'arcade-tour', icon:'🕹', name:'Arcade Tour', description:'Play ten total game sessions.', target:10, reward:50, type:'plays' },
-    { id:'stickman-fan', icon:'⚡', name:'Stickman Fan', description:'Try four Stickman adventures.', target:4, reward:45, type:'stickman' }
-  ];
+  const KEY = 'youooo_platform_state_v1';
+  const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); return { favorites: Array.isArray(v.favorites) ? v.favorites : [], recent: Array.isArray(v.recent) ? v.recent : [], plays: Array.isArray(v.plays) ? v.plays : [], xp: v.xp || 0 }; } catch (e) { return { favorites: [], recent: [], plays: [], xp: 0 }; } };
+  let state = load();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ } };
+  const byId = id => GAMES.find(g => g.id === id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const page = document.body.dataset.page || 'home';
 
-  const DEMO_PLAYERS = ['PixelPanda','NeonNova','TurboTaco','MazeMaven','OrangeKnight','GemPilot','QuietRook','ArcadeAce','MahjongMoon','SwiftSnake'];
-  const STORAGE_KEY = 'youooo_platform_state_v1';
-  const today = () => new Date().toISOString().slice(0,10);
-  const defaultState = { playerName:'Player One', coins:100, xp:0, favorites:[], recent:[], plays:[], rewardStreak:0, lastReward:'', rewardHistory:[] };
+  // Game of the day: rotates daily, same for everyone.
+  const dayIndex = Math.floor(Date.now() / 86400000);
+  const featured = GAMES[dayIndex % GAMES.length];
 
-  const loadState = () => {
-    try {
-      const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      return { ...defaultState, ...value, favorites:Array.isArray(value.favorites)?value.favorites:[], recent:Array.isArray(value.recent)?value.recent:[], plays:Array.isArray(value.plays)?value.plays:[], rewardHistory:Array.isArray(value.rewardHistory)?value.rewardHistory:[] };
-    } catch (_) { return { ...defaultState }; }
+  // ---------- Components ----------
+  const card = g => {
+    const fav = state.favorites.includes(g.id);
+    return `<div class="card" data-id="${g.id}" data-cat="${g.cat.toLowerCase()}" data-title="${esc((g.title + ' ' + g.tags.join(' ') + ' ' + g.cat).toLowerCase())}">
+      <a class="card-link" href="${g.url}" data-play="${g.id}" aria-label="Play ${esc(g.title)}"><div class="card-art">
+        <img src="${g.thumb}" alt="" loading="lazy" decoding="async" width="640" height="400">
+        ${g.badge ? `<span class="badge">${g.badge}</span>` : ''}
+        <span class="card-play" aria-hidden="true"><span>▶</span></span>
+      </div>
+      <div class="card-info"><h3>${esc(g.title)}</h3><p>${g.cat} · ${g.tags[0]}</p></div></a>
+      <button class="fav" type="button" data-fav="${g.id}" aria-pressed="${fav}" aria-label="${fav ? 'Remove ' + esc(g.title) + ' from' : 'Add ' + esc(g.title) + ' to'} favorites">${fav ? '♥' : '♡'}</button>
+    </div>`;
   };
-  let state = loadState();
-  const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} };
-  const level = () => Math.floor(state.xp / 500) + 1;
-  const xpIntoLevel = () => state.xp % 500;
-  const uniquePlayed = () => [...new Set(state.plays.map(item => item.id))];
-  const gameById = id => GAMES.find(game => game.id === id);
-  const initials = name => name.split(/\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase();
+  const grid = (list, extra = '') => `<div class="grid ${extra}">${list.map(card).join('')}</div>`;
+  const chips = active => `<div class="chips" role="group" aria-label="Filter by category">${CATS.map(c => `<button class="chip" type="button" data-cat-filter="${c.toLowerCase()}" aria-pressed="${c.toLowerCase() === active}">${c}</button>`).join('')}</div>`;
 
-  const icons = { home:'⌂', dashboard:'▦', games:'🎮', leaderboards:'♜', achievements:'♙', rewards:'🎁', admin:'◇' };
-  const pages = [
-    ['home','Home','index.html'], ['dashboard','Dashboard','dashboard.html'], ['games','Game Library','games.html'],
-    ['achievements','Achievements','achievements.html']
-  ];
+  const shell = inner => `
+    <a class="skip-link" href="#main">Skip to games</a>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Youooo Games home"><span class="brand-mark">Y</span><span>Youooo <b>Games</b></span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html"${page === 'home' ? ' aria-current="page"' : ''}>Home</a>
+        <a href="games.html"${page === 'games' ? ' aria-current="page"' : ''}>All Games</a>
+        <a href="dashboard.html"${page === 'dashboard' ? ' aria-current="page"' : ''}>My Games</a>
+      </nav>
+      <form class="search" role="search" action="games.html"><input type="search" name="q" placeholder="Search games" aria-label="Search games" data-search autocomplete="off"></form>
+      <button class="menu-button" type="button" data-menu aria-label="Open menu" aria-expanded="false">☰</button>
+    </header>
+    <main class="main" id="main">${inner}</main>
+    <footer class="footer">
+      <span>© ${new Date().getFullYear()} Youooo Games · Free browser games, no downloads.</span>
+      <nav aria-label="Footer"><a href="games.html">All games</a><a href="dashboard.html">My games</a><a href="https://youooo.com">youooo.com</a><a href="https://quran.youooo.com">Quran Reader</a></nav>
+    </footer>`;
 
-  const shell = page => `
-    <a class="skip-link" href="#main-content">Skip to content</a>
-    <div class="app-shell">
-      <aside class="sidebar" aria-label="Main navigation">
-        <a class="brand" href="index.html"><span class="brand-mark">Y</span><span>Youooo <span class="brand-accent">Games</span></span></a>
-        <nav class="side-nav">${pages.map(([id,label,url]) => `<a class="nav-link" href="${url}"${page===id?' aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${icons[id]}</span>${label}</a>`).join('')}</nav>
-        <div class="sidebar-note">Free browser games. Progress is stored on this device.</div>
-      </aside>
-      <button class="nav-scrim" type="button" aria-label="Close menu" data-close-nav></button>
-      <header class="topbar">
-        <button class="menu-button" type="button" data-menu aria-expanded="false" aria-label="Open menu">☰</button>
-        <label class="top-search"><span aria-hidden="true">⌕</span><input type="search" data-global-search placeholder="Search games" aria-label="Search games"></label>
-        <div class="player-bar"><span class="metric-pill xp-pill">⚡ <b data-xp>${state.xp}</b></span><span class="player-meta"><strong data-player>${state.playerName}</strong><small>Level <span data-level>${level()}</span></small></span><span class="avatar" aria-hidden="true">${initials(state.playerName)}</span></div>
-      </header>
-      <main class="main" id="main-content"><div class="content" data-page-content></div></main>
-    </div>
-    <div class="toast" data-toast role="status" aria-live="polite" hidden></div>`;
-
-  const gameCard = game => {
-    const selected = state.favorites.includes(game.id);
-    return `<article class="game-card" data-game-card data-id="${game.id}" data-category="${game.category.toLowerCase()}" data-title="${game.title.toLowerCase()}">
-      <div class="game-art" style="--game-color:${game.color}"><span aria-hidden="true">${game.icon}</span><span class="category-badge">${game.category}</span><button class="favorite-button" type="button" data-favorite="${game.id}" aria-pressed="${selected}" aria-label="${selected?'Remove':'Add'} ${game.title} ${selected?'from':'to'} favorites">${selected?'♥':'♡'}</button></div>
-      <div class="game-body"><h3>${game.title}</h3><p>${game.description}</p><div class="game-meta"><span>${game.category}</span><span>Free · No download</span></div><a class="button small" href="${game.url}" data-play="${game.id}">▷ Play Now</a></div>
-    </article>`;
-  };
-
-  const stats = () => `<div class="stats-grid">
-    <article class="stat-card"><span class="stat-icon">🎮</span><div><strong>${GAMES.length}</strong><span>Games</span></div></article>
-    <article class="stat-card"><span class="stat-icon">▶</span><div><strong>${state.plays.length}</strong><span>Games played</span></div></article>
-    <article class="stat-card"><span class="stat-icon">♥</span><div><strong>${state.favorites.length}</strong><span>Favorites</span></div></article>
-    <article class="stat-card"><span class="stat-icon">⭐</span><div><strong>${level()}</strong><span>Your level</span></div></article>
-  </div>`;
-
-  const sectionGames = (title, games, link=true) => `<section class="section"><div class="section-head"><h2>${title}</h2>${link?'<a class="text-link" href="games.html">View all →</a>':''}</div><div class="game-grid">${games.map(gameCard).join('')}</div></section>`;
-  const heading = (title, copy, eyebrow='Youooo Games') => `<header class="page-heading"><span class="eyebrow">${eyebrow}</span><h1>${title}</h1><p>${copy}</p></header>`;
-  const recentGames = () => state.recent.map(gameById).filter(Boolean);
-
-  function renderHome() {
-    const featured = GAMES.find(g=>g.id==='stickman-smart-escape');
-    return `<section class="hero"><div class="hero-copy"><span class="eyebrow" style="color:white">Play something great</span><h1>Free browser games, made to feel good.</h1><p>Puzzles, strategy, arcade action, mahjong, and original stickman adventures. No downloads—just pick a game and play.</p><div class="hero-actions"><a class="button light" href="${featured.url}" data-play="${featured.id}">Play ${featured.title}</a><a class="button soft" href="games.html">Browse all games</a></div></div><div class="hero-art"><div class="hero-controller" aria-hidden="true">🎮</div></div></section>
-      ${stats()}
-      ${recentGames().length ? sectionGames('Continue Playing', recentGames().slice(0,4)) : ''}
-      ${sectionGames('Popular Games', [GAMES[9],GAMES[3],GAMES[7],GAMES[0]])}
-      ${sectionGames('New Adventures', [GAMES[10],GAMES[8],GAMES[6],GAMES[2]])}`;
+  // ---------- Pages ----------
+  function home() {
+    const g = featured, recent = state.recent.map(byId).filter(Boolean);
+    return `
+      <section class="hero" aria-labelledby="featuredTitle">
+        <a class="hero-art" href="${g.url}" data-play="${g.id}" tabindex="-1" aria-hidden="true"><img src="${g.thumb}" alt="" width="640" height="400" fetchpriority="high"></a>
+        <div class="hero-copy">
+          <span class="eyebrow">Game of the day</span>
+          <h1 id="featuredTitle">${esc(g.title)}</h1>
+          <p>${esc(g.desc)}</p>
+          <div class="tags">${[g.cat, ...g.tags].map(t => `<span class="tag">${t}</span>`).join('')}</div>
+          <div class="hero-actions"><a class="btn big" href="${g.url}" data-play="${g.id}">▶ Play now</a><a class="btn ghost" href="games.html">Browse all games</a></div>
+        </div>
+      </section>
+      ${recent.length ? `<section class="section"><div class="section-head"><h2>Continue playing</h2><a class="text-link" href="dashboard.html">My games →</a></div>${grid(recent.slice(0, 6), 'row')}</section>` : ''}
+      <section class="section" aria-labelledby="allTitle">
+        <div class="section-head"><h2 id="allTitle">All games</h2><span class="count" data-count></span></div>
+        ${chips('all')}
+        <div style="height:14px"></div>
+        <div data-library>${grid(GAMES)}</div>
+        <div class="empty" data-empty hidden>No games in this category yet.</div>
+      </section>`;
+  }
+  function library() {
+    return `
+      <header class="page-title"><h1>All games</h1><p>${GAMES.length} free games. No downloads, no sign-up.</p></header>
+      <div class="toolbar">${chips('all')}<button class="chip" type="button" data-fav-only aria-pressed="false">♥ Favorites</button></div>
+      <div data-library>${grid(GAMES)}</div>
+      <div class="empty" data-empty hidden>No games match. Try a different search.</div>`;
+  }
+  function mine() {
+    const favs = state.favorites.map(byId).filter(Boolean), recent = state.recent.map(byId).filter(Boolean);
+    return `
+      <header class="page-title"><h1>My games</h1><p>Your favorites and recently played games, saved on this device.</p></header>
+      <section class="section"><div class="section-head"><h2>Favorites</h2></div>${favs.length ? grid(favs) : '<div class="empty">Tap the ♡ on any game to save it here.</div>'}</section>
+      <section class="section"><div class="section-head"><h2>Recently played</h2></div>${recent.length ? grid(recent) : '<div class="empty">Games you play will show up here. <a class="text-link" href="games.html">Find a game →</a></div>'}</section>
+      <section class="section"><div class="section-head"><h2>Try something new</h2></div>${grid(GAMES.filter(g => !state.recent.includes(g.id)).slice(0, 4))}</section>`;
   }
 
-  function renderDashboard() {
-    const unlocked = achievementData().filter(a=>a.unlocked).length;
-    return `${heading('Your Dashboard','Your progress, favorite games, and recent activity on this device.','Player overview')}
-      <section class="panel profile-card"><div class="profile-avatar">${initials(state.playerName)}</div><div><h2 style="margin-bottom:.25rem">${state.playerName}</h2><p style="margin-bottom:.7rem">Level ${level()} · ${state.xp} total XP</p><div class="progress" aria-label="${xpIntoLevel()} of 500 XP toward next level"><span style="width:${xpIntoLevel()/5}%"></span></div><small>${xpIntoLevel()} / 500 XP to Level ${level()+1}</small></div><div><div><button class="button outline small" type="button" data-edit-profile>Edit profile</button></div></div></section>
-      <div class="stats-grid"><article class="stat-card"><span class="stat-icon">▶</span><div><strong>${state.plays.length}</strong><span>Games played</span></div></article><article class="stat-card"><span class="stat-icon">⏱</span><div><strong>${Math.max(0,state.plays.length*4)}m</strong><span>Estimated play time</span></div></article><article class="stat-card"><span class="stat-icon">🏅</span><div><strong>${unlocked}</strong><span>Achievements</span></div></article><article class="stat-card"><span class="stat-icon">🧭</span><div><strong>${uniquePlayed().length}</strong><span>Different games tried</span></div></article></div>
-      ${recentGames().length?sectionGames('Recent Games',recentGames().slice(0,4)):sectionGames('Start Playing',GAMES.slice(0,4))}
-      ${state.favorites.length?sectionGames('Your Favorites',state.favorites.map(gameById).filter(Boolean),false):'<section class="section"><h2>Your Favorites</h2><div class="empty-state">Tap the heart on any game to save it here.</div></section>'}
-      <section class="section panel"><div class="section-head"><h2>Recent Activity</h2></div>${activityList()}</section>`;
-  }
+  document.body.innerHTML = shell(page === 'games' ? library() : page === 'dashboard' ? mine() : home()) + '<div class="toast" role="status" data-toast></div>';
 
-  function renderGames() {
-    const categories=['All','Stickman','Mahjong','Arcade','Match-3','Strategy'];
-    return `${heading('Game Library','Search and filter every game currently available on Youooo Games.','Eleven games · one place')}
-      <div class="toolbar"><label class="search-box"><input type="search" data-library-search placeholder="Search games..." aria-label="Search game library"></label><button class="button outline" type="button" data-favorites-only aria-pressed="false">♡ Favorites only</button></div>
-      <div class="chips" aria-label="Filter games by category">${categories.map((c,i)=>`<button class="chip${i===0?' active':''}" type="button" data-category-filter="${c.toLowerCase()}" aria-pressed="${i===0}">${c}</button>`).join('')}</div>
-      <div class="game-grid" data-library-grid>${GAMES.map(gameCard).join('')}</div><div class="empty-state" data-library-empty hidden>No games match this filter.</div>`;
-  }
+  // ---------- Behaviour ----------
+  let activeCat = 'all', favOnly = false, query = '';
+  const searchInput = document.querySelector('[data-search]');
+  const params = new URLSearchParams(location.search);
+  if (params.get('q')) { query = params.get('q').toLowerCase().trim(); searchInput.value = params.get('q'); }
+  const hashCat = location.hash.replace('#', '').toLowerCase();
+  if (CATS.map(c => c.toLowerCase()).includes(hashCat)) activeCat = hashCat;
 
-  const demoScores = () => DEMO_PLAYERS.map((name,i)=>({name,score:1259-i*47,game:GAMES[i%GAMES.length].title,move:i%3===0?'↑':i%3===1?'—':'↓'}));
-  function leaderRows(count=10, game='all') {
-    const rows=demoScores().filter(row=>game==='all'||row.game===game).slice(0,count);
-    return `<div class="leader-list">${rows.map((row,i)=>`<div class="leader-row"><span class="leader-rank">${i+1}</span><span class="avatar">${initials(row.name)}</span><span class="leader-player"><strong>${row.name}</strong><span>Demo player · ${row.game}</span></span><span aria-label="Rank movement">${row.move}</span><strong class="leader-score">${row.score.toLocaleString()}</strong></div>`).join('')}</div>`;
+  function applyFilters() {
+    const lib = document.querySelector('[data-library]'); if (!lib) return;
+    let shown = 0;
+    lib.querySelectorAll('.card').forEach(c => {
+      const ok = (activeCat === 'all' || c.dataset.cat === activeCat) && (!favOnly || state.favorites.includes(c.dataset.id)) && (!query || c.dataset.title.includes(query));
+      c.hidden = !ok; if (ok) shown++;
+    });
+    document.querySelectorAll('[data-cat-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.catFilter === activeCat)));
+    const empty = document.querySelector('[data-empty]'); if (empty) empty.hidden = shown > 0;
+    const count = document.querySelector('[data-count]'); if (count) count.textContent = `${shown} game${shown === 1 ? '' : 's'}`;
   }
-  function renderLeaderboards() {
-    const scores=demoScores();
-    return `${heading('Leaderboards','Compare demo scores across the Youooo game catalog.','Weekly and all-time')}
-      <p class="demo-note"><strong>Demo leaderboard:</strong> these names and scores are sample interface data, not actual player records.</p>
-      <div class="chips" style="margin-top:20px"><button class="chip active" data-board-period="weekly" aria-pressed="true">Weekly</button><button class="chip" data-board-period="all" aria-pressed="false">All-time</button></div>
-      <label class="search-box"><select data-board-game aria-label="Filter leaderboard by game" style="width:100%;min-height:48px;padding:.7rem 1rem;border:1px solid var(--line);border-radius:13px;background:var(--paper)"><option value="all">All games</option>${GAMES.map(g=>`<option>${g.title}</option>`).join('')}</select></label>
-      <section class="podium">${[scores[1],scores[0],scores[2]].map((row,i)=>`<article class="podium-card${i===1?' first':''}"><div class="podium-rank">${i===1?'1':i===0?'2':'3'}</div><h2>${row.name}</h2><p>${row.game}</p><strong>${row.score.toLocaleString()}</strong></article>`).join('')}</section>
-      <section class="panel" data-board-list>${leaderRows()}</section>`;
-  }
+  applyFilters();
 
-  function achievementData() {
-    const played=uniquePlayed();
-    const stickman=played.filter(id=>gameById(id)?.category==='Stickman').length;
-    return ACHIEVEMENTS.map(item=>{const progress=item.type==='plays'?state.plays.length:item.type==='unique'?played.length:item.type==='favorites'?state.favorites.length:item.type==='streak'?state.rewardStreak:stickman;return {...item,progress:Math.min(progress,item.target),unlocked:progress>=item.target};});
-  }
-  function renderAchievements() {
-    const data=achievementData();
-    return `${heading('Achievements','Unlock badges through game activity saved on this device.','Collect and progress')}
-      <div class="stats-grid"><article class="stat-card"><span class="stat-icon">🏅</span><div><strong>${data.filter(a=>a.unlocked).length}/${data.length}</strong><span>Unlocked</span></div></article><article class="stat-card"><span class="stat-icon">⭐</span><div><strong>${data.filter(a=>a.unlocked).reduce((sum,a)=>sum+a.reward,0)}</strong><span>Reward points earned</span></div></article></div>
-      <section class="section achievement-grid">${data.map(a=>`<article class="achievement-card${a.unlocked?'':' locked'}"><div class="achievement-top"><span class="achievement-icon">${a.unlocked?a.icon:'🔒'}</span><div><h2>${a.name}</h2><span class="reward-tag">★ ${a.reward} XP</span></div></div><p>${a.description}</p><div class="progress"><span style="width:${a.progress/a.target*100}%"></span></div><small>${a.progress}/${a.target} · ${a.unlocked?'Unlocked':'In progress'}</small></article>`).join('')}</section>`;
-  }
-
-  const rewardValues=[50,75,100,150,200,300,500];
-  function renderRewards() {
-    const claimed=state.lastReward===today();
-    return `${heading('Daily Rewards','Come back each day to build a streak and collect local demo rewards.','Seven-day calendar')}
-      <section class="reward-hero"><div><span class="eyebrow" style="color:white">Current streak</span><h2>${state.rewardStreak} day${state.rewardStreak===1?'':'s'}</h2><p>${claimed?'Today’s reward has been claimed.':'Today’s reward is ready.'}</p></div><button class="button light" type="button" data-claim-reward ${claimed?'disabled':''}>${claimed?'Claimed Today':'🎁 Claim Now'}</button></section>
-      <section class="reward-days">${rewardValues.map((value,i)=>`<article class="reward-day${i===state.rewardStreak%7&&!claimed?' current':''}${i<state.rewardStreak%7||claimed&&i===(state.rewardStreak-1)%7?' claimed':''}"><strong>Day ${i+1}</strong><span class="reward-emoji">${i<4?'◉':i<6?'🎁':'🏆'}</span><strong>${value} coins</strong><span>${Math.round(value/2)} XP</span></article>`).join('')}</section>
-      <section class="section dashboard-grid"><div class="panel"><h2>Daily Challenge</h2><p>Play three different games today. Challenge tracking is a local prototype.</p><a class="button" href="games.html">Browse Games</a></div><div class="panel"><h2>Reward History</h2>${state.rewardHistory.length?`<div class="history-list">${state.rewardHistory.slice(0,5).map(item=>`<div class="history-item"><span>🎁</span><p>${item.coins} coins and ${item.xp} XP</p><time>${item.date}</time></div>`).join('')}</div>`:'<div class="empty-state">No rewards claimed yet.</div>'}</div></section>`;
-  }
-
-  function renderAdmin() {
-    const counts=GAMES.map(game=>({game,plays:state.plays.filter(p=>p.id===game.id).length})).sort((a,b)=>b.plays-a.plays);
-    return `${heading('Admin Dashboard','A safe front-end prototype with local, non-sensitive activity summaries.','Prototype only')}
-      <p class="demo-note"><strong>Public prototype:</strong> this page contains no private user data, privileged controls, or backend administration.</p>
-      <section class="section admin-stats"><article class="stat-card"><span class="stat-icon">🎮</span><div><strong>${GAMES.length}</strong><span>Total games</span></div></article><article class="stat-card"><span class="stat-icon">👤</span><div><strong>1</strong><span>Local profile</span></div></article><article class="stat-card"><span class="stat-icon">▶</span><div><strong>${state.plays.length}</strong><span>Local launches</span></div></article><article class="stat-card"><span class="stat-icon">🏆</span><div><strong>${ACHIEVEMENTS.length}</strong><span>Achievements</span></div></article><article class="stat-card"><span class="stat-icon">💬</span><div><strong>0</strong><span>Feedback items</span></div></article></section>
-      <section class="section dashboard-grid"><div class="panel"><h2>Most-played games</h2><div class="leader-list">${counts.slice(0,6).map((item,i)=>`<div class="leader-row"><span class="leader-rank">${i+1}</span><span>${item.game.icon}</span><span class="leader-player"><strong>${item.game.title}</strong><span>${item.game.category}</span></span><strong>${item.plays} launches</strong></div>`).join('')}</div></div><div class="panel"><h2>Session chart</h2><div class="chart" aria-label="Illustrative seven-day session chart">${[35,55,42,76,61,88,68].map((v,i)=>`<span class="chart-bar" style="--value:${v}%"><span>${i+1}</span></span>`).join('')}</div><p>Illustrative CSS chart. Connect to analytics later.</p></div></section>
-      <section class="section panel"><h2>Recent local activity</h2>${activityList()}</section>`;
-  }
-
-  function activityList() {
-    if(!state.plays.length) return '<div class="empty-state">No game activity on this device yet.</div>';
-    return `<div class="activity-list">${state.plays.slice(0,8).map(item=>{const game=gameById(item.id);return game?`<div class="activity-item"><span>${game.icon}</span><p><strong>${game.title}</strong><br>Game launched</p><time>${new Date(item.at).toLocaleDateString()}</time></div>`:''}).join('')}</div>`;
-  }
-
-  const renderers={home:renderHome,dashboard:renderDashboard,games:renderGames,achievements:renderAchievements};
-  const page=document.body.dataset.page||'home';
-  document.body.innerHTML=shell(page);
-  const content=document.querySelector('[data-page-content]');
-  content.innerHTML=(renderers[page]||renderHome)();
-
-  const toast=message=>{const node=document.querySelector('[data-toast]');node.textContent=message;node.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.hidden=true,2400);};
-  const syncMetrics=()=>{document.querySelectorAll('[data-coins]').forEach(n=>n.textContent=state.coins);document.querySelectorAll('[data-xp]').forEach(n=>n.textContent=state.xp);document.querySelectorAll('[data-level]').forEach(n=>n.textContent=level());};
-  const closeNav=()=>{document.body.classList.remove('nav-open');const b=document.querySelector('[data-menu]');b?.setAttribute('aria-expanded','false');b?.setAttribute('aria-label','Open menu');};
-  document.querySelector('[data-menu]')?.addEventListener('click',event=>{const open=!document.body.classList.contains('nav-open');document.body.classList.toggle('nav-open',open);event.currentTarget.setAttribute('aria-expanded',String(open));event.currentTarget.setAttribute('aria-label',open?'Close menu':'Open menu');});
-  document.querySelector('[data-close-nav]')?.addEventListener('click',closeNav);
-  document.querySelectorAll('.nav-link').forEach(link=>link.addEventListener('click',closeNav));
-  addEventListener('keydown',event=>{if(event.key==='Escape')closeNav();});
-
-  document.addEventListener('click',event=>{
-    const favorite=event.target.closest('[data-favorite]');
-    if(favorite){const id=favorite.dataset.favorite;state.favorites.includes(id)?state.favorites=state.favorites.filter(x=>x!==id):state.favorites.push(id);saveState();document.querySelectorAll(`[data-favorite="${id}"]`).forEach(button=>{const selected=state.favorites.includes(id);button.textContent=selected?'♥':'♡';button.setAttribute('aria-pressed',String(selected));button.setAttribute('aria-label',`${selected?'Remove':'Add'} ${gameById(id).title} ${selected?'from':'to'} favorites`);});toast(state.favorites.includes(id)?'Added to favorites':'Removed from favorites');applyLibraryFilters();return;}
-    const play=event.target.closest('[data-play]');
-    if(play){const id=play.dataset.play;state.plays.unshift({id,at:new Date().toISOString()});state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,6);state.xp+=10;saveState();syncMetrics();}
-    const claim=event.target.closest('[data-claim-reward]');
-    if(claim&&!claim.disabled){const last=state.lastReward;const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);state.rewardStreak=last===yesterday?state.rewardStreak+1:1;const coins=rewardValues[(state.rewardStreak-1)%7],xp=Math.round(coins/2);state.coins+=coins;state.xp+=xp;state.lastReward=today();state.rewardHistory.unshift({date:today(),coins,xp});saveState();content.innerHTML=renderRewards();syncMetrics();toast(`Reward claimed: ${coins} coins and ${xp} XP`);}
-    const editProfile=event.target.closest('[data-edit-profile]');
-    if(editProfile){const name=prompt('Player name',state.playerName)?.trim();if(name){state.playerName=name.slice(0,32);saveState();content.innerHTML=renderDashboard();document.querySelectorAll('[data-player]').forEach(node=>node.textContent=state.playerName);toast('Profile saved on this device');}}
-    const category=event.target.closest('[data-category-filter]');
-    if(category){document.querySelectorAll('[data-category-filter]').forEach(b=>{const active=b===category;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});applyLibraryFilters();}
-    const favOnly=event.target.closest('[data-favorites-only]');
-    if(favOnly){const active=favOnly.getAttribute('aria-pressed')!=='true';favOnly.setAttribute('aria-pressed',String(active));favOnly.textContent=active?'♥ Favorites only':'♡ Favorites only';applyLibraryFilters();}
-    const period=event.target.closest('[data-board-period]');
-    if(period){document.querySelectorAll('[data-board-period]').forEach(b=>{const active=b===period;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});toast(`${period.textContent} demo leaderboard selected`);}
+  searchInput.addEventListener('input', () => {
+    query = searchInput.value.toLowerCase().trim();
+    if (document.querySelector('[data-library]')) { applyFilters(); const s = document.querySelector('[data-library]').closest('.section') || document.querySelector('[data-library]'); if (page === 'home' && query) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   });
+  document.querySelector('.search').addEventListener('submit', e => { if (document.querySelector('[data-library]')) { e.preventDefault(); applyFilters(); } });
 
-  function applyLibraryFilters(){
-    const search=(document.querySelector('[data-library-search]')?.value||'').trim().toLowerCase();
-    const category=document.querySelector('[data-category-filter][aria-pressed="true"]')?.dataset.categoryFilter||'all';
-    const favorites=document.querySelector('[data-favorites-only]')?.getAttribute('aria-pressed')==='true';let visible=0;
-    document.querySelectorAll('[data-game-card]').forEach(card=>{const show=(!search||card.dataset.title.includes(search))&&(category==='all'||card.dataset.category===category)&&(!favorites||state.favorites.includes(card.dataset.id));card.hidden=!show;if(show)visible++;});
-    const empty=document.querySelector('[data-library-empty]');if(empty)empty.hidden=visible>0;
-  }
-  document.querySelector('[data-library-search]')?.addEventListener('input',applyLibraryFilters);
-  document.querySelector('[data-board-game]')?.addEventListener('change',event=>{document.querySelector('[data-board-list]').innerHTML=leaderRows(10,event.target.value);});
-  document.querySelector('[data-global-search]')?.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.value.trim())location.href=`games.html?q=${encodeURIComponent(event.target.value.trim())}`;});
-  if(page==='games'){const query=new URLSearchParams(location.search).get('q');if(query){const input=document.querySelector('[data-library-search]');input.value=query;applyLibraryFilters();}}
+  let toastTimer = 0;
+  const toast = msg => { const t = document.querySelector('[data-toast]'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1500); };
+
+  document.addEventListener('click', e => {
+    const fav = e.target.closest('[data-fav]');
+    if (fav) {
+      e.preventDefault(); e.stopPropagation();
+      const id = fav.dataset.fav, on = !state.favorites.includes(id);
+      state.favorites = on ? [id, ...state.favorites] : state.favorites.filter(x => x !== id); save();
+      document.querySelectorAll(`[data-fav="${id}"]`).forEach(b => { b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '♥' : '♡'; b.setAttribute('aria-label', `${on ? 'Remove from' : 'Add to'} favorites`); });
+      toast(on ? 'Added to favorites' : 'Removed from favorites'); if (favOnly) applyFilters();
+      return;
+    }
+    const chip = e.target.closest('[data-cat-filter]');
+    if (chip) { activeCat = chip.dataset.catFilter; history.replaceState(null, '', activeCat === 'all' ? location.pathname + location.search : '#' + activeCat); applyFilters(); return; }
+    const fo = e.target.closest('[data-fav-only]');
+    if (fo) { favOnly = !favOnly; fo.setAttribute('aria-pressed', String(favOnly)); applyFilters(); return; }
+    const play = e.target.closest('[data-play]');
+    if (play) { const id = play.dataset.play; state.recent = [id, ...state.recent.filter(x => x !== id)].slice(0, 8); save(); }
+    const menu = e.target.closest('[data-menu]');
+    if (menu) { const open = !document.body.classList.contains('nav-open'); document.body.classList.toggle('nav-open', open); menu.setAttribute('aria-expanded', String(open)); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== searchInput && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); searchInput.focus(); }
+    if (e.key === 'Escape') document.body.classList.remove('nav-open');
+  });
 })();
