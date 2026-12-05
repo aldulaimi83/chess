@@ -1,2 +1,13 @@
 jarvis-env/
 .DS_Store
+
+# Never commit secrets or private files
+*.pem
+*.key
+*.p12
+.env
+.env.*
+*.sqlite
+*.db
+**/.DS_Store
+sofi*.py
