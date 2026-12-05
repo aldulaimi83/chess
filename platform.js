@@ -2,9 +2,9 @@
   'use strict';
 
   const GAMES = [
-    { id:'chess', title:'Chess', category:'Strategy', icon:'♟', color:'#9a6840', url:'classic-games.html#chess', description:'Strategy, tactics, AI challenges, and local play.', rating:'4.8' },
+    { id:'chess', title:'Chess', category:'Strategy', icon:'♟', color:'#9a6840', url:'chess.html', description:'Play the computer on three levels or a friend.', rating:'4.8' },
     { id:'checkers', title:'Checkers', category:'Strategy', icon:'⛀', color:'#7b6858', url:'classic-games.html#checkers', description:'Classic checkers against AI or a local opponent.', rating:'4.7' },
-    { id:'gems-crush', title:'Gems Crush', category:'Match-3', icon:'💎', color:'#f2a15f', url:'classic-games.html#gems-crush', description:'Swap bright gems and build satisfying score chains.', rating:'4.8' },
+    { id:'gems-crush', title:'Gems Crush', category:'Match-3', icon:'💎', color:'#f2a15f', url:'gems-crush.html', description:'Match gems, build bombs and rainbow combos.', rating:'4.8' },
     { id:'mesopotamia-mahjong', title:'Mesopotamia Mahjong', category:'Mahjong', icon:'✦', color:'#caa571', url:'mesopotamia-mahjong.html', description:'Match ancient clay tiles across handcrafted layouts.', rating:'4.9' },
     { id:'snake', title:'Snake', category:'Arcade', icon:'🐍', color:'#6fa654', url:'snake.html', description:'Classic snake with three speeds and golden apples.', rating:'4.6' },
     { id:'merge-fruit', title:'Merge Fruit', category:'Arcade', icon:'🍉', color:'#ea7965', url:'merge-fruit.html', description:'Drop and merge fruit until you grow a watermelon.', rating:'4.7' },

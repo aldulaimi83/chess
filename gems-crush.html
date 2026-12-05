@@ -2,41 +2,391 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Play Gems Crush Match-3 Online Free | Youooo Games</title>
-  <meta name="description" content="Play Gems Crush online free. Swap gems, make match-3 combos, unlock levels, use powerups, win gifts, and chase high scores." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gems Crush Online Free — Match-3 Puzzle Game | Youooo Games</title>
+  <meta name="description" content="Play Gems Crush online free. Swap gems to match three or more, create line blasts, bombs and rainbow gems, and clear levels. No signup." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://game.youooo.com/gems-crush.html" />
+  <meta name="theme-color" content="#f8f2e8" />
+  <meta property="og:title" content="Gems Crush — Free Match-3 | Youooo Games" />
+  <meta property="og:description" content="Swap, match and blast gems through endless levels. Free in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://game.youooo.com/gems-crush.html" />
   <link rel="icon" href="youooo_logo.png" />
-  <link rel="stylesheet" href="style.css?v=20260704-gems-polish-v1" />
+  <link rel="stylesheet" href="arcade.css?v=1" />
+  <style>
+    .gc-goal { margin: 14px auto 0; width: 100%; max-width: 520px; }
+    .gc-goal-row { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; color: var(--muted); margin-bottom: 6px; }
+    .gc-bar { height: 12px; border-radius: 99px; background: #efe3d2; overflow: hidden; }
+    .gc-bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ef8a24, #f5b301); transition: width .25s; }
+    .ag-stage { flex-direction: column; }
+    .gc-specials li { list-style: none; margin-bottom: 6px; }
+    .gc-specials { padding-left: 0 !important; }
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"VideoGame","name":"Gems Crush","url":"https://game.youooo.com/gems-crush.html","description":"Match-3 puzzle: swap gems, create special gems and clear levels.","genre":"Puzzle","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Youooo Games"}}
+  </script>
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3c95568bc0b4d2382a4e6c5a51c4242"}'></script>
 </head>
-<body class="seo-landing-body">
-  <main class="game-seo-page gems-seo">
-    <a class="seo-logo-link" href="index.html"><img src="youooo_logo.png" alt="Youooo Games" /></a>
-    <article class="game-seo-card">
-      <p class="seo-eyebrow">Free Match-3 Puzzle Game</p>
-      <h1>Play Gems Crush Match-3 Online Free</h1>
-      <p>
-        Play Gems Crush online free in your browser. Swap colorful gems, make match-3 combos, unlock new levels,
-        use row and column powers, spin for gifts, and chase your best score.
-      </p>
-      <p>
-        Gems Crush is a casual puzzle game for quick mobile-friendly play. It includes levels, trophies, gifts,
-        reshuffles, super powers, and player high scores.
-      </p>
-      <ul>
-        <li>Play a free match-3 browser game.</li>
-        <li>Unlock levels, trophies, gifts, and powerups.</li>
-        <li>Mobile-friendly candy-style puzzle gameplay.</li>
-      </ul>
-      <a class="seo-play-button" href="classic-games.html#gems-crush">Play Gems Crush Now</a>
-      <nav class="seo-related-links" aria-label="Other games">
-        <a href="chess.html">Chess</a>
-        <a href="checkers.html">Checkers</a>
-      </nav>
-    </article>
+<body>
+  <header class="ag-bar">
+    <a class="ag-back" href="games.html">← Games</a>
+    <h1 class="ag-title">💎 Gems Crush</h1>
+    <div class="ag-stats">
+      <div class="ag-stat"><small>Level</small><b id="level">1</b></div>
+      <div class="ag-stat"><small>Moves</small><b id="moves">20</b></div>
+      <div class="ag-stat"><small>Score</small><b id="score">0</b></div>
+    </div>
+    <div class="ag-controls">
+      <button class="ag-icon" id="soundBtn" type="button"></button>
+      <button class="ag-icon" id="pauseBtn" type="button" aria-label="Pause">⏸</button>
+    </div>
+  </header>
+
+  <main class="ag-main">
+    <section class="ag-stage" id="stage" aria-label="Gems Crush board">
+      <canvas id="board" width="520" height="520"></canvas>
+      <div class="gc-goal">
+        <div class="gc-goal-row"><span id="goalText">Goal: 1,000 points</span><span>Best level: <b id="bestLevel">1</b></span></div>
+        <div class="gc-bar"><span id="goalBar"></span></div>
+      </div>
+      <div class="ag-overlay" id="overlay" hidden></div>
+    </section>
+    <aside class="ag-side">
+      <div class="ag-card">
+        <h2>How to play</h2>
+        <ul>
+          <li>Swap two neighbouring gems to line up 3 or more of the same colour.</li>
+          <li>Reach the level goal before you run out of moves.</li>
+          <li>Matches that fall into new matches score combo bonuses.</li>
+        </ul>
+      </div>
+      <div class="ag-card">
+        <h2>Special gems</h2>
+        <ul class="gc-specials">
+          <li><b>Match 4</b> → line gem that clears a row or column</li>
+          <li><b>L or T shape</b> → bomb that clears a 3×3 area</li>
+          <li><b>Match 5</b> → rainbow gem. Swap it with any gem to clear every gem of that colour</li>
+        </ul>
+      </div>
+      <div class="ag-card ag-keys">
+        <h2>Controls</h2>
+        <p>Click or tap a gem, then a neighbour. Or drag a gem in a direction.</p>
+        <p><kbd>H</kbd> hint · <kbd>P</kbd> pause</p>
+      </div>
+      <div class="ag-card">
+        <h2>More games</h2>
+        <div class="ag-more"><a href="merge-fruit.html">Merge Fruit</a><a href="snake.html">Snake</a><a href="mesopotamia-mahjong.html">Mahjong</a><a href="chess.html">Chess</a><a href="games.html">All games</a></div>
+      </div>
+    </aside>
   </main>
+
+  <section class="ag-about">
+    <div class="ag-card">
+      <h2>Play Gems Crush online free</h2>
+      <p>Gems Crush is a free match-3 puzzle game. Swap jewels to make rows of three, build line gems, bombs and rainbow gems, set off chain reactions, and climb through levels with tougher goals. It works on desktop and mobile with no download or signup.</p>
+    </div>
+  </section>
+
+  <script src="arcade.js?v=1"></script>
+  <script>
+  (function () {
+    const N = 8, TYPES = 6;
+    const COLORS = [
+      ['#ff6b6b', '#c92a2a'], ['#ffa94d', '#d9480f'], ['#ffe066', '#e0a800'],
+      ['#69db7c', '#2b8a3e'], ['#4dabf7', '#1864ab'], ['#b197fc', '#6741d9']
+    ];
+    const canvas = document.getElementById('board'), overlayEl = document.getElementById('overlay');
+    const $ = id => document.getElementById(id);
+    const pauseBtn = $('pauseBtn');
+    Arcade.bindSoundButton($('soundBtn'));
+
+    let g, size = 520, cell = 65;
+    let grid, level = 1, moves = 20, score = 0, levelScore = 0, goal = 1000, state = 'menu', busy = false;
+    let selected = null, drag = null, idle = 0, hintCells = null, floaters = [], sparks = [], cascade = 0, seq = 0, shake = 0;
+    const bestLevel = () => Arcade.store.get('gems_best_level', 1);
+
+    function resize() {
+      const avail = Math.min($('stage').clientWidth - 28, window.innerHeight - 240, 560);
+      size = Math.max(280, Math.floor(avail / N) * N); cell = size / N;
+      g = Arcade.fitCanvas(canvas, size, size);
+    }
+    function hud() {
+      $('level').textContent = level; $('moves').textContent = moves; $('score').textContent = score.toLocaleString();
+      $('goalText').textContent = `Goal: ${goal.toLocaleString()} points`; $('goalBar').style.width = Math.min(100, levelScore / goal * 100) + '%';
+      $('bestLevel').textContent = bestLevel();
+    }
+    const goalFor = l => 900 + (l - 1) * 450 + Math.floor((l - 1) * (l - 1) * 40);
+    const movesFor = l => Math.max(14, 22 - Math.floor((l - 1) / 3));
+
+    const gem = (type, r, c, fromY) => ({ id: ++seq, type, special: null, r, c, x: c, y: fromY == null ? r : fromY, scale: 1, alpha: 1, dying: false });
+    function fill() {
+      grid = [];
+      for (let r = 0; r < N; r++) { grid.push([]); for (let c = 0; c < N; c++) {
+        let t; do { t = Math.floor(Math.random() * TYPES); }
+        while ((c >= 2 && grid[r][c - 1].type === t && grid[r][c - 2].type === t) || (r >= 2 && grid[r - 1][c].type === t && grid[r - 2][c].type === t));
+        grid[r].push(gem(t, r, c, r - N - 1));
+      } }
+      if (!findMove()) fill();
+    }
+
+    // ---------- Match logic ----------
+    function runs() {
+      const out = [];
+      for (let r = 0; r < N; r++) { let c = 0; while (c < N) { const t = grid[r][c] && grid[r][c].type; let e = c + 1; if (t >= 0) while (e < N && grid[r][e] && grid[r][e].type === t) e++; if (t >= 0 && e - c >= 3) out.push({ dir: 'h', cells: Array.from({ length: e - c }, (_, i) => [r, c + i]) }); c = e; } }
+      for (let c = 0; c < N; c++) { let r = 0; while (r < N) { const t = grid[r][c] && grid[r][c].type; let e = r + 1; if (t >= 0) while (e < N && grid[e][c] && grid[e][c].type === t) e++; if (t >= 0 && e - r >= 3) out.push({ dir: 'v', cells: Array.from({ length: e - r }, (_, i) => [r + i, c]) }); r = e; } }
+      return out;
+    }
+    function swapCells(a, b) {
+      const A = grid[a[0]][a[1]], B = grid[b[0]][b[1]];
+      grid[a[0]][a[1]] = B; grid[b[0]][b[1]] = A;
+      if (A) { A.r = b[0]; A.c = b[1]; } if (B) { B.r = a[0]; B.c = a[1]; }
+    }
+    function findMove() {
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        if (grid[r][c].special === 'color') return [[r, c], c + 1 < N ? [r, c + 1] : [r, c - 1]];
+        for (const [dr, dc] of [[0, 1], [1, 0]]) {
+          const r2 = r + dr, c2 = c + dc; if (r2 >= N || c2 >= N) continue;
+          swapCells([r, c], [r2, c2]); const ok = runs().length > 0; swapCells([r, c], [r2, c2]);
+          if (ok) return [[r, c], [r2, c2]];
+        }
+      }
+      return null;
+    }
+
+    const wait = ms => new Promise(res => setTimeout(res, ms));
+    function settled() { return grid.every(row => row.every(x => !x || (Math.abs(x.y - x.r) < .01 && Math.abs(x.x - x.c) < .01))); }
+    const waitSettled = () => new Promise(res => { const f = () => settled() ? res() : requestAnimationFrame(f); f(); });
+
+    async function trySwap(a, b) {
+      if (busy || state !== 'play') return;
+      busy = true; selected = null; hintCells = null; idle = 0;
+      const A = grid[a[0]][a[1]], B = grid[b[0]][b[1]];
+      swapCells(a, b); Arcade.play('move'); await waitSettled();
+      // Rainbow gem combos
+      if (A.special === 'color' || B.special === 'color') {
+        moves--; cascade = 0;
+        const bomb = A.special === 'color' ? A : B, other = bomb === A ? B : A;
+        const set = new Set([key(bomb.r, bomb.c)]);
+        if (other.special === 'color') { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) set.add(key(r, c)); }
+        else for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c].type === other.type) { set.add(key(r, c)); if (other.special && other.special !== 'color') grid[r][c].special = other.special; }
+        Arcade.play('win'); shake = 10;
+        await clearSet(set, []); await cascadeLoop(); return finishMove();
+      }
+      const found = runs();
+      if (!found.length) {
+        Arcade.play('bad'); swapCells(a, b); await waitSettled(); busy = false; return;
+      }
+      moves--; cascade = 0;
+      await resolve(found, [a, b]); await cascadeLoop(); finishMove();
+    }
+    const key = (r, c) => r * N + c;
+
+    async function resolve(found, swapPos) {
+      cascade++;
+      const set = new Set(), creates = [];
+      found.forEach(run => run.cells.forEach(([r, c]) => set.add(key(r, c))));
+      // Intersections -> bomb, long runs -> line or rainbow
+      const counted = new Map();
+      found.forEach((run, i) => run.cells.forEach(([r, c]) => { const k = key(r, c); counted.set(k, (counted.get(k) || []).concat(i)); }));
+      const used = new Set();
+      counted.forEach((list, k) => { if (list.length > 1 && !used.has(k)) { const r = Math.floor(k / N), c = k % N; creates.push({ r, c, type: grid[r][c].type, special: 'bomb' }); list.forEach(i => used.add('run' + i)); } });
+      found.forEach((run, i) => {
+        if (used.has('run' + i) || run.cells.length < 4) return;
+        let pos = run.cells.find(([r, c]) => swapPos && swapPos.some(s => s[0] === r && s[1] === c)) || run.cells[Math.floor(run.cells.length / 2)];
+        const t = grid[pos[0]][pos[1]].type;
+        creates.push({ r: pos[0], c: pos[1], type: run.cells.length >= 5 ? -1 : t, special: run.cells.length >= 5 ? 'color' : (run.dir === 'h' ? 'col' : 'row') });
+      });
+      Arcade.play(cascade > 1 ? 'level' : 'match');
+      await clearSet(set, creates);
+    }
+
+    async function clearSet(set, creates) {
+      // expand by specials (chain reactions)
+      const queue = [...set]; const done = new Set();
+      while (queue.length) {
+        const k = queue.pop(); if (done.has(k)) continue; done.add(k);
+        const r = Math.floor(k / N), c = k % N, x = grid[r][c]; if (!x) continue;
+        const add = (rr, cc) => { if (rr >= 0 && cc >= 0 && rr < N && cc < N) { const kk = key(rr, cc); if (!set.has(kk)) { set.add(kk); queue.push(kk); } } };
+        if (x.special === 'row') { for (let i = 0; i < N; i++) add(r, i); spark(r, c, 'row'); }
+        if (x.special === 'col') { for (let i = 0; i < N; i++) add(i, c); spark(r, c, 'col'); }
+        if (x.special === 'bomb') { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) add(r + dr, c + dc); spark(r, c, 'bomb'); shake = 6; }
+        if (x.special === 'color' && !creates.length) { /* handled by caller */ }
+      }
+      const createKeys = new Set(creates.map(cr => key(cr.r, cr.c)));
+      const pts = set.size * 20 * cascade + creates.length * 60;
+      score += pts; levelScore += pts;
+      let sx = 0, sy = 0; set.forEach(k => { sx += k % N; sy += Math.floor(k / N); });
+      floaters.push({ x: (sx / set.size + .5) * cell, y: (sy / set.size + .5) * cell, text: '+' + pts + (cascade > 1 ? ` ×${cascade}` : ''), life: 1 });
+      set.forEach(k => { const r = Math.floor(k / N), c = k % N; const x = grid[r][c]; if (x && !createKeys.has(k)) x.dying = true; });
+      await wait(200);
+      set.forEach(k => { if (!createKeys.has(k)) { const r = Math.floor(k / N), c = k % N; grid[r][c] = null; } });
+      creates.forEach(cr => { const x = gem(cr.type, cr.r, cr.c); x.special = cr.special; x.scale = 1.4; grid[cr.r][cr.c] = x; });
+      hud();
+      gravity();
+      await waitSettled();
+    }
+
+    function gravity() {
+      for (let c = 0; c < N; c++) {
+        let write = N - 1;
+        for (let r = N - 1; r >= 0; r--) if (grid[r][c]) { const x = grid[r][c]; grid[r][c] = null; grid[write][c] = x; x.r = write; write--; }
+        let spawn = -1;
+        for (let r = write; r >= 0; r--) { grid[r][c] = gem(Math.floor(Math.random() * TYPES), r, c, spawn--); }
+      }
+    }
+    async function cascadeLoop() {
+      let found = runs();
+      while (found.length) { await resolve(found, null); found = runs(); }
+    }
+    async function finishMove() {
+      hud();
+      if (levelScore >= goal) return levelWon();
+      if (moves <= 0) return gameOver();
+      if (!findMove()) { Arcade.toast('No moves left — shuffling'); await wait(400); reshuffle(); }
+      busy = false;
+    }
+    function reshuffle() {
+      const all = grid.flat();
+      do { for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+        all.forEach((x, i) => { x.r = Math.floor(i / N); x.c = i % N; grid[x.r][x.c] = x; });
+      } while (runs().length || !findMove());
+    }
+
+    // ---------- Flow ----------
+    function startLevel(l) {
+      level = l; moves = movesFor(l); goal = goalFor(l); levelScore = 0; busy = false; selected = null; hintCells = null; idle = 0;
+      fill(); state = 'play'; Arcade.overlay(overlayEl, null); hud(); pauseBtn.textContent = '⏸';
+    }
+    function newGame() { score = 0; Arcade.recordPlay('gems-crush'); Arcade.play('tap'); startLevel(1); }
+    function levelWon() {
+      state = 'won'; Arcade.play('win');
+      const bonus = moves * 50; score += bonus; hud();
+      if (level + 1 > bestLevel()) Arcade.store.set('gems_best_level', level + 1);
+      Arcade.overlay(overlayEl, `<h2>Level ${level} complete!</h2><div class="ag-big">${score.toLocaleString()}</div><p>${moves} moves left · +${bonus} bonus</p><div class="ag-actions"><button class="ag-btn" data-act="next">Level ${level + 1}</button></div>`);
+    }
+    function gameOver() {
+      state = 'over'; Arcade.play('over');
+      const prevBest = Arcade.store.get('gems_best_score', 0), isBest = score > prevBest;
+      if (isBest) Arcade.store.set('gems_best_score', score);
+      Arcade.overlay(overlayEl, `<h2>Out of moves</h2>${isBest ? '<span class="ag-new">New best score!</span>' : ''}<div class="ag-big">${score.toLocaleString()}</div><p>You reached level ${level} (needed ${(goal - levelScore).toLocaleString()} more). Best score: ${Math.max(prevBest, score).toLocaleString()}</p><div class="ag-actions"><button class="ag-btn" data-act="retry">Retry level ${level}</button><button class="ag-btn ghost" data-act="new">New game</button></div>`);
+    }
+    function menu() {
+      state = 'menu'; fill();
+      const bl = bestLevel();
+      Arcade.overlay(overlayEl, `<h2>Gems Crush</h2><p>Match gems, build combos, and beat each level's goal.</p><div class="ag-actions"><button class="ag-btn" data-act="new">Play</button>${bl > 1 ? `<button class="ag-btn ghost" data-act="continue">Continue from level ${bl}</button>` : ''}</div>`);
+    }
+    function togglePause() {
+      if (state === 'play') { state = 'paused'; pauseBtn.textContent = '▶'; Arcade.overlay(overlayEl, `<h2>Paused</h2><p>Level ${level} · ${moves} moves left</p><div class="ag-actions"><button class="ag-btn" data-act="resume">Resume</button><button class="ag-btn ghost" data-act="retry">Restart level</button><button class="ag-btn ghost" data-act="new">New game</button></div>`); }
+      else if (state === 'paused') { state = 'play'; pauseBtn.textContent = '⏸'; Arcade.overlay(overlayEl, null); }
+    }
+    overlayEl.addEventListener('click', e => {
+      const a = e.target.closest('[data-act]'); if (!a) return;
+      Arcade.play('tap');
+      ({ new: newGame, next: () => startLevel(level + 1), retry: () => { score = Math.max(0, score - levelScore); startLevel(level); }, resume: togglePause,
+         continue: () => { score = 0; Arcade.recordPlay('gems-crush'); startLevel(bestLevel()); } })[a.dataset.act]();
+    });
+    pauseBtn.addEventListener('click', () => { if (state === 'play' || state === 'paused') togglePause(); });
+
+    // ---------- Input ----------
+    const cellAt = e => { const rect = canvas.getBoundingClientRect(); const c = Math.floor((e.clientX - rect.left) / (rect.width / N)), r = Math.floor((e.clientY - rect.top) / (rect.height / N)); return r >= 0 && c >= 0 && r < N && c < N ? [r, c] : null; };
+    const adjacent = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;
+    canvas.addEventListener('pointerdown', e => {
+      if (state !== 'play' || busy) return;
+      const p = cellAt(e); if (!p) return; idle = 0; hintCells = null;
+      canvas.setPointerCapture(e.pointerId);
+      if (selected && adjacent(selected, p)) { const s = selected; selected = null; trySwap(s, p); return; }
+      selected = p; drag = { start: p, x: e.clientX, y: e.clientY }; Arcade.play('tap');
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!drag || busy) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y, th = (canvas.getBoundingClientRect().width / N) * .35;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < th) return;
+      const [r, c] = drag.start, t = Math.abs(dx) > Math.abs(dy) ? [r, c + Math.sign(dx)] : [r + Math.sign(dy), c];
+      drag = null;
+      if (t[0] >= 0 && t[1] >= 0 && t[0] < N && t[1] < N) { selected = null; trySwap([r, c], t); }
+    });
+    canvas.addEventListener('pointerup', () => { drag = null; });
+    document.addEventListener('keydown', e => {
+      if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+      if (e.code === 'KeyH' && state === 'play' && !busy) { hintCells = findMove(); idle = 0; }
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
+
+    function spark(r, c, kind) { sparks.push({ r, c, kind, life: 1 }); }
+
+    // ---------- Drawing ----------
+    function shape(type, cx, cy, s) {
+      g.beginPath();
+      if (type === 0) { const k = s * .78; g.roundRect ? g.roundRect(cx - k, cy - k, k * 2, k * 2, s * .3) : g.rect(cx - k, cy - k, k * 2, k * 2); }
+      else if (type === 1) g.arc(cx, cy, s * .86, 0, 7);
+      else if (type === 2) { g.moveTo(cx, cy - s); g.lineTo(cx + s * .9, cy); g.lineTo(cx, cy + s); g.lineTo(cx - s * .9, cy); g.closePath(); }
+      else if (type === 3) { for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; g.lineTo(cx + Math.cos(a) * s * .9, cy + Math.sin(a) * s * .9); } g.closePath(); }
+      else if (type === 4) { g.moveTo(cx, cy - s * .95); g.bezierCurveTo(cx + s * .95, cy - s * .1, cx + s * .7, cy + s * .9, cx, cy + s * .9); g.bezierCurveTo(cx - s * .7, cy + s * .9, cx - s * .95, cy - s * .1, cx, cy - s * .95); }
+      else { g.moveTo(cx, cy - s * .95); g.lineTo(cx + s * .95, cy + s * .75); g.lineTo(cx - s * .95, cy + s * .75); g.closePath(); }
+    }
+    function drawGem(x, px, py) {
+      const s = cell * .36 * x.scale, cx = px + cell / 2, cy = py + cell / 2;
+      g.globalAlpha = x.alpha;
+      if (x.special === 'color') {
+        const grd = g.createConicGradient ? g.createConicGradient(performance.now() / 600, cx, cy) : null;
+        if (grd) { ['#ff6b6b', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#b197fc', '#ff6b6b'].forEach((col, i) => grd.addColorStop(i / 6, col)); g.fillStyle = grd; } else g.fillStyle = '#b197fc';
+        g.beginPath(); g.arc(cx, cy, s * .9, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, s * .28, 0, 7); g.fill();
+        g.globalAlpha = 1; return;
+      }
+      const [light, dark] = COLORS[x.type];
+      const grd = g.createLinearGradient(cx - s, cy - s, cx + s, cy + s); grd.addColorStop(0, light); grd.addColorStop(1, dark);
+      g.fillStyle = 'rgba(0,0,0,.18)'; shape(x.type, cx + 2, cy + 3, s); g.fill();
+      g.fillStyle = grd; shape(x.type, cx, cy, s); g.fill();
+      g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.55)'; g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(cx - s * .3, cy - s * .35, s * .28, s * .14, -.6, 0, 7); g.fill();
+      if (x.special === 'row' || x.special === 'col') {
+        g.save(); shape(x.type, cx, cy, s); g.clip(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3;
+        for (let i = -2; i <= 2; i++) { g.beginPath(); if (x.special === 'row') { g.moveTo(cx - s, cy + i * s * .28); g.lineTo(cx + s, cy + i * s * .28); } else { g.moveTo(cx + i * s * .28, cy - s); g.lineTo(cx + i * s * .28, cy + s); } g.stroke(); }
+        g.restore();
+      }
+      if (x.special === 'bomb') { g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, s * 1.05 + Math.sin(performance.now() / 150) * 2, 0, 7); g.stroke(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(cx, cy, s * .22, 0, 7); g.fill(); }
+      g.globalAlpha = 1;
+    }
+    function draw() {
+      g.save(); g.clearRect(0, 0, size, size);
+      if (shake > 0) { g.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .85; if (shake < .5) shake = 0; }
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { g.fillStyle = (r + c) % 2 ? '#3a2f55' : '#43376a'; g.fillRect(c * cell, r * cell, cell, cell); }
+      if (hintCells) { const pulse = .35 + Math.sin(performance.now() / 180) * .25; hintCells.forEach(([r, c]) => { g.fillStyle = `rgba(255,224,102,${pulse})`; g.fillRect(c * cell, r * cell, cell, cell); }); }
+      if (selected) { g.strokeStyle = '#ffe066'; g.lineWidth = 3; g.strokeRect(selected[1] * cell + 2, selected[0] * cell + 2, cell - 4, cell - 4); }
+      g.save(); g.beginPath(); g.rect(0, 0, size, size); g.clip();
+      if (grid) grid.forEach(row => row.forEach(x => { if (x) drawGem(x, x.x * cell, x.y * cell); }));
+      g.restore();
+      sparks.forEach(sp => {
+        g.globalAlpha = sp.life; g.fillStyle = '#fff';
+        if (sp.kind === 'row') g.fillRect(0, (sp.r + .5) * cell - 4 * sp.life, size, 8 * sp.life);
+        else if (sp.kind === 'col') g.fillRect((sp.c + .5) * cell - 4 * sp.life, 0, 8 * sp.life, size);
+        else { g.beginPath(); g.arc((sp.c + .5) * cell, (sp.r + .5) * cell, cell * 1.6 * (1.2 - sp.life), 0, 7); g.fill(); }
+      });
+      g.globalAlpha = 1;
+      floaters.forEach(f => { g.globalAlpha = Math.max(0, f.life); g.font = `800 ${Math.round(cell * .32)}px system-ui`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#3a2f55'; g.strokeText(f.text, f.x, f.y); g.fillStyle = '#ffe066'; g.fillText(f.text, f.x, f.y); });
+      g.globalAlpha = 1; g.restore();
+    }
+    function update() {
+      if (grid) grid.forEach(row => row.forEach(x => {
+        if (!x) return;
+        const dy = x.r - x.y, dx = x.c - x.x;
+        x.y += Math.abs(dy) < .02 ? dy : Math.sign(dy) * Math.min(Math.abs(dy), .22);
+        x.x += Math.abs(dx) < .02 ? dx : Math.sign(dx) * Math.min(Math.abs(dx), .2);
+        if (x.dying) { x.scale = Math.max(0, x.scale - .09); x.alpha = Math.max(0, x.alpha - .09); }
+        else if (x.scale > 1) x.scale = Math.max(1, x.scale - .03);
+      }));
+      floaters.forEach(f => { f.y -= .8; f.life -= .018; }); floaters = floaters.filter(f => f.life > 0);
+      sparks.forEach(s => { s.life -= .06; }); sparks = sparks.filter(s => s.life > 0);
+      if (state === 'play' && !busy) { idle++; if (idle > 360 && !hintCells) hintCells = findMove(); }
+    }
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    window.addEventListener('resize', resize);
+    resize(); menu(); hud(); loop();
+    window.__gems = { get state() { return state; }, get busy() { return busy; }, get score() { return score; }, get level() { return level; }, get moves() { return moves; }, hint: () => findMove(), swap: (a, b) => trySwap(a, b), newGame, startLevel, runs: () => runs().length, grid: () => grid.map(r => r.map(x => x ? x.type + (x.special ? x.special[0] : '') : '.').join(' ')) };
+  })();
+  </script>
 </body>
 </html>

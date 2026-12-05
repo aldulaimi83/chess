@@ -2,41 +2,316 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Play Chess Online Free vs AI or Friends | Youooo Games</title>
-  <meta name="description" content="Play chess online free with no login. Challenge the AI, play local two-player chess, or create an online room to play chess with friends." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Play Chess Online Free vs Computer or a Friend | Youooo Games</title>
+  <meta name="description" content="Play chess online free against the computer (easy, medium, hard) or a friend on the same device. Full rules, move list, undo and hints. No signup." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://game.youooo.com/chess.html" />
+  <meta name="theme-color" content="#f8f2e8" />
+  <meta property="og:title" content="Chess — Play Free Online | Youooo Games" />
+  <meta property="og:description" content="Play chess against the computer or a friend. Free, fast, no signup." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://game.youooo.com/chess.html" />
   <link rel="icon" href="youooo_logo.png" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="arcade.css?v=1" />
+  <style>
+    .cb-wrap { width: 100%; max-width: 600px; }
+    .cb-player { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 4px; font-weight: 700; }
+    .cb-player .cap { font-size: 1.05rem; letter-spacing: -2px; color: var(--muted); min-height: 1.3em; }
+    .cb-player .cap b { letter-spacing: 0; font-size: .8rem; margin-left: 6px; color: var(--teal); }
+    .cb-player.turn .who::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--teal); margin-right: 7px; box-shadow: 0 0 0 4px rgba(43,168,155,.2); }
+    .board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(69,49,28,.18); border: 6px solid #6b4a2e; }
+    .sqr { position: relative; border: 0; padding: 0; min-width: 0; min-height: 0; aspect-ratio: 1; overflow: hidden; display: grid; place-items: center; font-family: "Segoe UI Symbol", "Noto Sans Symbols2", "DejaVu Sans", "Arial Unicode MS", serif; font-size: clamp(26px, 8.2vw, 58px); line-height: 1; cursor: pointer; }
+    .sqr.l { background: #f0d9b5; } .sqr.d { background: #b58863; }
+    .sqr.last.l { background: #f6eb72; } .sqr.last.d { background: #dcc34b; }
+    .sqr.sel { box-shadow: inset 0 0 0 4px rgba(43,168,155,.9); }
+    .sqr.check { background: radial-gradient(circle, #ff5a5a 0%, #e5484d 45%, transparent 75%), #b58863; }
+    .sqr .pc { pointer-events: none; transform: translateY(-2%); }
+    .sqr .pc.w { color: #fff; text-shadow: 0 0 1px #000, 0 0 1px #000, 0 0 1px #000, 0 2px 2px rgba(0,0,0,.35); -webkit-text-stroke: 1px #2a2a2a; }
+    .sqr .pc.b { color: #1d1b26; text-shadow: 0 2px 2px rgba(0,0,0,.25); }
+    .sqr.hint::after { content: ''; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(20,60,40,.28); }
+    .sqr.hint.cap::after { width: 86%; height: 86%; background: transparent; border: 5px solid rgba(20,60,40,.3); box-sizing: border-box; }
+    .sqr .co { position: absolute; font: 700 10px/1 system-ui, sans-serif; opacity: .75; pointer-events: none; }
+    .sqr .co.f { right: 3px; bottom: 2px; } .sqr .co.r { left: 3px; top: 3px; }
+    .sqr.l .co { color: #b58863; } .sqr.d .co { color: #f0d9b5; }
+    .cb-status { margin: 0 0 10px; font-weight: 800; font-size: 1.05rem; }
+    .cb-status.think::after { content: ' …'; animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: .2; } }
+    .cb-moves { max-height: 240px; overflow: auto; display: grid; grid-template-columns: 34px 1fr 1fr; gap: 2px 6px; font: 600 .9rem/1.6 ui-monospace, Menlo, monospace; }
+    .cb-moves span:nth-child(3n+1) { color: var(--muted); }
+    .cb-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cb-btns .ag-btn { padding: 10px; font-size: .92rem; }
+    .promo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .promo button { font-size: 2.6rem; padding: 6px 0; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-family: "Segoe UI Symbol", "Noto Sans Symbols2", "DejaVu Sans", serif; }
+    .ag-stage { flex-direction: column; }
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"VideoGame","name":"Youooo Chess","url":"https://game.youooo.com/chess.html","description":"Play chess against the computer at three levels or with a friend on the same device.","genre":["Board game","Strategy"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Youooo Games"}}
+  </script>
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3c95568bc0b4d2382a4e6c5a51c4242"}'></script>
 </head>
-<body class="seo-landing-body">
-  <main class="game-seo-page chess-seo">
-    <a class="seo-logo-link" href="index.html"><img src="youooo_logo.png" alt="Youooo Games" /></a>
-    <article class="game-seo-card">
-      <p class="seo-eyebrow">Free Online Chess</p>
-      <h1>Play Chess Online Free vs AI or Friends</h1>
-      <p>
-        Play chess online free with no login required. Youooo Chess lets you practice against AI, play a local
-        two-player chess game, or create an online room and invite a friend.
-      </p>
-      <p>
-        This browser chess game is designed for fast games on desktop and mobile. Start with easy AI, increase the
-        difficulty, review move history, flip the board, and keep improving your chess tactics.
-      </p>
-      <ul>
-        <li>Play chess online free no login.</li>
-        <li>Choose AI, local two-player, or online room mode.</li>
-        <li>Works in the browser on desktop and mobile.</li>
-      </ul>
-      <a class="seo-play-button" href="classic-games.html#chess">Play Chess Now</a>
-      <nav class="seo-related-links" aria-label="Other games">
-        <a href="checkers.html">Checkers</a>
-        <a href="gems-crush.html">Gems Crush</a>
-      </nav>
-    </article>
+<body>
+  <header class="ag-bar">
+    <a class="ag-back" href="games.html">← Games</a>
+    <h1 class="ag-title">♟ Chess</h1>
+    <div class="ag-stats">
+      <div class="ag-stat"><small>Wins</small><b id="sW">0</b></div>
+      <div class="ag-stat"><small>Draws</small><b id="sD">0</b></div>
+      <div class="ag-stat"><small>Losses</small><b id="sL">0</b></div>
+    </div>
+    <div class="ag-controls">
+      <button class="ag-icon" id="soundBtn" type="button"></button>
+      <button class="ag-icon" id="newBtn" type="button" aria-label="New game" title="New game">＋</button>
+    </div>
+  </header>
+
+  <main class="ag-main">
+    <section class="ag-stage" aria-label="Chess board">
+      <div class="cb-wrap">
+        <div class="cb-player" id="topBar"><span class="who" id="topName">Computer</span><span class="cap" id="topCap"></span></div>
+        <div class="board" id="board" role="grid" aria-label="Chess board"></div>
+        <div class="cb-player" id="botBar"><span class="who" id="botName">You</span><span class="cap" id="botCap"></span></div>
+      </div>
+      <div class="ag-overlay" id="overlay" hidden></div>
+    </section>
+    <aside class="ag-side">
+      <div class="ag-card">
+        <p class="cb-status" id="status">White to move</p>
+        <div class="cb-btns">
+          <button class="ag-btn ghost" id="undoBtn" type="button">↶ Undo</button>
+          <button class="ag-btn ghost" id="hintBtn" type="button">💡 Hint</button>
+          <button class="ag-btn ghost" id="flipBtn" type="button">⇅ Flip board</button>
+          <button class="ag-btn ghost" id="resignBtn" type="button">🏳 Resign</button>
+        </div>
+      </div>
+      <div class="ag-card">
+        <h2>Moves</h2>
+        <div class="cb-moves" id="moves" aria-live="polite"></div>
+      </div>
+      <div class="ag-card">
+        <h2>More games</h2>
+        <div class="ag-more"><a href="checkers.html">Checkers</a><a href="mesopotamia-mahjong.html">Mahjong</a><a href="gems-crush.html">Gems Crush</a><a href="snake.html">Snake</a><a href="games.html">All games</a></div>
+      </div>
+    </aside>
   </main>
+
+  <section class="ag-about">
+    <div class="ag-card">
+      <h2>Play chess online free</h2>
+      <p>Play a full game of chess in your browser against the computer on Easy, Medium or Hard, or pass the device to a friend. Castling, en passant, promotion, check, checkmate, stalemate and draws all follow the official rules. Use hints and undo while you learn. Your game is saved automatically, so you can come back to it later.</p>
+    </div>
+  </section>
+
+  <script src="arcade.js?v=1"></script>
+  <script src="chess-engine.js?v=2"></script>
+  <script>
+  (function () {
+    const E = window.ChessEngine;
+    const GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
+    const LEVELS = { easy: { timeMs: 400, maxDepth: 2, noise: 60 }, medium: { timeMs: 900, maxDepth: 3, noise: 10 }, hard: { timeMs: 1800, maxDepth: 6 } };
+    const $ = id => document.getElementById(id);
+    const boardEl = $('board'), overlayEl = $('overlay');
+    Arcade.bindSoundButton($('soundBtn'));
+
+    let cfg = Arcade.store.get('chess_cfg', { mode: 'ai', level: 'medium', side: 'w' });
+    let state, history, moves, keys, selected = null, flipped = false, over = null, thinking = false, hint = null, searchId = 0;
+
+    // AI runs in a worker so the page never freezes; falls back to the main thread if workers are unavailable.
+    let worker = null;
+    try { worker = new Worker('chess-engine.js?v=2'); worker.onerror = () => { worker = null; }; } catch (e) { worker = null; }
+    let reqSeq = 0;
+    function think(st, opts) {
+      const id = ++reqSeq;
+      return new Promise(res => {
+        if (worker) {
+          const h = e => { if (e.data.id === id) { worker.removeEventListener('message', h); res(e.data.move); } };
+          worker.addEventListener('message', h); worker.postMessage({ state: st, opts, id });
+        } else setTimeout(() => res(E.search(st, opts).move), 30);
+      });
+    }
+
+    const humanColor = () => cfg.mode === 'ai' ? cfg.side : state.turn;
+    const isHumanTurn = () => cfg.mode === 'friend' || state.turn === cfg.side;
+
+    function newGame(save = true) {
+      state = E.initial(); history = [E.posKey(state)]; moves = []; selected = null; over = null; hint = null; thinking = false; searchId++;
+      flipped = cfg.mode === 'ai' && cfg.side === 'b';
+      if (save) persist();
+      render();
+      if (cfg.mode === 'ai' && cfg.side === 'b') setTimeout(aiMove, 400);
+    }
+    function persist() { Arcade.store.set('chess_game', over ? null : { cfg, moves: moves.map(m => ({ from: m.from, to: m.to, promo: m.promo || null })) }); }
+    function restore() {
+      const saved = Arcade.store.get('chess_game', null);
+      if (!saved || !saved.moves || !saved.moves.length) return false;
+      cfg = saved.cfg; newGame(false);
+      for (const mv of saved.moves) { const m = E.legal(state).find(x => x.from === mv.from && x.to === mv.to && (x.promo || null) === mv.promo); if (!m) break; apply(m, true); }
+      render(); if (!over && cfg.mode === 'ai' && state.turn !== cfg.side) setTimeout(aiMove, 400);
+      return true;
+    }
+
+    function apply(m, quiet) {
+      const sanStr = E.san(state, m);
+      state = E.make(state, m); moves.push({ ...m, san: sanStr }); history.push(E.posKey(state)); hint = null;
+      const st = E.status(state, history);
+      if (!quiet) Arcade.play(st.over ? 'win' : sanStr.includes('+') ? 'level' : m.capture ? 'capture' : 'move');
+      if (st.over) finish(st, quiet);
+      persist();
+    }
+    function finish(st, quiet) {
+      over = st;
+      if (cfg.mode === 'ai' && !quiet) {
+        const youWin = (st.result === '1-0' && cfg.side === 'w') || (st.result === '0-1' && cfg.side === 'b');
+        const key = st.result === '1/2-1/2' ? 'd' : youWin ? 'w' : 'l';
+        const stats = Arcade.store.get('chess_stats', { w: 0, d: 0, l: 0 }); stats[key]++; Arcade.store.set('chess_stats', stats);
+      }
+      persist();
+      if (!quiet) setTimeout(() => showResult(st), 500);
+    }
+    function showResult(st) {
+      const winner = st.result === '1-0' ? 'White' : st.result === '0-1' ? 'Black' : null;
+      let title = winner ? `${winner} wins` : 'Draw';
+      if (cfg.mode === 'ai' && winner) title = (winner[0].toLowerCase() === cfg.side) ? 'You win! 🎉' : 'Computer wins';
+      Arcade.overlay(overlayEl, `<h2>${title}</h2><p>${st.reason[0].toUpperCase() + st.reason.slice(1)} · ${moves.length} moves</p><div class="ag-actions"><button class="ag-btn" data-act="again">Play again</button><button class="ag-btn ghost" data-act="setup">Change settings</button><button class="ag-btn ghost" data-act="close">Review the board</button></div>`);
+    }
+
+    async function aiMove() {
+      if (over || cfg.mode !== 'ai' || state.turn === cfg.side) return;
+      thinking = true; render();
+      const t0 = Date.now(), id = searchId;
+      const m = await think(state, LEVELS[cfg.level]);
+      await new Promise(r => setTimeout(r, Math.max(0, 450 - (Date.now() - t0))));
+      if (id !== searchId) return;      // game was reset or undone meanwhile
+      thinking = false;
+      if (m) apply(E.legal(state).find(x => x.from === m.from && x.to === m.to && (x.promo || null) === (m.promo || null)));
+      render();
+    }
+
+    function clickSquare(i) {
+      if (over || thinking || !isHumanTurn()) return;
+      const p = state.b[i];
+      if (selected !== null) {
+        const options = E.legal(state).filter(m => m.from === selected && m.to === i);
+        if (options.length) {
+          if (options.length > 1) return choosePromotion(options);
+          selected = null; apply(options[0]); render(); if (cfg.mode === 'ai') aiMove(); return;
+        }
+      }
+      if (p && E.colorOf(p) === state.turn) { selected = selected === i ? null : i; Arcade.play('tap'); }
+      else selected = null;
+      render();
+    }
+    function choosePromotion(options) {
+      const w = state.turn === 'w';
+      Arcade.overlay(overlayEl, `<h2>Promote to</h2><div class="promo">${['Q', 'R', 'B', 'N'].map(t => `<button data-promo="${t}" style="color:${w ? '#fff' : '#1d1b26'};${w ? '-webkit-text-stroke:1px #222' : ''}">${GLYPH[t]}</button>`).join('')}</div>`);
+      overlayEl.onclick = e => {
+        const b = e.target.closest('[data-promo]'); if (!b) return;
+        overlayEl.onclick = null; Arcade.overlay(overlayEl, null);
+        selected = null; apply(options.find(m => m.promo === b.dataset.promo)); render(); if (cfg.mode === 'ai') aiMove();
+      };
+    }
+
+    function undo() {
+      if (!moves.length) return;
+      searchId++; thinking = false;
+      let n = cfg.mode === 'ai' ? (state.turn === cfg.side ? 2 : 1) : 1;
+      if (over) { n = cfg.mode === 'ai' && state.turn === cfg.side ? 2 : 1; over = null; Arcade.overlay(overlayEl, null); }
+      const keep = moves.slice(0, Math.max(0, moves.length - n)).map(m => ({ from: m.from, to: m.to, promo: m.promo || null }));
+      state = E.initial(); history = [E.posKey(state)]; moves = []; selected = null; hint = null;
+      keep.forEach(mv => apply(E.legal(state).find(x => x.from === mv.from && x.to === mv.to && (x.promo || null) === mv.promo), true));
+      persist(); render(); Arcade.play('tap');
+      if (cfg.mode === 'ai' && state.turn !== cfg.side) aiMove();
+    }
+    async function showHint() {
+      if (over || thinking || !isHumanTurn()) return;
+      $('status').textContent = 'Finding a good move'; $('status').classList.add('think');
+      const m = await think(state, { timeMs: 700, maxDepth: 4 });
+      $('status').classList.remove('think');
+      if (m) { hint = [m.from, m.to]; selected = m.from; }
+      render();
+    }
+    function resign() {
+      if (over || !moves.length) return;
+      const loser = cfg.mode === 'ai' ? cfg.side : state.turn;
+      finish({ over: true, result: loser === 'w' ? '0-1' : '1-0', reason: (loser === 'w' ? 'White' : 'Black') + ' resigned' });
+      render();
+    }
+
+    function setup() {
+      const seg = (k, opts) => `<div class="ag-seg" role="group">${opts.map(([v, label]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${cfg[k] === v}">${label}</button>`).join('')}</div>`;
+      Arcade.overlay(overlayEl, `<h2>New game</h2>
+        <p style="margin-bottom:8px">Opponent</p>${seg('mode', [['ai', '🤖 Computer'], ['friend', '👥 Friend']])}
+        <div id="aiOpts" ${cfg.mode === 'ai' ? '' : 'hidden'}>
+          <p style="margin-bottom:8px">Difficulty</p>${seg('level', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']])}
+          <p style="margin-bottom:8px">Play as</p>${seg('side', [['w', '♔ White'], ['b', '♚ Black']])}
+        </div>
+        <div class="ag-actions"><button class="ag-btn" data-act="start">Start game</button></div>`);
+    }
+    overlayEl.addEventListener('click', e => {
+      const s = e.target.closest('[data-k]');
+      if (s) { cfg[s.dataset.k] = s.dataset.v; overlayEl.querySelectorAll(`[data-k="${s.dataset.k}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === s))); const ao = $('aiOpts'); if (ao) ao.hidden = cfg.mode !== 'ai'; Arcade.play('tap'); return; }
+      const a = e.target.closest('[data-act]'); if (!a) return;
+      if (a.dataset.act === 'start' || a.dataset.act === 'again') { Arcade.store.set('chess_cfg', cfg); Arcade.overlay(overlayEl, null); Arcade.recordPlay('chess'); newGame(); }
+      if (a.dataset.act === 'setup') setup();
+      if (a.dataset.act === 'close') Arcade.overlay(overlayEl, null);
+    });
+    $('newBtn').onclick = setup; $('undoBtn').onclick = undo; $('hintBtn').onclick = showHint; $('resignBtn').onclick = resign;
+    $('flipBtn').onclick = () => { flipped = !flipped; render(); };
+    document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); } });
+
+    function captured(color) {
+      // pieces of `color` that are missing from the board
+      const start = { P: 8, N: 2, B: 2, R: 2, Q: 1 }, now = { P: 0, N: 0, B: 0, R: 0, Q: 0 };
+      state.b.forEach(p => { if (p && E.colorOf(p) === color && p.toUpperCase() !== 'K') now[p.toUpperCase()]++; });
+      let s = ''; ['Q', 'R', 'B', 'N', 'P'].forEach(t => { for (let i = now[t]; i < start[t]; i++) s += GLYPH[t]; });
+      return s;
+    }
+    function material(color) { const v = { P: 1, N: 3, B: 3, R: 5, Q: 9 }; let m = 0; state.b.forEach(p => { if (p && p.toUpperCase() !== 'K') m += (E.colorOf(p) === color ? 1 : -1) * v[p.toUpperCase()]; }); return m; }
+
+    function render() {
+      const legalTargets = selected !== null ? E.legal(state).filter(m => m.from === selected) : [];
+      const last = moves.length ? moves[moves.length - 1] : null;
+      const checkSq = E.inCheck(state, state.turn) ? state.b.indexOf(state.turn === 'w' ? 'K' : 'k') : -1;
+      let html = '';
+      for (let k = 0; k < 64; k++) {
+        const i = flipped ? 63 - k : k, r = Math.floor(i / 8), c = i % 8, p = state.b[i];
+        const cls = ['sqr', (r + c) % 2 ? 'd' : 'l'];
+        if (last && (i === last.from || i === last.to)) cls.push('last');
+        if (i === selected) cls.push('sel');
+        if (i === checkSq) cls.push('check');
+        const tgt = legalTargets.find(m => m.to === i); if (tgt) cls.push('hint', tgt.capture ? 'cap' : '');
+        if (hint && i === hint[1]) cls.push('hint');
+        const vr = Math.floor(k / 8), vc = k % 8;
+        html += `<button class="${cls.join(' ')}" data-i="${i}" aria-label="${E.name(i)}${p ? ' ' + (E.colorOf(p) === 'w' ? 'white ' : 'black ') + ({ K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight', P: 'pawn' })[p.toUpperCase()] : ''}">` +
+          (p ? `<span class="pc ${E.colorOf(p)}">${GLYPH[p.toUpperCase()]}&#xFE0E;</span>` : '') +
+          (vr === 7 ? `<span class="co f">${'abcdefgh'[c]}</span>` : '') + (vc === 0 ? `<span class="co r">${8 - r}</span>` : '') + '</button>';
+      }
+      boardEl.innerHTML = html;
+      // players
+      const bottom = flipped ? 'b' : 'w', top = bottom === 'w' ? 'b' : 'w';
+      const label = col => cfg.mode === 'ai' ? (col === cfg.side ? 'You' : `Computer (${cfg.level})`) : (col === 'w' ? 'White' : 'Black');
+      $('topName').textContent = label(top); $('botName').textContent = label(bottom);
+      const capStr = col => { const s = captured(col === 'w' ? 'b' : 'w'), m = material(col); return s + (m > 0 ? `<b>+${m}</b>` : ''); };
+      $('topCap').innerHTML = capStr(top); $('botCap').innerHTML = capStr(bottom);
+      $('topBar').classList.toggle('turn', !over && state.turn === top); $('botBar').classList.toggle('turn', !over && state.turn === bottom);
+      // status
+      const st = $('status'); st.classList.toggle('think', thinking);
+      if (over) st.textContent = (over.result === '1/2-1/2' ? 'Draw' : (over.result === '1-0' ? 'White' : 'Black') + ' wins') + ' — ' + over.reason;
+      else if (thinking) st.textContent = 'Computer is thinking';
+      else st.textContent = (cfg.mode === 'ai' ? (state.turn === cfg.side ? 'Your move' : 'Computer to move') : (state.turn === 'w' ? 'White' : 'Black') + ' to move') + (checkSq >= 0 ? ' — check!' : '');
+      // move list
+      let ml = ''; for (let i = 0; i < moves.length; i += 2) ml += `<span>${i / 2 + 1}.</span><span>${moves[i].san}</span><span>${moves[i + 1] ? moves[i + 1].san : ''}</span>`;
+      const mv = $('moves'); mv.innerHTML = ml || '<span></span><span style="color:var(--muted)">No moves yet</span><span></span>'; mv.scrollTop = mv.scrollHeight;
+      const stats = Arcade.store.get('chess_stats', { w: 0, d: 0, l: 0 }); $('sW').textContent = stats.w; $('sD').textContent = stats.d; $('sL').textContent = stats.l;
+      $('undoBtn').disabled = !moves.length; $('hintBtn').disabled = !!over || thinking;
+    }
+    boardEl.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) clickSquare(+b.dataset.i); });
+
+    state = E.initial(); history = [E.posKey(state)]; moves = [];
+    if (!restore()) { render(); setup(); }
+    window.__chess = { get state() { return state; }, get over() { return over; }, get thinking() { return thinking; }, get moves() { return moves.map(m => m.san); }, legal: () => E.legal(state), click: clickSquare, cfg: () => cfg, setCfg: c => { cfg = c; }, newGame, undo };
+  })();
+  </script>
 </body>
 </html>
