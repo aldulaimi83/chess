@@ -19,7 +19,7 @@
     { id:'first-play', icon:'▶', name:'First Steps', description:'Play your first game.', target:1, reward:10, type:'plays' },
     { id:'explorer', icon:'🧭', name:'Explorer', description:'Try five different games.', target:5, reward:25, type:'unique' },
     { id:'collector', icon:'♥', name:'Game Collector', description:'Add three games to favorites.', target:3, reward:30, type:'favorites' },
-    { id:'devotee', icon:'🔥', name:'Daily Devotee', description:'Build a seven-day reward streak.', target:7, reward:75, type:'streak' },
+    { id:'regular', icon:'🔥', name:'Regular', description:'Play twenty total game sessions.', target:20, reward:75, type:'plays' },
     { id:'arcade-tour', icon:'🕹', name:'Arcade Tour', description:'Play ten total game sessions.', target:10, reward:50, type:'plays' },
     { id:'stickman-fan', icon:'⚡', name:'Stickman Fan', description:'Try four Stickman adventures.', target:4, reward:45, type:'stickman' }
   ];
@@ -46,8 +46,7 @@
   const icons = { home:'⌂', dashboard:'▦', games:'🎮', leaderboards:'♜', achievements:'♙', rewards:'🎁', admin:'◇' };
   const pages = [
     ['home','Home','index.html'], ['dashboard','Dashboard','dashboard.html'], ['games','Game Library','games.html'],
-    ['leaderboards','Leaderboards','leaderboards.html'], ['achievements','Achievements','achievements.html'],
-    ['rewards','Daily Rewards','rewards.html'], ['admin','Admin','admin.html']
+    ['achievements','Achievements','achievements.html']
   ];
 
   const shell = page => `
@@ -62,7 +61,7 @@
       <header class="topbar">
         <button class="menu-button" type="button" data-menu aria-expanded="false" aria-label="Open menu">☰</button>
         <label class="top-search"><span aria-hidden="true">⌕</span><input type="search" data-global-search placeholder="Search games" aria-label="Search games"></label>
-        <div class="player-bar"><span class="metric-pill">◉ <b data-coins>${state.coins}</b></span><span class="metric-pill xp-pill">⚡ <b data-xp>${state.xp}</b></span><span class="player-meta"><strong data-player>${state.playerName}</strong><small>Level <span data-level>${level()}</span></small></span><span class="avatar" aria-hidden="true">${initials(state.playerName)}</span></div>
+        <div class="player-bar"><span class="metric-pill xp-pill">⚡ <b data-xp>${state.xp}</b></span><span class="player-meta"><strong data-player>${state.playerName}</strong><small>Level <span data-level>${level()}</span></small></span><span class="avatar" aria-hidden="true">${initials(state.playerName)}</span></div>
       </header>
       <main class="main" id="main-content"><div class="content" data-page-content></div></main>
     </div>
@@ -72,7 +71,7 @@
     const selected = state.favorites.includes(game.id);
     return `<article class="game-card" data-game-card data-id="${game.id}" data-category="${game.category.toLowerCase()}" data-title="${game.title.toLowerCase()}">
       <div class="game-art" style="--game-color:${game.color}"><span aria-hidden="true">${game.icon}</span><span class="category-badge">${game.category}</span><button class="favorite-button" type="button" data-favorite="${game.id}" aria-pressed="${selected}" aria-label="${selected?'Remove':'Add'} ${game.title} ${selected?'from':'to'} favorites">${selected?'♥':'♡'}</button></div>
-      <div class="game-body"><h3>${game.title}</h3><p>${game.description}</p><div class="game-meta"><span>★ ${game.rating}</span><span>Browser game</span></div><a class="button small" href="${game.url}" data-play="${game.id}">▷ Play Now</a></div>
+      <div class="game-body"><h3>${game.title}</h3><p>${game.description}</p><div class="game-meta"><span>${game.category}</span><span>Free · No download</span></div><a class="button small" href="${game.url}" data-play="${game.id}">▷ Play Now</a></div>
     </article>`;
   };
 
@@ -92,17 +91,15 @@
     return `<section class="hero"><div class="hero-copy"><span class="eyebrow" style="color:white">Play something great</span><h1>Free browser games, made to feel good.</h1><p>Puzzles, strategy, arcade action, mahjong, and original stickman adventures. No downloads—just pick a game and play.</p><div class="hero-actions"><a class="button light" href="${featured.url}" data-play="${featured.id}">Play ${featured.title}</a><a class="button soft" href="games.html">Browse all games</a></div></div><div class="hero-art"><div class="hero-controller" aria-hidden="true">🎮</div></div></section>
       ${stats()}
       ${recentGames().length ? sectionGames('Continue Playing', recentGames().slice(0,4)) : ''}
-      <section class="section"><div class="reward-hero"><div><span class="eyebrow" style="color:white">Today’s challenge</span><h2>Try three different games</h2><p>Explore the library and earn 75 coins for completing the demo challenge.</p></div><a class="button light" href="games.html">Take the challenge</a></div></section>
       ${sectionGames('Popular Games', [GAMES[9],GAMES[3],GAMES[7],GAMES[0]])}
-      ${sectionGames('New Adventures', [GAMES[10],GAMES[8],GAMES[6],GAMES[2]])}
-      <section class="section dashboard-grid"><div class="panel"><div class="section-head"><h2>Weekly Leaderboard</h2><a class="text-link" href="leaderboards.html">Full board →</a></div>${leaderRows(4)}</div><div class="panel"><span class="eyebrow">Daily reward</span><h2>${state.lastReward===today()?'Reward claimed':'Your next reward is ready'}</h2><p>Keep a local streak and collect coins and XP.</p><a class="button" href="rewards.html">Open Rewards</a></div></section>`;
+      ${sectionGames('New Adventures', [GAMES[10],GAMES[8],GAMES[6],GAMES[2]])}`;
   }
 
   function renderDashboard() {
     const unlocked = achievementData().filter(a=>a.unlocked).length;
-    return `${heading('Your Dashboard','Your local game progress, favorites, rewards, and recent activity.','Player overview')}
-      <section class="panel profile-card"><div class="profile-avatar">${initials(state.playerName)}</div><div><h2 style="margin-bottom:.25rem">${state.playerName}</h2><p style="margin-bottom:.7rem">Level ${level()} · ${state.xp} total XP</p><div class="progress" aria-label="${xpIntoLevel()} of 500 XP toward next level"><span style="width:${xpIntoLevel()/5}%"></span></div><small>${xpIntoLevel()} / 500 XP to Level ${level()+1}</small></div><div><strong>${state.coins} coins</strong><div style="margin-top:.6rem"><button class="button outline small" type="button" data-edit-profile>Edit profile</button></div></div></section>
-      <div class="stats-grid"><article class="stat-card"><span class="stat-icon">▶</span><div><strong>${state.plays.length}</strong><span>Games played</span></div></article><article class="stat-card"><span class="stat-icon">⏱</span><div><strong>${Math.max(0,state.plays.length*4)}m</strong><span>Estimated play time</span></div></article><article class="stat-card"><span class="stat-icon">🏅</span><div><strong>${unlocked}</strong><span>Achievements</span></div></article><article class="stat-card"><span class="stat-icon">🔥</span><div><strong>${state.rewardStreak}</strong><span>Daily streak</span></div></article></div>
+    return `${heading('Your Dashboard','Your progress, favorite games, and recent activity on this device.','Player overview')}
+      <section class="panel profile-card"><div class="profile-avatar">${initials(state.playerName)}</div><div><h2 style="margin-bottom:.25rem">${state.playerName}</h2><p style="margin-bottom:.7rem">Level ${level()} · ${state.xp} total XP</p><div class="progress" aria-label="${xpIntoLevel()} of 500 XP toward next level"><span style="width:${xpIntoLevel()/5}%"></span></div><small>${xpIntoLevel()} / 500 XP to Level ${level()+1}</small></div><div><div><button class="button outline small" type="button" data-edit-profile>Edit profile</button></div></div></section>
+      <div class="stats-grid"><article class="stat-card"><span class="stat-icon">▶</span><div><strong>${state.plays.length}</strong><span>Games played</span></div></article><article class="stat-card"><span class="stat-icon">⏱</span><div><strong>${Math.max(0,state.plays.length*4)}m</strong><span>Estimated play time</span></div></article><article class="stat-card"><span class="stat-icon">🏅</span><div><strong>${unlocked}</strong><span>Achievements</span></div></article><article class="stat-card"><span class="stat-icon">🧭</span><div><strong>${uniquePlayed().length}</strong><span>Different games tried</span></div></article></div>
       ${recentGames().length?sectionGames('Recent Games',recentGames().slice(0,4)):sectionGames('Start Playing',GAMES.slice(0,4))}
       ${state.favorites.length?sectionGames('Your Favorites',state.favorites.map(gameById).filter(Boolean),false):'<section class="section"><h2>Your Favorites</h2><div class="empty-state">Tap the heart on any game to save it here.</div></section>'}
       <section class="section panel"><div class="section-head"><h2>Recent Activity</h2></div>${activityList()}</section>`;
@@ -166,7 +163,7 @@
     return `<div class="activity-list">${state.plays.slice(0,8).map(item=>{const game=gameById(item.id);return game?`<div class="activity-item"><span>${game.icon}</span><p><strong>${game.title}</strong><br>Game launched</p><time>${new Date(item.at).toLocaleDateString()}</time></div>`:''}).join('')}</div>`;
   }
 
-  const renderers={home:renderHome,dashboard:renderDashboard,games:renderGames,leaderboards:renderLeaderboards,achievements:renderAchievements,rewards:renderRewards,admin:renderAdmin};
+  const renderers={home:renderHome,dashboard:renderDashboard,games:renderGames,achievements:renderAchievements};
   const page=document.body.dataset.page||'home';
   document.body.innerHTML=shell(page);
   const content=document.querySelector('[data-page-content]');
