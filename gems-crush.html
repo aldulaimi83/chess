@@ -13,7 +13,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://game.youooo.com/gems-crush.html" />
   <link rel="icon" href="youooo_logo.png" />
-  <link rel="stylesheet" href="arcade.css?v=2" />
+  <link rel="stylesheet" href="arcade.css?v=3" />
   <style>
     .gc-goal { margin: 14px auto 0; width: 100%; max-width: 520px; }
     .gc-goal-row { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; color: var(--muted); margin-bottom: 6px; }
@@ -22,12 +22,22 @@
     .ag-stage { flex-direction: column; }
     .gc-specials li { list-style: none; margin-bottom: 6px; }
     .gc-specials { padding-left: 0 !important; }
+    .gc-boosters { display: flex; justify-content: center; gap: 10px; margin: 14px auto 0; flex-wrap: wrap; }
+    .gc-boost { position: relative; display: grid; place-items: center; gap: 2px; min-width: 72px; padding: 8px 10px 6px; border-radius: 14px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: inherit; font: inherit; cursor: pointer; transition: transform .12s, background .12s, border-color .12s; }
+    .gc-boost:hover:not(:disabled) { transform: translateY(-2px); background: rgba(255,255,255,.1); }
+    .gc-boost:disabled { opacity: .35; cursor: not-allowed; }
+    .gc-boost.active { border-color: #ffe066; background: rgba(255,224,102,.16); box-shadow: 0 0 0 2px rgba(255,224,102,.35); }
+    .gc-boost .ico { font-size: 1.5rem; line-height: 1; }
+    .gc-boost small { font-size: .7rem; font-weight: 700; color: var(--muted); }
+    .gc-boost b { position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: 99px; background: #ff8a1f; color: #1b1206; font-size: .75rem; font-weight: 900; }
+    .gc-tip { text-align: center; min-height: 1.2em; margin-top: 8px; font-size: .85rem; font-weight: 700; color: #ffe066; }
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"VideoGame","name":"Gems Crush","url":"https://game.youooo.com/gems-crush.html","description":"Match-3 puzzle: swap gems, create special gems and clear levels.","genre":"Puzzle","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Youooo Games"}}
   </script>
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3c95568bc0b4d2382a4e6c5a51c4242"}'></script>
+  <script src="holiday.js?v=1" defer></script>
 </head>
 <body>
   <header class="ag-bar">
@@ -51,6 +61,13 @@
         <div class="gc-goal-row"><span id="goalText">Goal: 1,000 points</span><span>Best level: <b id="bestLevel">1</b></span></div>
         <div class="gc-bar"><span id="goalBar"></span></div>
       </div>
+      <div class="gc-boosters" id="boosters" aria-label="Boosters">
+        <button class="gc-boost" type="button" data-boost="hammer" title="Smash any one gem (no move used)"><span class="ico">🔨</span><small>Hammer</small><b>0</b></button>
+        <button class="gc-boost" type="button" data-boost="swap" title="Swap any two neighbours, even without a match (no move used)"><span class="ico">🔄</span><small>Free swap</small><b>0</b></button>
+        <button class="gc-boost" type="button" data-boost="shuffle" title="Shuffle the whole board"><span class="ico">🔀</span><small>Shuffle</small><b>0</b></button>
+        <button class="gc-boost" type="button" data-boost="moves" title="Get 3 extra moves"><span class="ico">➕</span><small>+3 moves</small><b>0</b></button>
+      </div>
+      <div class="gc-tip" id="tip" aria-live="polite"></div>
       <div class="ag-overlay" id="overlay" hidden></div>
     </section>
     <aside class="ag-side">
@@ -68,12 +85,23 @@
           <li><b>Match 4</b> → line gem that clears a row or column</li>
           <li><b>L or T shape</b> → bomb that clears a 3×3 area</li>
           <li><b>Match 5</b> → rainbow gem. Swap it with any gem to clear every gem of that colour</li>
+          <li><b>Big combos</b> (4+ chain) drop a free bomb gem</li>
+        </ul>
+      </div>
+      <div class="ag-card">
+        <h2>Boosters</h2>
+        <ul class="gc-specials">
+          <li>🔨 <b>Hammer</b>: smash any gem</li>
+          <li>🔄 <b>Free swap</b>: swap any two neighbours</li>
+          <li>🔀 <b>Shuffle</b>: mix up the board</li>
+          <li>➕ <b>+3 moves</b>: keep playing</li>
+          <li>You start with a few and win one more every level. Leftover moves turn into a <b>Bonus Blast</b>!</li>
         </ul>
       </div>
       <div class="ag-card ag-keys">
         <h2>Controls</h2>
         <p>Click or tap a gem, then a neighbour. Or drag a gem in a direction.</p>
-        <p><kbd>H</kbd> hint · <kbd>P</kbd> pause</p>
+        <p><kbd>H</kbd> hint · <kbd>P</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> boosters</p>
       </div>
       <div class="ag-card">
         <h2>More games</h2>
@@ -89,7 +117,7 @@
     </div>
   </section>
 
-  <script src="arcade.js?v=2"></script>
+  <script src="arcade.js?v=3"></script>
   <script>
   (function () {
     const N = 8, TYPES = 6;
@@ -106,6 +134,55 @@
     let grid, level = 1, moves = 20, score = 0, levelScore = 0, goal = 1000, state = 'menu', busy = false;
     let selected = null, drag = null, idle = 0, hintCells = null, floaters = [], sparks = [], cascade = 0, seq = 0, shake = 0;
     const bestLevel = () => Arcade.store.get('gems_best_level', 1);
+    const START_BOOSTS = { hammer: 2, swap: 2, shuffle: 2, moves: 1 };
+    let boosts = { ...START_BOOSTS }, mode = null, banner = null;
+
+    // ---------- Sound effects (Web Audio, no files) ----------
+    const SFX = (() => {
+      let ac = null;
+      const ctx = () => { if (Arcade.muted) return null; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
+      function tone(freq, dur, type = 'triangle', vol = .08, delay = 0, slideTo = null) {
+        const a = ctx(); if (!a) return;
+        const t = a.currentTime + delay, o = a.createOscillator(), gn = a.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + .01); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(gn).connect(a.destination); o.start(t); o.stop(t + dur + .05);
+      }
+      function noise(dur, vol = .12, from = 1800, to = 200, delay = 0) {
+        const a = ctx(); if (!a) return;
+        const t = a.currentTime + delay, len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = a.createBufferSource(), f = a.createBiquadFilter(), gn = a.createGain();
+        src.buffer = buf; f.type = 'bandpass'; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+        gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(f).connect(gn).connect(a.destination); src.start(t);
+      }
+      const scale = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+      return {
+        select() { tone(880, .05, 'sine', .05); },
+        swap() { tone(420, .07, 'triangle', .06, 0, 620); },
+        bad() { tone(240, .1, 'square', .05); tone(170, .16, 'square', .05, .08); },
+        match(chain) { const i = Math.min(chain - 1, scale.length - 3); tone(scale[i], .09, 'triangle', .08); tone(scale[i + 2], .14, 'triangle', .07, .06); },
+        line() { noise(.35, .14, 3000, 400); tone(900, .25, 'sawtooth', .03, 0, 300); },
+        bomb() { noise(.5, .22, 900, 80); tone(110, .45, 'sine', .2, 0, 40); },
+        rainbow() { [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, .18, 'sine', .06, i * .05)); noise(.6, .06, 6000, 2000); },
+        combo(n) { const base = 440 + n * 60; tone(base, .12, 'square', .045); tone(base * 1.25, .12, 'square', .045, .09); tone(base * 1.5, .22, 'square', .045, .18); },
+        hammer() { noise(.2, .2, 1200, 150); tone(160, .2, 'sine', .15, 0, 60); },
+        shuffle() { for (let i = 0; i < 8; i++) tone(500 + Math.random() * 500, .05, 'triangle', .04, i * .04); },
+        boost() { tone(660, .08, 'sine', .07); tone(990, .16, 'sine', .07, .07); },
+        levelUp() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .2, 'triangle', .08, i * .11)); },
+        over() { [392, 330, 262, 196].forEach((f, i) => tone(f, .25, 'triangle', .07, i * .16)); }
+      };
+    })();
+    function tip(text) { $('tip').textContent = text || ''; }
+    function paintBoosts() {
+      document.querySelectorAll('.gc-boost').forEach(b => {
+        const k = b.dataset.boost; b.querySelector('b').textContent = boosts[k];
+        b.disabled = boosts[k] <= 0 || state !== 'play';
+        b.classList.toggle('active', mode === k);
+      });
+    }
+    function showBanner(text, color) { banner = { text, color: color || '#ffe066', life: 1 }; }
 
     function resize() {
       const avail = Math.min($('stage').clientWidth - 28, window.innerHeight - 240, 560);
@@ -117,8 +194,8 @@
       $('goalText').textContent = `Goal: ${goal.toLocaleString()} points`; $('goalBar').style.width = Math.min(100, levelScore / goal * 100) + '%';
       $('bestLevel').textContent = bestLevel();
     }
-    const goalFor = l => 900 + (l - 1) * 450 + Math.floor((l - 1) * (l - 1) * 40);
-    const movesFor = l => Math.max(14, 22 - Math.floor((l - 1) / 3));
+    const goalFor = l => 800 + (l - 1) * 320 + Math.floor((l - 1) * (l - 1) * 12);
+    const movesFor = l => Math.max(16, 22 - Math.floor((l - 1) / 4));
 
     const gem = (type, r, c, fromY) => ({ id: ++seq, type, special: null, r, c, x: c, y: fromY == null ? r : fromY, scale: 1, alpha: 1, dying: false });
     function fill() {
@@ -161,9 +238,12 @@
 
     async function trySwap(a, b) {
       if (busy || state !== 'play') return;
+      if (moves <= 0 && mode !== 'swap') return;
       busy = true; selected = null; hintCells = null; idle = 0;
+      const free = mode === 'swap';
       const A = grid[a[0]][a[1]], B = grid[b[0]][b[1]];
-      swapCells(a, b); Arcade.play('move'); await waitSettled();
+      swapCells(a, b); SFX.swap(); await waitSettled();
+      if (free) { boosts.swap--; mode = null; tip(''); paintBoosts(); moves++; }
       // Rainbow gem combos
       if (A.special === 'color' || B.special === 'color') {
         moves--; cascade = 0;
@@ -171,12 +251,13 @@
         const set = new Set([key(bomb.r, bomb.c)]);
         if (other.special === 'color') { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) set.add(key(r, c)); }
         else for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c].type === other.type) { set.add(key(r, c)); if (other.special && other.special !== 'color') grid[r][c].special = other.special; }
-        Arcade.play('win'); shake = 10;
+        SFX.rainbow(); shake = 10; showBanner(other.special === 'color' ? 'MEGA BLAST!' : 'Rainbow!', '#b197fc');
         await clearSet(set, []); await cascadeLoop(); return finishMove();
       }
       const found = runs();
       if (!found.length) {
-        Arcade.play('bad'); swapCells(a, b); await waitSettled(); busy = false; return;
+        if (free) { moves--; cascade = 0; return finishMove(); }
+        SFX.bad(); swapCells(a, b); await waitSettled(); busy = false; return;
       }
       moves--; cascade = 0;
       await resolve(found, [a, b]); await cascadeLoop(); finishMove();
@@ -198,7 +279,16 @@
         const t = grid[pos[0]][pos[1]].type;
         creates.push({ r: pos[0], c: pos[1], type: run.cells.length >= 5 ? -1 : t, special: run.cells.length >= 5 ? 'color' : (run.dir === 'h' ? 'col' : 'row') });
       });
-      Arcade.play(cascade > 1 ? 'level' : 'match');
+      SFX.match(cascade);
+      if (cascade >= 2) {
+        const words = ['', '', 'Good!', 'Great!', 'Amazing!', 'Spectacular!', 'Unstoppable!'];
+        showBanner(words[Math.min(cascade, 6)], cascade >= 4 ? '#ff8a1f' : '#ffe066'); SFX.combo(cascade);
+      }
+      // Reward big chains: a free bomb gem drops in at a random cleared spot.
+      if (cascade === 4) {
+        const pick = [...set][Math.floor(Math.random() * set.size)], r = Math.floor(pick / N), c = pick % N;
+        if (!creates.some(cr => cr.r === r && cr.c === c)) creates.push({ r, c, type: grid[r][c].type >= 0 ? grid[r][c].type : 0, special: 'bomb' });
+      }
       await clearSet(set, creates);
     }
 
@@ -209,13 +299,13 @@
         const k = queue.pop(); if (done.has(k)) continue; done.add(k);
         const r = Math.floor(k / N), c = k % N, x = grid[r][c]; if (!x) continue;
         const add = (rr, cc) => { if (rr >= 0 && cc >= 0 && rr < N && cc < N) { const kk = key(rr, cc); if (!set.has(kk)) { set.add(kk); queue.push(kk); } } };
-        if (x.special === 'row') { for (let i = 0; i < N; i++) add(r, i); spark(r, c, 'row'); }
-        if (x.special === 'col') { for (let i = 0; i < N; i++) add(i, c); spark(r, c, 'col'); }
-        if (x.special === 'bomb') { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) add(r + dr, c + dc); spark(r, c, 'bomb'); shake = 6; }
+        if (x.special === 'row') { for (let i = 0; i < N; i++) add(r, i); spark(r, c, 'row'); SFX.line(); }
+        if (x.special === 'col') { for (let i = 0; i < N; i++) add(i, c); spark(r, c, 'col'); SFX.line(); }
+        if (x.special === 'bomb') { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) add(r + dr, c + dc); spark(r, c, 'bomb'); shake = 6; SFX.bomb(); }
         if (x.special === 'color' && !creates.length) { /* handled by caller */ }
       }
       const createKeys = new Set(creates.map(cr => key(cr.r, cr.c)));
-      const pts = set.size * 20 * cascade + creates.length * 60;
+      const pts = set.size * 20 * Math.max(1, cascade) + creates.length * 60;
       score += pts; levelScore += pts;
       let sx = 0, sy = 0; set.forEach(k => { sx += k % N; sy += Math.floor(k / N); });
       floaters.push({ x: (sx / set.size + .5) * cell, y: (sy / set.size + .5) * cell, text: '+' + pts + (cascade > 1 ? ` ×${cascade}` : ''), life: 1 });
@@ -241,9 +331,13 @@
       while (found.length) { await resolve(found, null); found = runs(); }
     }
     async function finishMove() {
-      hud();
+      hud(); paintBoosts();
+      if (state !== 'play' && state !== 'paused') { busy = false; return; }
       if (levelScore >= goal) return levelWon();
-      if (moves <= 0) return gameOver();
+      if (moves <= 0) {
+        if (boosts.moves > 0) { tip('Out of moves — tap ➕ for 3 more, or the level ends in a moment'); busy = false; paintBoosts(); await wait(2600); if (moves > 0 || state !== 'play') return; busy = true; tip(''); }
+        return gameOver();
+      }
       if (!findMove()) { Arcade.toast('No moves left — shuffling'); await wait(400); reshuffle(); }
       busy = false;
     }
@@ -257,17 +351,31 @@
     // ---------- Flow ----------
     function startLevel(l) {
       level = l; moves = movesFor(l); goal = goalFor(l); levelScore = 0; busy = false; selected = null; hintCells = null; idle = 0;
-      fill(); state = 'play'; Arcade.overlay(overlayEl, null); hud(); pauseBtn.textContent = '⏸';
+      mode = null; tip('');
+      fill(); state = 'play'; Arcade.overlay(overlayEl, null); hud(); paintBoosts(); pauseBtn.textContent = '⏸';
     }
-    function newGame() { score = 0; Arcade.recordPlay('gems-crush'); Arcade.play('tap'); startLevel(1); }
-    function levelWon() {
-      state = 'won'; Arcade.play('win');
+    function newGame() { score = 0; boosts = { ...START_BOOSTS }; Arcade.recordPlay('gems-crush'); Arcade.play('tap'); startLevel(1); }
+    async function levelWon() {
+      state = 'bonus'; busy = true; mode = null; paintBoosts(); tip('');
+      // Bonus Blast: leftover moves become line gems that explode.
+      const blasts = Math.min(moves, 8);
+      if (blasts > 0) { showBanner('Bonus Blast!', '#ff8a1f'); SFX.combo(5); await wait(500); }
+      for (let i = 0; i < blasts; i++) {
+        const r = Math.floor(Math.random() * N), c = Math.floor(Math.random() * N), x = grid[r][c];
+        if (!x || x.special === 'color') continue;
+        x.special = Math.random() < .5 ? 'row' : 'col'; x.scale = 1.4; moves--; hud();
+        await wait(140); cascade = 1; await clearSet(new Set([key(r, c)]), []); await cascadeLoop();
+      }
+      state = 'won'; SFX.levelUp();
       const bonus = moves * 50; score += bonus; hud();
+      const gift = ['hammer', 'swap', 'shuffle', 'moves'][Math.floor(Math.random() * 4)];
+      boosts[gift]++; paintBoosts();
+      const giftName = { hammer: '🔨 Hammer', swap: '🔄 Free swap', shuffle: '🔀 Shuffle', moves: '➕ +3 moves' }[gift];
       if (level + 1 > bestLevel()) Arcade.store.set('gems_best_level', level + 1);
-      Arcade.overlay(overlayEl, `<h2>Level ${level} complete!</h2><div class="ag-big">${score.toLocaleString()}</div><p>${moves} moves left · +${bonus} bonus</p><div class="ag-actions"><button class="ag-btn" data-act="next">Level ${level + 1}</button></div>`);
+      Arcade.overlay(overlayEl, `<h2>Level ${level} complete!</h2><div class="ag-big">${score.toLocaleString()}</div><p>${bonus ? `+${bonus} bonus · ` : ''}Reward: <b>${giftName}</b></p><div class="ag-actions"><button class="ag-btn" data-act="next">Level ${level + 1}</button></div>`);
     }
     function gameOver() {
-      state = 'over'; Arcade.play('over');
+      state = 'over'; SFX.over(); paintBoosts();
       const prevBest = Arcade.store.get('gems_best_score', 0), isBest = score > prevBest;
       if (isBest) Arcade.store.set('gems_best_score', score);
       Arcade.overlay(overlayEl, `<h2>Out of moves</h2>${isBest ? '<span class="ag-new">New best score!</span>' : ''}<div class="ag-big">${score.toLocaleString()}</div><p>You reached level ${level} (needed ${(goal - levelScore).toLocaleString()} more). Best score: ${Math.max(prevBest, score).toLocaleString()}</p><div class="ag-actions"><button class="ag-btn" data-act="retry">Retry level ${level}</button><button class="ag-btn ghost" data-act="new">New game</button></div>`);
@@ -279,15 +387,35 @@
     }
     function togglePause() {
       if (state === 'play') { state = 'paused'; pauseBtn.textContent = '▶'; Arcade.overlay(overlayEl, `<h2>Paused</h2><p>Level ${level} · ${moves} moves left</p><div class="ag-actions"><button class="ag-btn" data-act="resume">Resume</button><button class="ag-btn ghost" data-act="retry">Restart level</button><button class="ag-btn ghost" data-act="new">New game</button></div>`); }
-      else if (state === 'paused') { state = 'play'; pauseBtn.textContent = '⏸'; Arcade.overlay(overlayEl, null); }
+      else if (state === 'paused') { state = 'play'; pauseBtn.textContent = '⏸'; Arcade.overlay(overlayEl, null); paintBoosts(); if (moves <= 0 && !busy) finishMove(); }
     }
     overlayEl.addEventListener('click', e => {
       const a = e.target.closest('[data-act]'); if (!a) return;
       Arcade.play('tap');
       ({ new: newGame, next: () => startLevel(level + 1), retry: () => { score = Math.max(0, score - levelScore); startLevel(level); }, resume: togglePause,
-         continue: () => { score = 0; Arcade.recordPlay('gems-crush'); startLevel(bestLevel()); } })[a.dataset.act]();
+         continue: () => { score = 0; boosts = { ...START_BOOSTS }; Arcade.recordPlay('gems-crush'); startLevel(bestLevel()); } })[a.dataset.act]();
     });
     pauseBtn.addEventListener('click', () => { if (state === 'play' || state === 'paused') togglePause(); });
+
+    // ---------- Boosters ----------
+    async function useBoost(k) {
+      if (state !== 'play' || boosts[k] <= 0) return;
+      if (k === 'moves') { boosts.moves--; moves += 3; SFX.boost(); showBanner('+3 moves', '#69db7c'); tip(''); hud(); paintBoosts(); return; }
+      if (busy) return;
+      if (k === 'shuffle') {
+        boosts.shuffle--; mode = null; busy = true; SFX.shuffle(); showBanner('Shuffle!', '#4dabf7');
+        reshuffle(); paintBoosts(); await waitSettled(); busy = false; return;
+      }
+      mode = mode === k ? null : k; selected = null; SFX.select();
+      tip(mode === 'hammer' ? 'Tap any gem to smash it' : mode === 'swap' ? 'Swap any two neighbouring gems — no match needed' : '');
+      paintBoosts();
+    }
+    async function hammerAt(p) {
+      boosts.hammer--; mode = null; tip(''); busy = true; hintCells = null; paintBoosts();
+      SFX.hammer(); shake = 8; spark(p[0], p[1], 'bomb');
+      cascade = 1; await clearSet(new Set([key(p[0], p[1])]), []); await cascadeLoop(); finishMove();
+    }
+    document.getElementById('boosters').addEventListener('click', e => { const b = e.target.closest('[data-boost]'); if (b) useBoost(b.dataset.boost); });
 
     // ---------- Input ----------
     const cellAt = e => { const rect = canvas.getBoundingClientRect(); const c = Math.floor((e.clientX - rect.left) / (rect.width / N)), r = Math.floor((e.clientY - rect.top) / (rect.height / N)); return r >= 0 && c >= 0 && r < N && c < N ? [r, c] : null; };
@@ -295,9 +423,10 @@
     canvas.addEventListener('pointerdown', e => {
       if (state !== 'play' || busy) return;
       const p = cellAt(e); if (!p) return; idle = 0; hintCells = null;
+      if (mode === 'hammer') { hammerAt(p); return; }
       canvas.setPointerCapture(e.pointerId);
       if (selected && adjacent(selected, p)) { const s = selected; selected = null; trySwap(s, p); return; }
-      selected = p; drag = { start: p, x: e.clientX, y: e.clientY }; Arcade.play('tap');
+      selected = p; drag = { start: p, x: e.clientX, y: e.clientY }; SFX.select();
     });
     canvas.addEventListener('pointermove', e => {
       if (!drag || busy) return;
@@ -311,6 +440,7 @@
     document.addEventListener('keydown', e => {
       if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
       if (e.code === 'KeyH' && state === 'play' && !busy) { hintCells = findMove(); idle = 0; }
+      const bk = { Digit1: 'hammer', Digit2: 'swap', Digit3: 'shuffle', Digit4: 'moves' }[e.code]; if (bk) useBoost(bk);
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
 
@@ -347,7 +477,7 @@
         for (let i = -2; i <= 2; i++) { g.beginPath(); if (x.special === 'row') { g.moveTo(cx - s, cy + i * s * .28); g.lineTo(cx + s, cy + i * s * .28); } else { g.moveTo(cx + i * s * .28, cy - s); g.lineTo(cx + i * s * .28, cy + s); } g.stroke(); }
         g.restore();
       }
-      if (x.special === 'bomb') { g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, s * 1.05 + Math.sin(performance.now() / 150) * 2, 0, 7); g.stroke(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(cx, cy, s * .22, 0, 7); g.fill(); }
+      if (x.special === 'bomb') { g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, Math.max(0, s * 1.05 + Math.sin(performance.now() / 150) * 2), 0, 7); g.stroke(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(cx, cy, s * .22, 0, 7); g.fill(); }
       g.globalAlpha = 1;
     }
     function draw() {
@@ -363,10 +493,19 @@
         g.globalAlpha = sp.life; g.fillStyle = '#fff';
         if (sp.kind === 'row') g.fillRect(0, (sp.r + .5) * cell - 4 * sp.life, size, 8 * sp.life);
         else if (sp.kind === 'col') g.fillRect((sp.c + .5) * cell - 4 * sp.life, 0, 8 * sp.life, size);
-        else { g.beginPath(); g.arc((sp.c + .5) * cell, (sp.r + .5) * cell, cell * 1.6 * (1.2 - sp.life), 0, 7); g.fill(); }
+        else { g.beginPath(); g.arc((sp.c + .5) * cell, (sp.r + .5) * cell, Math.max(0, cell * 1.6 * (1.2 - sp.life)), 0, 7); g.fill(); }
       });
       g.globalAlpha = 1;
       floaters.forEach(f => { g.globalAlpha = Math.max(0, f.life); g.font = `800 ${Math.round(cell * .32)}px system-ui`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#3a2f55'; g.strokeText(f.text, f.x, f.y); g.fillStyle = '#ffe066'; g.fillText(f.text, f.x, f.y); });
+      if (banner) {
+        const t = 1 - banner.life, sc = t < .15 ? .6 + t / .15 * .5 : 1.1 - Math.min(.1, (t - .15));
+        g.save(); g.globalAlpha = Math.min(1, banner.life * 2.2); g.translate(size / 2, size / 2); g.scale(sc, sc);
+        g.font = `900 ${Math.round(cell * .62)}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.lineWidth = 8; g.strokeStyle = 'rgba(30,20,50,.85)'; g.strokeText(banner.text, 0, 0); g.fillStyle = banner.color; g.fillText(banner.text, 0, 0);
+        g.restore();
+      }
+      if (mode === 'hammer') { g.strokeStyle = 'rgba(255,224,102,.8)'; g.lineWidth = 4; g.setLineDash([10, 8]); g.strokeRect(2, 2, size - 4, size - 4); g.setLineDash([]); }
+      if (mode === 'swap') { g.strokeStyle = 'rgba(77,171,247,.85)'; g.lineWidth = 4; g.setLineDash([10, 8]); g.strokeRect(2, 2, size - 4, size - 4); g.setLineDash([]); }
       g.globalAlpha = 1; g.restore();
     }
     function update() {
@@ -380,12 +519,14 @@
       }));
       floaters.forEach(f => { f.y -= .8; f.life -= .018; }); floaters = floaters.filter(f => f.life > 0);
       sparks.forEach(s => { s.life -= .06; }); sparks = sparks.filter(s => s.life > 0);
+      if (banner) { banner.life -= .016; if (banner.life <= 0) banner = null; }
       if (state === 'play' && !busy) { idle++; if (idle > 360 && !hintCells) hintCells = findMove(); }
     }
-    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    // Keep the loop alive even if one frame fails to draw, so the board can never freeze.
+    function loop() { try { update(); draw(); } catch (err) { try { g.restore(); } catch (e) {} console.error(err); } requestAnimationFrame(loop); }
     window.addEventListener('resize', resize);
-    resize(); menu(); hud(); loop();
-    window.__gems = { get state() { return state; }, get busy() { return busy; }, get score() { return score; }, get level() { return level; }, get moves() { return moves; }, hint: () => findMove(), swap: (a, b) => trySwap(a, b), newGame, startLevel, runs: () => runs().length, grid: () => grid.map(r => r.map(x => x ? x.type + (x.special ? x.special[0] : '') : '.').join(' ')) };
+    resize(); menu(); hud(); paintBoosts(); loop();
+    window.__gems = { get state() { return state; }, get busy() { return busy; }, get score() { return score; }, get level() { return level; }, get moves() { return moves; }, hint: () => findMove(), swap: (a, b) => trySwap(a, b), newGame, startLevel, useBoost, hammerAt, boosts: () => ({ ...boosts }), get mode() { return mode; }, runs: () => runs().length, grid: () => grid.map(r => r.map(x => x ? x.type + (x.special ? x.special[0] : '') : '.').join(' ')) };
   })();
   </script>
 </body>
