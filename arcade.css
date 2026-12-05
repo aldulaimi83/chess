@@ -1,0 +1,156 @@
+/* Shared frame for the standalone arcade games (Snake, Merge Fruit, Gems Crush, Chess, Checkers). */
+:root {
+  --bg: #f8f2e8;
+  --paper: #fffdf9;
+  --ink: #27233d;
+  --muted: #746b62;
+  --orange: #ef8a24;
+  --orange-dark: #cc6614;
+  --teal: #2ba89b;
+  --line: #e4d8c8;
+  --shadow: 0 12px 35px rgba(69, 49, 28, .10);
+  --radius: 20px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; cursor: pointer; }
+
+.ag-bar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px clamp(12px, 3vw, 28px);
+  background: rgba(255, 253, 249, .94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.ag-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border-radius: 12px;
+  color: var(--ink); text-decoration: none; font-weight: 700; font-size: .92rem;
+  background: #f3ebdf;
+}
+.ag-back:hover { background: #ecdfcd; }
+.ag-title { margin: 0; font-size: clamp(1.05rem, 2.4vw, 1.35rem); font-weight: 800; letter-spacing: -.01em; }
+.ag-stats { display: flex; gap: 8px; margin-left: auto; }
+.ag-stat {
+  min-width: 70px; padding: 5px 10px; border-radius: 12px;
+  background: #f3ebdf; text-align: center; line-height: 1.1;
+}
+.ag-stat small { display: block; font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.ag-stat b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.ag-icon {
+  width: 40px; height: 40px; border: 0; border-radius: 12px;
+  background: #f3ebdf; color: var(--ink); font-size: 1.05rem;
+  display: inline-grid; place-items: center;
+}
+.ag-icon:hover { background: #ecdfcd; }
+
+.ag-main {
+  display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px;
+  max-width: 1180px; margin: 22px auto; padding: 0 clamp(12px, 3vw, 28px);
+  align-items: start;
+}
+.ag-stage {
+  position: relative; display: grid; place-items: center;
+  padding: clamp(10px, 2vw, 18px);
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.ag-stage canvas { display: block; max-width: 100%; height: auto; border-radius: 14px; }
+
+.ag-overlay {
+  position: absolute; inset: 0; z-index: 5;
+  display: grid; place-items: center;
+  background: rgba(39, 35, 61, .55);
+  border-radius: var(--radius);
+  backdrop-filter: blur(3px);
+  animation: ag-fade .18s ease-out;
+}
+.ag-overlay[hidden] { display: none; }
+.ag-panel {
+  width: min(360px, 88%);
+  padding: 26px 24px; text-align: center;
+  background: var(--paper); border-radius: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+}
+.ag-panel h2 { margin: 0 0 6px; font-size: 1.6rem; letter-spacing: -.02em; }
+.ag-panel p { margin: 0 0 16px; color: var(--muted); line-height: 1.45; }
+.ag-panel .ag-big { font-size: 2.6rem; font-weight: 900; color: var(--orange-dark); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.ag-panel .ag-new { display: inline-block; margin-bottom: 12px; padding: 4px 10px; border-radius: 99px; background: #fff1d6; color: #9a5a00; font-weight: 800; font-size: .8rem; }
+.ag-actions { display: grid; gap: 10px; }
+.ag-btn {
+  border: 0; border-radius: 14px; padding: 13px 16px;
+  background: var(--orange); color: #fff; font-weight: 800; font-size: 1rem;
+  box-shadow: 0 6px 0 var(--orange-dark);
+  transition: transform .08s, box-shadow .08s;
+}
+.ag-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--orange-dark); }
+.ag-btn.ghost { background: #f3ebdf; color: var(--ink); box-shadow: 0 6px 0 #ddcdb6; }
+.ag-btn.ghost:active { box-shadow: 0 3px 0 #ddcdb6; }
+.ag-seg { display: grid; grid-auto-flow: column; gap: 6px; margin: 0 0 16px; }
+.ag-seg button {
+  border: 2px solid var(--line); background: #fff; border-radius: 12px;
+  padding: 8px 6px; font-weight: 700; color: var(--ink);
+}
+.ag-seg button[aria-pressed="true"] { border-color: var(--orange); background: #fff4e6; color: var(--orange-dark); }
+
+.ag-side { display: grid; gap: 16px; }
+.ag-card {
+  padding: 18px; background: var(--paper);
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.ag-card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+.ag-card p, .ag-card li { color: var(--muted); line-height: 1.5; font-size: .94rem; }
+.ag-card ul { margin: 0; padding-left: 18px; }
+.ag-card p:last-child { margin-bottom: 0; }
+.ag-keys kbd {
+  display: inline-block; min-width: 24px; padding: 2px 6px; margin: 0 1px;
+  border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 6px;
+  background: #fff; font: 700 .8rem/1.3 ui-monospace, monospace; text-align: center; color: var(--ink);
+}
+.ag-more { display: flex; flex-wrap: wrap; gap: 8px; }
+.ag-more a {
+  padding: 7px 12px; border-radius: 99px; background: #f3ebdf;
+  color: var(--ink); text-decoration: none; font-weight: 700; font-size: .86rem;
+}
+.ag-more a:hover { background: #ecdfcd; }
+
+.ag-about { max-width: 1180px; margin: 0 auto 40px; padding: 0 clamp(12px, 3vw, 28px); }
+.ag-about .ag-card { box-shadow: none; }
+.ag-about h2 { font-size: 1.15rem; }
+
+.ag-toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 50;
+  transform: translateX(-50%) translateY(20px); opacity: 0;
+  padding: 10px 16px; border-radius: 14px;
+  background: var(--ink); color: #fff; font-weight: 700;
+  transition: opacity .2s, transform .2s; pointer-events: none;
+}
+.ag-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@keyframes ag-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 900px) {
+  .ag-main { grid-template-columns: 1fr; margin-top: 12px; gap: 14px; }
+  .ag-side { order: 2; }
+}
+@media (max-width: 560px) {
+  .ag-bar { gap: 8px; flex-wrap: wrap; }
+  .ag-title { order: 1; }
+  .ag-back { order: 0; padding: 7px 10px; }
+  .ag-stats { order: 3; width: 100%; margin-left: 0; }
+  .ag-stat { flex: 1; min-width: 0; }
+  .ag-controls { order: 2; margin-left: auto; display: flex; gap: 6px; }
+  .ag-icon { width: 36px; height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
