@@ -429,7 +429,8 @@
       if (!remaining.length) {
         completeLevel();
       } else if (!findMatch()) {
-        showToast('No open matches. Use shuffle.');
+        if (state.shufflesLeft > 0) showToast('No open matches. Use shuffle.');
+        else handleDeadEnd();
       }
     }, 180);
   }
@@ -487,16 +488,53 @@
     state.tiles.forEach((tile) => { tile.hinted = false; });
   }
 
+  // Shuffle the remaining tablets so the board can still be cleared from here.
+  // Symbols are reassigned using the same reverse-removal method that builds levels,
+  // which guarantees a full solution whenever the tile positions allow one.
+  function reshuffleUntilPlayable(seed) {
+    const remaining = activeTiles();
+    const byKey = new Map(remaining.map((tile) => [keyOf(tile), tile]));
+    const byType = new Map();
+    remaining.forEach((tile) => {
+      if (!byType.has(tile.type)) byType.set(tile.type, []);
+      byType.get(tile.type).push({ type:tile.type, name:tile.name, symbol:tile.symbol, mark:tile.mark });
+    });
+    const typePairs = [];
+    byType.forEach((list) => { for (let i = 0; i + 1 < list.length; i += 2) typePairs.push([list[i], list[i + 1]]); });
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const random = seededRandom(seed + attempt * 7919);
+      const active = new Set(byKey.keys());
+      const posPairs = [];
+      while (active.size > 0) {
+        const free = [...active].map((key) => byKey.get(key)).filter((pos) => isPositionFree(pos, active));
+        if (free.length < 2) break;
+        const ordered = shuffleList(free, Math.floor(random() * 1000000));
+        const a = ordered[0], b = ordered[ordered.length - 1];
+        active.delete(keyOf(a)); active.delete(keyOf(b));
+        posPairs.push([a, b]);
+      }
+      if (posPairs.length * 2 === remaining.length && posPairs.length === typePairs.length) {
+        const types = shuffleList(typePairs, seed + attempt);
+        posPairs.forEach(([a, b], i) => { Object.assign(a, types[i][0]); Object.assign(b, types[i][1]); });
+        return true;
+      }
+    }
+    return false;   // positions themselves are blocked (e.g. the last two tiles are stacked)
+  }
+
+  function handleDeadEnd() {
+    if (reshuffleUntilPlayable(Date.now() % 100000)) {
+      renderBoard();
+      showToast('No moves left — the gods grant a free shuffle');
+    } else {
+      showToast('These tablets are locked together. Restarting the level…');
+      setTimeout(() => restartLevel(), 1600);
+    }
+  }
+
   function shuffleRemaining() {
     if (state.shufflesLeft <= 0 || state.completed) return;
-    const remaining = activeTiles();
-    const types = shuffleList(remaining.map((tile) => ({
-      type:tile.type,
-      name:tile.name,
-      symbol:tile.symbol,
-      mark:tile.mark
-    })), state.level.seed + Date.now() % 100000);
-    remaining.forEach((tile, index) => Object.assign(tile, types[index]));
+    if (!reshuffleUntilPlayable(state.level.seed + Date.now() % 100000)) { handleDeadEnd(); return; }
     state.selected = null;
     state.shufflesLeft -= 1;
     state.shufflesUsed += 1;
