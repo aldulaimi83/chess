@@ -21,10 +21,6 @@ Shared platform code lives in `platform.css` and `platform.js`.
 | Snake | `snake.html` | Three speeds, golden apples, swipe and D-pad |
 | Merge Fruit | `merge-fruit.html` | Physics fruit-merging puzzle |
 | Mesopotamia Mahjong | `mesopotamia-mahjong.html` | |
-| Stickman Escape | `stickman-escape.html` | |
-| Stickman Arena | `stickman-arena.html` | |
-| Stickman Maze Run | `stickman-maze-run.html` | |
-| Stickman Smart Escape | `stickman-smart-escape.html` | |
 | Stickman Odyssey | `stickman-odyssey.html` | |
 
 The five classic games share `arcade.css` and `arcade.js` (header, overlays, generated sound effects, best scores, swipe input). `classic-games.html` only redirects old links to the new pages.

@@ -6,14 +6,10 @@
     { id: 'stickman-odyssey', title: 'Stickman Odyssey', cat: 'Platformer', tags: ['Adventure', 'Yo-yo'], url: 'stickman-odyssey.html', desc: 'Explore five connected worlds with a yo-yo and a whistle, collect artifacts and find the treasure room.' },
     { id: 'chess', title: 'Chess', cat: 'Strategy', tags: ['vs Computer', '2 Players'], url: 'chess.html', badge: 'New', desc: 'Full-rules chess against the computer on Easy, Medium or Hard, or against a friend on the same device.' },
     { id: 'merge-fruit', title: 'Merge Fruit', cat: 'Puzzle', tags: ['Physics', 'Relaxing'], url: 'merge-fruit.html', badge: 'New', desc: 'Drop fruit into the jar, merge matching pairs, and grow all the way to a watermelon.' },
-    { id: 'stickman-arena', title: 'Stickman Arena', cat: 'Platformer', tags: ['Action', 'Waves'], url: 'stickman-arena.html', desc: 'Fight waves of challengers, collect coins and unlock new weapons in the arena.' },
     { id: 'gems-crush', title: 'Gems Crush', cat: 'Puzzle', tags: ['Match-3', 'Levels'], url: 'gems-crush.html', badge: 'New', desc: 'Swap gems, build line blasts, bombs and rainbow gems, and beat each level\'s goal.' },
-    { id: 'stickman-smart-escape', title: 'Stickman Smart Escape', cat: 'Platformer', tags: ['Puzzle', 'Traps'], url: 'stickman-smart-escape.html', desc: 'Twenty trap-filled chambers. Find the key, read the tricks and reach the exit.' },
     { id: 'mesopotamia-mahjong', title: 'Mesopotamia Mahjong', cat: 'Puzzle', tags: ['Mahjong', 'Campaign'], url: 'mesopotamia-mahjong.html', desc: 'Match ancient clay tablets across handcrafted layouts and a daily challenge.' },
     { id: 'snake', title: 'Snake', cat: 'Arcade', tags: ['Classic', 'Speed'], url: 'snake.html', badge: 'New', desc: 'The classic. Eat apples, grab golden bonuses and don\'t bite your tail.' },
-    { id: 'stickman-maze-run', title: 'Stickman Maze Run', cat: 'Platformer', tags: ['Runner', 'Random'], url: 'stickman-maze-run.html', desc: 'Every run is a new maze of shifting gaps, fake floors and moving traps.' },
     { id: 'checkers', title: 'Checkers', cat: 'Strategy', tags: ['vs Computer', '2 Players'], url: 'checkers.html', badge: 'New', desc: 'Classic checkers with forced captures, multi-jumps and kings. Play the computer or a friend.' },
-    { id: 'stickman-escape', title: 'Stickman Escape', cat: 'Platformer', tags: ['30 Levels', 'Classic'], url: 'stickman-escape.html', desc: 'Guide Tamer through thirty chambers, collect coins and reach the final portal.' }
   ];
   GAMES.forEach(g => { g.thumb = `thumbs/${g.id}.webp`; });
   const CATS = ['All', 'Arcade', 'Puzzle', 'Strategy', 'Platformer'];
