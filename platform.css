@@ -55,7 +55,7 @@ img { display: block; max-width: 100%; }
 .brand span b { color: var(--accent); font-weight: 900; }
 .nav { display: flex; gap: 4px; }
 .nav a {
-  padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: .95rem; color: var(--muted);
+  padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: .95rem; color: var(--muted); white-space: nowrap;
 }
 .nav a:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
 .nav a[aria-current="page"] { color: var(--text); background: rgba(255, 255, 255, .09); }
@@ -183,6 +183,7 @@ img { display: block; max-width: 100%; }
   .hero-art::after { background: linear-gradient(180deg, transparent 35%, rgba(25,28,51,.85) 75%, var(--surface) 100%); }
   .hero-copy { margin-top: -60px; padding-top: 0; }
 }
+@media (max-width: 960px) { .nav a { padding: 8px 10px; } .search { flex-basis: 240px; } }
 @media (max-width: 760px) {
   :root { --bar: 58px; }
   .topbar { gap: 10px; }
