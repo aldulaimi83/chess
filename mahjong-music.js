@@ -5,6 +5,13 @@
   'use strict';
   const cents = (base, c) => base * Math.pow(2, c / 1200);
   // Scale degrees in cents above the tonic (one octave). Quarter tones (150, 350, 1050) are what give the Iraqi sound.
+  // Romantic ballad pieces (the default): slow, dramatic, oud and strings.
+  const BALLADS = [
+    { name: 'Nahawand', tonic: 146.83, steps: [0, 200, 300, 500, 700, 800, 1100], rest: [0, 4, 2], tempo: 66, rhythm: 'maqsum', seed: 11 },
+    { name: 'Kurd', tonic: 146.83, steps: [0, 100, 300, 500, 700, 800, 1000], rest: [0, 3, 4], tempo: 62, rhythm: 'maqsum', seed: 23 },
+    { name: 'Bayati', tonic: 146.83, steps: [0, 150, 300, 500, 700, 800, 1000], rest: [0, 3, 4], tempo: 64, rhythm: 'maqsum', seed: 37 },
+    { name: 'Hijaz', tonic: 146.83, steps: [0, 100, 400, 500, 700, 800, 1000], rest: [0, 3, 4], tempo: 68, rhythm: 'maqsum', seed: 41 }
+  ];
   const MAQAMAT = [
     { name: 'Bayati', tonic: 146.83, steps: [0, 150, 300, 500, 700, 800, 1000], rest: [0, 3, 4], tempo: 84, rhythm: 'jurjina' },
     { name: 'Hijaz', tonic: 146.83, steps: [0, 100, 400, 500, 700, 800, 1000], rest: [0, 3, 4], tempo: 96, rhythm: 'chobi' },
@@ -14,8 +21,10 @@
   // Drum patterns in eighth notes: D = dum (low), T = tak (high), k = light jingle, . = rest
   const RHYTHMS = {
     jurjina: 'D.kTk.DkT.',      // Iraqi 10/8
-    chobi: 'D.kTD.Tk'           // Iraqi dance 2/4 feel
+    chobi: 'D.kTD.Tk',          // Iraqi dance 2/4 feel
+    maqsum: 'DT.TD.T.'          // slow maqsum, the heartbeat of Arabic ballads
   };
+  let style = 'ballad';
 
   let ctx = null, master = null, timer = 0, playing = false, nextT = 0, piece = 0, section = null, rng = Math.random;
   let volume = 1.25;
@@ -34,7 +43,7 @@
     comp.connect(ctx.destination);
     return true;
   }
-  const M = () => MAQAMAT[piece % MAQAMAT.length];
+  const M = () => style === 'ballad' ? BALLADS[piece % BALLADS.length] : MAQAMAT[piece % MAQAMAT.length];
   function freq(deg, oct) { // deg can run past 7 or below 0
     const m = M(), n = m.steps.length, o = Math.floor(deg / n), i = ((deg % n) + n) % n;
     return cents(m.tonic * Math.pow(2, (oct || 0) + o), m.steps[i]);
@@ -58,9 +67,34 @@
     o.type = 'sawtooth'; o2.type = 'square'; o.frequency.setValueAtTime(f * 1.006, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05); o2.frequency.value = f / 2;
     lp.type = 'lowpass'; lp.Q.value = 2; lp.frequency.setValueAtTime(2400, t); lp.frequency.exponentialRampToValueAtTime(500, t + 0.35);
     const g2 = ctx.createGain(); g2.gain.value = 0.18;
-    env(g, t, 0.006, (vel || 1) * 0.16, Math.min(1.1, dur + 0.5));
+    env(g, t, 0.006, (vel || 1) * (style === 'ballad' ? 0.22 : 0.16), Math.min(1.1, dur + 0.5));
     o.connect(lp); o2.connect(g2).connect(lp); lp.connect(g).connect(master);
     o.start(t); o2.start(t); o.stop(t + dur + 0.7); o2.stop(t + dur + 0.7);
+  }
+  function strings(f, t, dur, vel) {          // string section: three detuned bows, slow swell, vibrato
+    const v = (vel || 1) * 0.07, g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 2300; lp.Q.value = 0.5;
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 5; lg.gain.value = f * 0.006; lfo.connect(lg);
+    const os = [-7, 0, 6].map((c) => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * Math.pow(2, c / 1200); lg.connect(o.frequency); o.connect(lp); o.start(t); o.stop(t + dur + 0.9); return o; });
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + Math.min(0.35, dur * 0.4)); g.gain.setValueAtTime(v, t + dur * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.8);
+    lfo.start(t); lfo.stop(t + dur + 0.9); lp.connect(g).connect(master);
+  }
+  function qanun(f, t, dur, vel) {            // zither: crisp pluck, tremolo on long notes
+    const hits = dur > 0.6 ? Math.floor(dur / 0.09) : 1;
+    for (let i = 0; i < hits; i++) {
+      const tt = t + i * 0.09, o = ctx.createOscillator(), g = ctx.createGain(), hp = ctx.createBiquadFilter();
+      o.type = 'triangle'; o.frequency.value = f; hp.type = 'highpass'; hp.frequency.value = 400;
+      env(g, tt, 0.002, (vel || 1) * (i ? 0.045 : 0.08) * (1 - i / (hits + 2)), 0.35);
+      o.connect(hp).connect(g).connect(master); o.start(tt); o.stop(tt + 0.45);
+    }
+  }
+  function pad(degs, t, dur) {                // soft orchestral bed under the chorus
+    degs.forEach((d) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = freq(d, -1) * 1.002; lp.type = 'lowpass'; lp.frequency.value = 900;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.022, t + 1.2); g.gain.setValueAtTime(0.022, t + dur - 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.6);
+      o.connect(lp).connect(g).connect(master); o.start(t); o.stop(t + dur + 0.7);
+    });
   }
   let jozaVoice = null;
   function joza(f, t, dur, vel) {             // spike fiddle: bowed, nasal, with vibrato and slides
@@ -97,14 +131,14 @@
     s.connect(fl).connect(g).connect(master); s.start(t);
   }
   function drum(kind, t, accent) {
-    const a = accent ? 1 : 0.7;
+    const a = (accent ? 1 : 0.7) * (style === 'ballad' ? 0.5 : 1);
     if (kind === 'D') {                       // dum: deep frame-drum hit
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(58, t + 0.25);
       env(g, t, 0.004, 0.32 * a, 0.35); o.connect(g).connect(master); o.start(t); o.stop(t + 0.45);
       noise(t, 0.04, 300, 1, 0.05 * a);
     } else if (kind === 'T') {                // tak: rim
-      noise(t, 0.06, 2600, 2.5, 0.16 * a); noise(t, 0.12, 7000, 1, 0.04 * a, 'highpass');
+      noise(t, 0.06, 2600, 2.5, (style === 'ballad' ? 0.09 : 0.16) * a); noise(t, 0.12, 7000, 1, (style === 'ballad' ? 0.015 : 0.04) * a, 'highpass');
     } else {                                  // riq jingles
       noise(t, 0.09, 8500, 0.8, 0.05 * a, 'highpass');
     }
@@ -151,8 +185,51 @@
     }
     return { events, len: bars * bar * beat, drone: false, drums: true, beat };
   }
+  function seeded(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const RHY = [[3, 1, 2, 2], [2, 2, 4], [1, 1, 2, 4], [4, 2, 2], [2, 1, 1, 4], [6, 2]];
+  let songCache = null;
+  function ballad() {                         // the "song": a verse and a chorus, fixed per maqam
+    const m = M(); if (songCache && songCache.m === m) return songCache;
+    const keep = rng; rng = seeded(m.seed);
+    const line = (start, lo, hi, end) => { const bars = []; let d = start; for (let b = 0; b < 4; b++) { const r = pick(RHY), notes = []; r.forEach((u, i) => { if (b === 3 && i === r.length - 1) d = end; else { const x = rng(); d = Math.max(lo, Math.min(hi, d + (x < 0.4 ? 1 : x < 0.8 ? -1 : x < 0.9 ? 2 : -2))); } notes.push([d, u]); }); bars.push(notes); } return bars; };
+    const verseA = line(0, -2, 5, pick(m.rest.slice(1))), verseB = line(2, -1, 5, 0);
+    const chorusA = line(4, 2, 10, 4), chorusB = line(7, 1, 10, 0);
+    rng = keep;
+    return (songCache = { m, verse: verseA.concat(verseB), chorus: chorusA.concat(chorusB) });
+  }
+  function makeBallad(kind) {
+    const m = M(), beat = 60 / m.tempo / 2, bar = 8, events = [], song = ballad();
+    if (kind === 'taqsim') return makeSection('taqsim');
+    if (kind === 'intro') {                   // strings rise, oud answers
+      const ph = song.chorus.slice(0, 2).flat();
+      let u = 0; ph.forEach(([d, n]) => { events.push({ t: u * beat, f: freq(d, 0), dur: n * beat * 1.4, voice: 'strings', vel: 0.8 }); u += n * 1.4; });
+      const len = u * beat; events.push({ t: 0, pad: [0, 4], dur: len });
+      events.push({ t: len - beat * 2, f: freq(0, -1), dur: beat * 2, voice: 'oud' });
+      return { events, len: len + beat * 2, drone: false, beat };
+    }
+    const bars = kind === 'chorus' ? song.chorus : song.verse, lead = kind === 'chorus' ? 'strings' : 'oud', oct = kind === 'chorus' ? 0 : 0;
+    bars.forEach((notes, b) => {
+      let u = 0;
+      notes.forEach(([d, n], i) => {
+        const tt = (b * bar + u) * beat, dur = n * beat;
+        if (lead === 'oud') { events.push({ t: tt, f: freq(d, oct), dur, voice: 'oud', vel: i === 0 ? 1 : 0.85 }); if (n >= 4) for (let k = 1; k < n * 2; k++) events.push({ t: tt + k * beat / 2, f: freq(d, oct), dur: beat / 2, voice: 'oud', vel: 0.45 }); }   // oud tremolo on long notes
+        else { events.push({ t: tt, f: freq(d, 0), dur, voice: 'strings', vel: 1 }); events.push({ t: tt, f: freq(d, 1), dur, voice: 'qanun', vel: 0.7 }); }
+        u += n;
+      });
+      // qanun / oud answer in the gap at the end of each 2-bar phrase
+      if (b % 2 === 1) { const last = notes[notes.length - 1][0]; [1, 0, -1].forEach((k, j) => events.push({ t: (b * bar + 6 + j * 0.66) * beat, f: freq(last + k, 1), dur: beat * 0.6, voice: lead === 'oud' ? 'qanun' : 'oud', vel: 0.6 })); }
+      const pat = RHYTHMS.maqsum; for (let k = 0; k < bar; k++) if (pat[k] !== '.') events.push({ t: (b * bar + k) * beat, drum: pat[k], accent: k === 0 });
+    });
+    const len = bars.length * bar * beat;
+    if (kind === 'chorus') events.push({ t: 0, pad: [0, 4], dur: len / 2 }, { t: len / 2, pad: [3, 0], dur: len / 2 });
+    else events.push({ t: 0, pad: [0], dur: len });
+    return { events, len, drone: false, beat };
+  }
   let order = 0;
-  function nextSection() { const kinds = ['taqsim', 'song', 'song', 'taqsim', 'song']; const k = kinds[order++ % kinds.length]; return makeSection(k); }
+  function nextSection() {
+    if (style === 'ballad') { const kinds = ['intro', 'verse', 'chorus', 'verse', 'chorus', 'taqsim', 'chorus']; return makeBallad(kinds[order++ % kinds.length]); }
+    const kinds = ['taqsim', 'song', 'song', 'taqsim', 'song']; const k = kinds[order++ % kinds.length]; return makeSection(k);
+  }
 
   function schedule() {
     if (!playing || !ctx) return;
@@ -165,7 +242,10 @@
         if (e.drum) drum(e.drum, t, e.accent);
         else if (e.rest) jozaRest(t);
         else if (e.voice === 'santur') santur(e.f, t, e.dur, e.vel);
+        else if (e.pad) pad(e.pad, t, e.dur);
         else if (e.voice === 'oud') oud(e.f, t, e.dur, e.vel);
+        else if (e.voice === 'strings') strings(e.f, t, e.dur, e.vel);
+        else if (e.voice === 'qanun') qanun(e.f, t, e.dur, e.vel);
         else joza(e.f, t, e.dur, e.vel);
       }
       if (s.i >= s.events.length && s.start + s.len < ahead) { jozaRest(s.start + s.len - 0.2); nextT = s.start + s.len; section = null; continue; }
@@ -179,7 +259,7 @@
     play(n) {
       if (!setup()) return;
       if (ctx.state === 'suspended') ctx.resume();
-      if (typeof n === 'number' && n % MAQAMAT.length !== piece % MAQAMAT.length) { piece = n; section = null; drone(false, ctx.currentTime); jozaRest(ctx.currentTime); order = 0; nextT = ctx.currentTime + 0.3; }
+      if (typeof n === 'number' && n % 4 !== piece % 4) { piece = n; songCache = null; section = null; drone(false, ctx.currentTime); jozaRest(ctx.currentTime); order = 0; nextT = ctx.currentTime + 0.3; }
       if (playing) return;
       playing = true; nextT = Math.max(nextT, ctx.currentTime + 0.1);
       master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(volume, ctx.currentTime, 0.8);
