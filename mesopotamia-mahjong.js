@@ -78,17 +78,46 @@
     ['Hanging Gardens', makeGardens]
   ];
 
-  const levels = Array.from({ length:50 }, (_, index) => {
-    const [name, factory] = layoutFactories[index % layoutFactories.length];
-    const tier = Math.floor(index / layoutFactories.length);
+  // Extra layouts used after the first 50 levels.
+  const extraFactories = [
+    ['Ishtar Star', makeStar],
+    ['Nineveh Towers', makeTowers],
+    ['Ctesiphon Arch', makeArch],
+    ['Uruk Honeycomb', makeHoneycomb],
+    ['Euphrates Steps', makeSteps]
+  ];
+  const allFactories = layoutFactories.concat(extraFactories);
+  const ROMAN = ['', '', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' X', ' XI', ' XII', ' XIII', ' XIV', ' XV', ' XVI', ' XVII', ' XVIII', ' XIX', ' XX', ' XXI'];
+  const LEVEL_COUNT = 300;
+
+  const levels = Array.from({ length:LEVEL_COUNT }, (_, index) => {
+    if (index < 50) {
+      const [name, factory] = layoutFactories[index % layoutFactories.length];
+      const tier = Math.floor(index / layoutFactories.length);
+      return {
+        number:index + 1,
+        name,
+        seed: 7300 + index * 97,
+        coords: factory(tier),
+        hints: Math.max(1, 4 - Math.floor(index / 13)),
+        shuffles: Math.max(1, 3 - Math.floor(index / 18)),
+        target: 110 + tier * 35 + (index % 10) * 9
+      };
+    }
+    // Levels 51+: every layout, sizes that still fit the screen, and a fresh tile order.
+    const slot = index - 50;
+    const [baseName, factory] = allFactories[slot % allFactories.length];
+    const round = Math.floor(slot / allFactories.length) + 2;
+    const tier = 1 + ((slot * 7 + Math.floor(slot / allFactories.length)) % 4);
+    const coords = factory(tier);
     return {
       number:index + 1,
-      name,
-      seed: 7300 + index * 97,
-      coords: factory(tier),
-      hints: Math.max(1, 4 - Math.floor(index / 13)),
-      shuffles: Math.max(1, 3 - Math.floor(index / 18)),
-      target: 110 + tier * 35 + (index % 10) * 9
+      name: baseName + (ROMAN[round] || ' ' + round),
+      seed: 9100 + index * 131,
+      coords,
+      hints: 1,
+      shuffles: index < 150 ? 2 : 1,
+      target: Math.round(coords.length * (index < 150 ? 1.9 : 1.7) + 25)
     };
   });
 
@@ -252,7 +281,7 @@
       number:'Daily',
       name:'Daily Ziggurat',
       seed:daySeed,
-      coords:layoutFactories[daySeed % layoutFactories.length][1](3),
+      coords:allFactories[daySeed % allFactories.length][1](3),
       hints:3,
       shuffles:2,
       target:210
@@ -850,6 +879,58 @@
       ...rectCoords(4 + tier, 2, 3, 3, 1),
       ...rectCoords(3, 1, 4, 2, 2)
     ]);
+  }
+
+  function makeStar(tier) {
+    return normalizeCoords([
+      ...rectCoords(10, 2, 0, 3, 0),
+      ...rectCoords(2, 8, 4, 0, 0),
+      ...rectCoords(6, 2, 2, 3, 1),
+      ...rectCoords(2, 6, 4, 1, 1),
+      ...rectCoords(2 + (tier % 2), 2, 4, 3, 2)
+    ]);
+  }
+
+  function makeTowers(tier) {
+    return normalizeCoords([
+      ...rectCoords(3, 7, 0, 0, 0),
+      ...rectCoords(3, 7, 7, 0, 0),
+      ...rectCoords(4, 2, 3, 5, 0),
+      ...rectCoords(3, 5, 0, 1, 1),
+      ...rectCoords(3, 5, 7, 1, 1),
+      ...rectCoords(1, 3, 1, 2, 2),
+      ...rectCoords(1, 3, 8, 2, 2),
+      ...rectCoords(2 + (tier % 3), 1, 4, 5, 1)
+    ]);
+  }
+
+  function makeArch(tier) {
+    const coords = [];
+    for (let y = 0; y < 7; y++) {
+      if (y < 2) coords.push(...rectCoords(10, 1, 0, y, 0));
+      else { coords.push(...rectCoords(3, 1, 0, y, 0)); coords.push(...rectCoords(3, 1, 7, y, 0)); }
+    }
+    coords.push(...rectCoords(8, 1, 1, 0, 1), ...rectCoords(2, 4, 1, 1, 1), ...rectCoords(2, 4, 7, 1, 1));
+    coords.push(...rectCoords(4 + (tier % 3), 1, 3, 0, 2));
+    return normalizeCoords(coords);
+  }
+
+  function makeHoneycomb(tier) {
+    const widths = [5, 7, 9, 9, 7, 5];
+    const coords = [];
+    widths.forEach((w, y) => coords.push(...rectCoords(w, 1, Math.floor((9 - w) / 2), y, 0)));
+    [3, 5, 5, 3].forEach((w, i) => coords.push(...rectCoords(w, 1, Math.floor((9 - w) / 2), i + 1, 1)));
+    coords.push(...rectCoords(1 + (tier % 3), 2, 4, 2, 2));
+    return normalizeCoords(coords);
+  }
+
+  function makeSteps(tier) {
+    const coords = [];
+    for (let i = 0; i < 6; i++) coords.push(...rectCoords(4, 1, i, i, 0));
+    for (let i = 0; i < 5; i++) coords.push(...rectCoords(3, 1, i + 1, i, 1));
+    for (let i = 0; i < 4; i++) coords.push(...rectCoords(1 + (tier % 2), 1, i + 2, i + 1, 2));
+    coords.push(...rectCoords(6, 1, 0, 6, 0), ...rectCoords(3, 2, 7, 0, 0));
+    return normalizeCoords(coords);
   }
 
   function init() {
