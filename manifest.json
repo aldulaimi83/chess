@@ -1,18 +1,27 @@
 {
+  "id": "/",
   "name": "Youooo Games",
-  "short_name": "YGames",
-  "description": "Play chess, mahjong, arcade, puzzle, and original stickman games in your browser.",
-  "start_url": "/",
+  "short_name": "Youooo Games",
+  "description": "Free browser games: Daily Word, chess, checkers, mahjong, merge fruit, gems, snake and the Stickman Odyssey adventure. No sign-up.",
+  "start_url": "/?source=app",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "theme_color": "#ef8a24",
-  "background_color": "#f8f2e8",
+  "theme_color": "#0d0e1a",
+  "background_color": "#0d0e1a",
+  "lang": "en",
   "categories": ["games", "entertainment"],
   "icons": [
-    { "src": "youooo_logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "youooo_logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
-  "screenshots": [
-    { "src": "youooo_logo.png", "sizes": "512x512", "type": "image/png", "form_factor": "wide" }
+  "shortcuts": [
+    { "name": "Daily Word", "url": "/daily-word.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Stickman Odyssey", "url": "/stickman-odyssey.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Chess", "url": "/chess.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Merge Fruit", "url": "/merge-fruit.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }
