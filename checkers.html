@@ -34,7 +34,16 @@
     .cb-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .cb-btns .ag-btn { padding: 10px; font-size: .92rem; }
     .ag-stage { flex-direction: column; }
-    @media (orientation: landscape) and (max-height: 520px) { .board { width: min(100%, calc(100svh - 150px)); margin: 0 auto; } .sqr { font-size: calc((100svh - 150px) / 10); } }
+    @media (orientation: landscape) and (max-height: 520px) {
+      .ag-main { grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); align-items: start; gap: 10px; }
+      .ag-side { order: 0; max-height: calc(100svh - 56px); overflow-y: auto; overscroll-behavior: contain; }
+      .ag-side .ag-card { padding: 10px 12px; }
+      .ag-side .ag-card h2 { font-size: .9rem; margin-bottom: 6px; }
+      .cb-btns .ag-btn { padding: 7px; font-size: .85rem; }
+      .cb-player { padding: 2px 4px; min-height: 0; font-size: .85rem; }
+      .board { width: min(100%, calc(100svh - 118px)); margin: 0 auto; }
+      .sqr { font-size: calc((100svh - 118px) / 10); }
+    }
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"VideoGame","name":"Youooo Checkers","url":"https://game.youooo.com/checkers.html","description":"Classic checkers against the computer or a friend, with forced captures, multi-jumps and kings.","genre":["Board game","Strategy"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Youooo Games"}}

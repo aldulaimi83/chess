@@ -521,3 +521,44 @@ button { -webkit-tap-highlight-color:transparent; }
   .tile-symbol { font-size:1.28rem; }
   .tile-name { font-size:.46rem; max-width:48px; }
 }
+
+/* Back to the games list from the start menu */
+.menu-home { display:block; text-align:center; padding:12px; border-radius:10px; color:#ffe9a8; font-weight:900; text-decoration:none; border:2px solid rgba(255,233,168,.35); }
+.menu-home:active { background:rgba(255,233,168,.12); }
+
+/* Phones held sideways: one slim header row, one-line stats, board fills the rest of the screen. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .ancient-bg { display:none; }
+  .topbar { width:calc(100% - 16px); margin:4px auto; grid-template-columns:auto 1fr auto; gap:10px; }
+  .hub-link, .icon-button { min-height:32px; padding:6px 12px; font-size:.85rem; }
+  .icon-button { grid-column:auto; }
+  .seal, .title-wrap p { display:none; }
+  .title-wrap { justify-content:flex-start; }
+  .title-wrap h1 { font-size:1.1rem; }
+  .game-shell { width:calc(100% - 16px); margin:0 auto 6px; }
+  .hud { grid-template-columns:repeat(6, 1fr); border-radius:10px 10px 0 0; }
+  .hud div { min-height:0; padding:3px 8px; }
+  .hud span { font-size:.55rem; letter-spacing:.08em; }
+  .hud strong { margin-top:0; font-size:.82rem; }
+  .board-toolbar { display:flex; padding:4px; gap:6px; }
+  .board-toolbar button { min-height:28px; padding:3px 12px; font-size:.82rem; }
+  .mobile-actions { display:none !important; }
+  .board-frame { min-height:0; height:calc(100svh - 122px); padding:4px; overflow:hidden; }
+}
+.menu-home.top { display:inline-block; padding:7px 14px; margin:0 0 8px; font-size:.9rem; }
+
+/* Phones held upright: one compact header row so the tiles get the space. */
+@media (max-width: 540px) and (orientation: portrait) {
+  .topbar { grid-template-columns:auto 1fr auto; gap:8px; margin:6px auto; }
+  .icon-button { grid-column:auto; min-height:36px; padding:7px 10px; font-size:.8rem; }
+  .hub-link { min-height:36px; padding:7px 10px; font-size:.85rem; }
+  .seal, .title-wrap p { display:none; }
+  .title-wrap h1 { font-size:1.1rem; line-height:1.05; }
+  .hud { grid-template-columns:repeat(6, 1fr); }
+  .hud div { min-height:0; padding:5px 4px; text-align:center; }
+  .hud span { font-size:.5rem; letter-spacing:.04em; }
+  .hud strong { font-size:.8rem; margin-top:2px; }
+  .board-frame { padding-bottom:12px; min-height:0; height:calc(100svh - 178px); }
+  .mobile-actions { padding:8px; padding-bottom:max(8px, env(safe-area-inset-bottom)); }
+  .mobile-actions button { min-height:46px; }
+}

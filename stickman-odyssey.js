@@ -1099,9 +1099,9 @@
   }
   function drawPause() {
     drawPlayScene(game); ctx.fillStyle = 'rgba(5,6,16,.6)'; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '900 36px Orbitron, sans-serif'; ctx.fillText('PAUSED', W / 2, 150);
-    const opts = [['RESUME', () => { mode = 'play'; }], ['RESTART LEVEL', () => startLevel(game.index)], [soundOn ? 'SOUND: ON' : 'SOUND: OFF', toggleSound], ['WORLD MAP', () => { mode = 'map'; mapWorld = game.L.world - 1; mapSel = (game.L.index - 1); }]];
-    opts.forEach(([l, fn], i) => { const r = drawButton(l, W / 2 - 120, 190 + i * 62, 240, 48, menuSel === i); if (hit(r)) fn(); });
+    ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '900 36px Orbitron, sans-serif'; ctx.fillText('PAUSED', W / 2, 140);
+    const opts = [['RESUME', () => { mode = 'play'; }], ['RESTART LEVEL', () => startLevel(game.index)], [soundOn ? 'SOUND: ON' : 'SOUND: OFF', toggleSound], ['WORLD MAP', () => { mode = 'map'; mapWorld = game.L.world - 1; mapSel = (game.L.index - 1); }], ['← ALL GAMES', () => { location.href = 'games.html'; }]];
+    opts.forEach(([l, fn], i) => { const r = drawButton(l, W / 2 - 120, 168 + i * 60, 240, 46, menuSel === i); if (hit(r)) fn(); });
     navMenu(opts.length); if (input.okP) opts[menuSel][1](); if (input.pauseP) mode = 'play';
   }
   function drawPlayScene(g) {

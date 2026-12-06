@@ -375,13 +375,18 @@
     els.board.style.top = 'auto';
     els.board.style.transform = 'none';
 
-    const isPhone = window.matchMedia('(max-width: 820px)').matches;
+    const isPhone = window.matchMedia('(max-width: 820px), (orientation: landscape) and (max-height: 520px)').matches;
     if (isPhone) {
       const frame = els.board.parentElement;
       const frameWidth = frame?.clientWidth || window.innerWidth;
-      const frameHeight = frame?.clientHeight || window.innerHeight;
-      const fitWidth = Math.max(240, frameWidth - 8);
-      const fitHeight = Math.max(260, frameHeight - 8);
+      // Only use the part of the frame that is actually on screen (above the bottom action bar).
+      const bar = document.querySelector('.mobile-actions');
+      const barH = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().height : 0;
+      const frameTop = frame ? frame.getBoundingClientRect().top + window.scrollY : 0;
+      const visible = window.innerHeight - frameTop - barH - 8;
+      const frameHeight = Math.min(frame?.clientHeight || window.innerHeight, Math.max(140, visible));
+      const fitWidth = Math.max(200, frameWidth - 8);
+      const fitHeight = Math.max(120, frameHeight - 8);
       const scale = Math.min(fitWidth / width, fitHeight / height, 1);
       const scaledWidth = width * scale;
       const scaledHeight = height * scale;
@@ -944,6 +949,11 @@
     state.shufflesLeft = state.level.shuffles;
     renderBoard();
     updateHud();
+    // Re-fit the board when the phone is rotated or the window changes size.
+    let fitTimer = 0;
+    const refit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { if (state.tiles && state.tiles.length) renderBoard(); }, 150); };
+    window.addEventListener('resize', refit);
+    window.addEventListener('orientationchange', () => { refit(); setTimeout(refit, 600); });
   }
 
   init();
