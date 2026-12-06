@@ -23,9 +23,14 @@
 
   // ---------- Save data ----------
   const SAVE = 'gems2_save';
-  const fresh = () => ({ unlocked: 1, stars: {}, best: {}, boosts: { hammer: 3, swap: 2, shuffle: 2, moves: 2, startLine: 1, startBomb: 1, startColor: 0 }, chest: 0, daily: { last: '', streak: 0 }, winStreak: 0, seenHelp: {} });
+  const fresh = () => ({ unlocked: 1, stars: {}, best: {}, boosts: { hammer: 3, swap: 2, shuffle: 2, moves: 2, startLine: 1, startBomb: 1, startColor: 0 }, chest: 0, daily: { last: '', streak: 0 }, winStreak: 0, seenHelp: {}, gems: 50 });
   let save = Object.assign(fresh(), Arcade.store.get(SAVE, null) || {});
   save.boosts = Object.assign(fresh().boosts, save.boosts || {});
+  if (typeof save.gems !== 'number') save.gems = 50;   // starter gems for existing players
+  // Continuing after running out of moves costs gems, and the price goes up each time in the same attempt.
+  const CONTINUE_PRICE = [40, 80, 150];
+  let continues = 0;
+  const continuePrice = () => CONTINUE_PRICE[Math.min(continues, CONTINUE_PRICE.length - 1)];
   if (!Arcade.store.get(SAVE, null)) { const old = Arcade.store.get('gems_best_level', 1); if (old > 1) save.unlocked = Math.min(old, 40); }
   const persist = () => Arcade.store.set(SAVE, save);
   const totalStars = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
@@ -190,6 +195,7 @@
 
   // ---------- Level flow ----------
   function startLevel(n) {
+    continues = 0;
     levelN = n;
     game = new C.Game(C.levelSpec(n));
     // Win streak and start boosters place specials before the first move.
@@ -239,11 +245,14 @@
     if (first || Math.random() < 0.35) rewards.push(randomReward(n));
     if (first && stars === 3) rewards.push(randomReward(n + 7));
     rewards.forEach((k) => { save.boosts[k]++; });
+    const gemsWon = 5 + stars * 5 + (first ? 10 : 0) + (C.levelSpec(n).kind === 'boss' ? 15 : 0);
+    save.gems += gemsWon;
     const before = save.chest; save.chest += newStars;
     const chests = Math.floor(save.chest / CHEST_EVERY) - Math.floor(before / CHEST_EVERY);
     persist(); paintBoosts();
     const starsHtml = [0, 1, 2].map((i) => `<span class="gc-star${i < stars ? ' on' : ''}" style="animation-delay:${0.25 + i * 0.35}s">★</span>`).join('');
     Arcade.overlay(overlayEl, `<h2>Level ${n} complete!</h2><div class="gc-stars">${starsHtml}</div><div class="ag-big">${game.score.toLocaleString()}</div>
+      <p class="gc-reward gc-gemwin">+💎 <b>${gemsWon}</b> gems <small>(you have 💎 ${save.gems})</small></p>
       ${rewards.length ? `<p class="gc-reward">Reward: ${rewards.map((k) => `<b>${BOOSTS[k].ico} ${BOOSTS[k].name}</b>`).join(' + ')}</p>` : ''}
       <p class="gc-streak">🔥 Win streak: <b>${save.winStreak}</b>${save.winStreak < 3 ? ' · win again for a bigger head start' : ' · max head start!'}</p>
       ${chestBar()}
@@ -263,16 +272,20 @@
     const got = [];
     for (let i = 0; i < 3 * count; i++) got.push(randomReward(i));
     got.push('startColor');
-    got.forEach((k) => { save.boosts[k]++; }); persist(); paintBoosts(); SFX.chest();
-    Arcade.overlay(overlayEl, `<div class="gc-chest-open">🎁</div><h2>Star chest opened!</h2><div class="gc-loot">${got.map((k) => `<span>${BOOSTS[k].ico}<small>${BOOSTS[k].name}</small></span>`).join('')}</div>
+    got.forEach((k) => { save.boosts[k]++; }); save.gems += 30 * count; persist(); paintBoosts(); SFX.chest();
+    Arcade.overlay(overlayEl, `<div class="gc-chest-open">🎁</div><h2>Star chest opened!</h2><div class="gc-loot">${got.map((k) => `<span>${BOOSTS[k].ico}<small>${BOOSTS[k].name}</small></span>`).join('')}<span>💎<small>+${30 * count} gems</small></span></div>
       <div class="ag-actions"><button class="ag-btn" type="button" data-act="next">Level ${levelN + 1} ▶</button><button class="ag-btn ghost" type="button" data-act="map">Map</button></div>`);
   }
   function outOfMoves() {
     state = 'lost'; busy = false; SFX.lose(); paintBoosts();
     const left = game.goalStatus().filter((s) => s.left > 0);
-    const canBuy = save.boosts.moves > 0;
+    const price = continuePrice(), canBuy = save.gems >= price;
     Arcade.overlay(overlayEl, `<h2>Out of moves</h2><p>So close! Still needed:</p><div class="gc-goals mini">${left.map(goalChip).join('')}</div>
-      <div class="ag-actions">${canBuy ? `<button class="ag-btn" type="button" data-act="more">➕ Play on with +5 moves (${save.boosts.moves} left)</button>` : ''}<button class="ag-btn${canBuy ? ' ghost' : ''}" type="button" data-act="retry">Try again</button><button class="ag-btn ghost" type="button" data-act="map">Map</button></div>
+      <p class="gc-wallet">You have 💎 <b>${save.gems}</b> gems</p>
+      <div class="ag-actions">${canBuy
+        ? `<button class="ag-btn" type="button" data-act="more">➕ 5 more moves for 💎 ${price}</button>`
+        : `<button class="ag-btn" type="button" disabled>➕ 5 more moves for 💎 ${price}</button><p class="gc-sub">Not enough gems. Win levels to earn more 💎.</p>`}
+        <button class="ag-btn${canBuy ? ' ghost' : ''}" type="button" data-act="retry">↻ Start the level again</button><button class="ag-btn ghost" type="button" data-act="map">Map</button></div>
       ${save.winStreak > 0 ? `<p class="gc-streak">Giving up ends your 🔥 ${save.winStreak} win streak.</p>` : ''}`);
   }
   function loseStreak() { if (save.winStreak) { save.winStreak = 0; persist(); } }
@@ -288,7 +301,7 @@
         <b>${locked ? '🔒' : n}</b><span>${locked ? '' : '★'.repeat(st) + '☆'.repeat(3 - st)}</span></button>`;
     }
     const daily = save.daily.last !== todayKey();
-    Arcade.overlay(overlayEl, `<div class="gc-map"><div class="gc-map-head"><h2>Gems Crush</h2><div class="gc-map-stats"><span>★ ${totalStars()}</span><span>🔥 ${save.winStreak}</span></div></div>
+    Arcade.overlay(overlayEl, `<div class="gc-map"><div class="gc-map-head"><h2>Gems Crush</h2><div class="gc-map-stats"><span>💎 ${save.gems}</span><span>★ ${totalStars()}</span><span>🔥 ${save.winStreak}</span></div></div>
       ${chestBar()}
       ${daily ? '<button class="ag-btn gc-daily" type="button" data-act="daily">🎁 Claim your daily gift</button>' : ''}
       <div class="gc-path" id="gcPath">${nodes}</div>
@@ -304,9 +317,10 @@
     save.daily.last = todayKey();
     const [k, n] = DAILY[save.daily.streak - 1];
     save.boosts[k] += n; if (save.daily.streak === 7) save.boosts.hammer += 2;
+    const dailyGems = 10 * save.daily.streak; save.gems += dailyGems;
     persist(); SFX.chest();
     const days = DAILY.map(([kk, nn], i) => `<div class="gc-day${i < save.daily.streak ? ' got' : ''}${i === save.daily.streak - 1 ? ' today' : ''}"><small>Day ${i + 1}</small><span>${BOOSTS[kk].ico}</span><small>×${nn}${i === 6 ? '+🔨2' : ''}</small></div>`).join('');
-    Arcade.overlay(overlayEl, `<h2>Daily gift</h2><p>Day ${save.daily.streak} of 7: you got <b>${BOOSTS[k].ico} ${BOOSTS[k].name} ×${n}</b>${save.daily.streak === 7 ? ' and <b>🔨 ×2</b>' : ''}</p><div class="gc-week">${days}</div><p class="gc-streak">Come back tomorrow for the next gift. Day 7 is the best one!</p><div class="ag-actions"><button class="ag-btn" type="button" data-act="map">Continue</button></div>`);
+    Arcade.overlay(overlayEl, `<h2>Daily gift</h2><p>Day ${save.daily.streak} of 7: you got <b>${BOOSTS[k].ico} ${BOOSTS[k].name} ×${n}</b>${save.daily.streak === 7 ? ' and <b>🔨 ×2</b>' : ''} and <b>💎 ${dailyGems}</b></p><div class="gc-week">${days}</div><p class="gc-streak">Come back tomorrow for the next gift. Day 7 is the best one!</p><div class="ag-actions"><button class="ag-btn" type="button" data-act="map">Continue</button></div>`);
   }
   function showIntro(n) {
     state = 'intro';
@@ -339,7 +353,7 @@
     else if (act === 'restart') { loseStreak(); showIntro(levelN); }
     else if (act === 'quit') { loseStreak(); showMap(); }
     else if (act === 'resume') togglePause();
-    else if (act === 'more') { save.boosts.moves--; persist(); game.moves += 5; state = 'play'; Arcade.overlay(overlayEl, null); hud(); paintBoosts(); SFX.boost(); showBanner('+5 moves', '#69db7c'); }
+    else if (act === 'more') { const price = continuePrice(); if (save.gems < price || state !== 'lost') return; save.gems -= price; continues++; persist(); game.moves += 5; state = 'play'; Arcade.overlay(overlayEl, null); hud(); paintBoosts(); SFX.boost(); showBanner(`+5 moves · 💎 −${price}`, '#69db7c'); }
   });
   $('pauseBtn').addEventListener('click', () => { if (state === 'play' || state === 'paused') togglePause(); else if (state === 'bonus') skipAll = true; else if (state !== 'map') showMap(); });
 
