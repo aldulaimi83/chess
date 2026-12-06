@@ -12,7 +12,7 @@
   <meta property="og:description" content="Drop and merge fruit until you make a watermelon. Free physics puzzle in your browser." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://game.youooo.com/merge-fruit.html" />
-  <link rel="stylesheet" href="arcade.css?v=2" />
+  <link rel="stylesheet" href="arcade.css?v=4" />
   <style>
     #jar { cursor: crosshair; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     .mf-ladder { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -88,7 +88,7 @@
     </div>
   </section>
 
-  <script src="arcade.js?v=2"></script>
+  <script src="arcade.js?v=4"></script>
   <script>
   (function () {
     const FRUITS = [
@@ -117,8 +117,8 @@
 
     function resize() {
       const stage = document.getElementById('stage');
-      const maxW = stage.clientWidth - 28, maxH = window.innerHeight - 170;
-      scale = Math.max(.55, Math.min(1.25, maxW / W, maxH / H));
+      const maxW = stage.clientWidth - 28, maxH = Arcade.space(40);
+      scale = Math.max(.4, Math.min(1.25, maxW / W, maxH / H));
       g = Arcade.fitCanvas(canvas, Math.round(W * scale), Math.round(H * scale));
       g.scale(scale, scale);
     }

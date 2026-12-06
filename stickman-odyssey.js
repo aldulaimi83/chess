@@ -67,8 +67,28 @@
       if (name === 'pause') input.pauseP = true;
     };
     const up = (e) => { e.preventDefault(); b.classList.remove('on'); if (name === 'left' || name === 'right') input[name] = false; if (name === 'jump') input.jump = false; };
-    b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+    const isPadTouch = (e) => (name === 'left' || name === 'right') && e.pointerType === 'touch';
+    b.addEventListener('pointerdown', (e) => { if (!isPadTouch(e)) down(e); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => b.addEventListener(t, (e) => { if (!isPadTouch(e)) up(e); }));
   });
+  // Left/right on phones: a thumb can slide from one arrow to the other without lifting.
+  const padEl = document.querySelector('.ody-touch .pad');
+  if (padEl) {
+    const padTouch = (e) => {
+      e.preventDefault(); unlockAudio();
+      let L = false, R = false;
+      for (const t of e.touches) {
+        const el = document.elementFromPoint(t.clientX, t.clientY), btn = el && el.closest('[data-btn]');
+        if (!btn) { const r = padEl.getBoundingClientRect(); if (t.clientX >= r.left - 30 && t.clientX <= r.right + 30 && t.clientY >= r.top - 40 && t.clientY <= r.bottom + 40) { if (t.clientX < r.left + r.width / 2) L = true; else R = true; } continue; }
+        if (btn.dataset.btn === 'left') L = true;
+        if (btn.dataset.btn === 'right') R = true;
+      }
+      input.left = L; input.right = R;
+      padEl.querySelector('[data-btn=left]').classList.toggle('on', L);
+      padEl.querySelector('[data-btn=right]').classList.toggle('on', R);
+    };
+    ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach((t) => padEl.addEventListener(t, padTouch, { passive: false }));
+  }
   // Mouse / tap on canvas for menus
   let clickPt = null;
   canvas.addEventListener('pointerdown', (e) => {

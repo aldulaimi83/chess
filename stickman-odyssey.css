@@ -19,9 +19,36 @@ html,body{margin:0;background:#07080f;color:#e9ecff;font-family:Inter,system-ui,
 .ody-touch .pz{position:absolute;top:60px;right:14px;width:44px;height:44px;font-size:14px}
 @media (hover:none) and (pointer:coarse){.ody-touch{display:block}.ody-touch:not(.playing) .pad,.ody-touch:not(.playing) .acts,.ody-touch:not(.playing) .pz{display:none}.ody-stage{height:100vh;height:100dvh}.ody-top,.ody-info,.ody-foot{display:none}}
 .ody-rotate{display:none}
-@media (hover:none) and (orientation:portrait){.ody-rotate{display:grid;place-items:center;position:absolute;inset:0;background:#07080f;font:800 18px Inter,sans-serif;color:#f0c36a;z-index:5;text-align:center;padding:20px}}
+
 .ody-info{max-width:900px;margin:24px auto;padding:0 18px;line-height:1.6}
 .ody-info h2{font:900 18px Orbitron,sans-serif;color:#f0c36a}
 .ody-info li{margin:4px 0}
 .ody-foot{display:flex;gap:10px;justify-content:center;padding:20px;color:#9aa0c3}
 .ody-foot a{color:#9aa0c3}
+
+/* Phones and tablets */
+.ody-touch .home{display:none;position:absolute;top:12px;left:12px;pointer-events:auto;padding:8px 12px;border-radius:12px;background:rgba(10,12,24,.6);color:#e9ecff;text-decoration:none;font:700 14px Inter,sans-serif;border:1px solid rgba(255,255,255,.18)}
+.ody-tip{display:none}
+@media (hover:none) and (pointer:coarse){
+  html,body{overscroll-behavior:none}
+  body .ody-foot,body .ody-info,body .ody-top{display:none}
+  .ody-touch:not(.playing) .home{display:block}
+  .ody-touch button{-webkit-touch-callout:none}
+}
+@media (hover:none) and (pointer:coarse) and (orientation:landscape){
+  html,body{overflow:hidden}
+}
+/* Phone held upright: game on top, big controls underneath (no need to rotate). */
+@media (hover:none) and (pointer:coarse) and (orientation:portrait){
+  .ody-stage{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100dvh;padding-top:max(8px,env(safe-area-inset-top))}
+  #game{border-radius:0;box-shadow:none;flex:none}
+  .ody-touch{position:relative;inset:auto;display:block;width:100%;flex:1;min-height:200px;max-height:300px}
+  .ody-touch .pad{left:16px;bottom:auto;top:24px}
+  .ody-touch .acts{right:16px;bottom:auto;top:24px}
+  .ody-touch .pad button{width:74px;height:74px;font-size:28px}
+  .ody-touch .acts button{width:66px;height:66px}
+  .ody-touch .big{width:86px;height:86px}
+  .ody-touch .pz{top:auto;bottom:16px;right:50%;transform:translateX(50%)}
+  .ody-touch .home{top:auto;bottom:16px;left:16px}
+  .ody-tip{display:block;color:#9aa0c3;font:600 13px Inter,sans-serif;text-align:center;padding:0 16px 12px}
+}

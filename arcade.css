@@ -25,7 +25,7 @@ body {
   color: var(--ink);
   -webkit-tap-highlight-color: transparent;
 }
-button { font: inherit; cursor: pointer; }
+button { font: inherit; cursor: pointer; touch-action: manipulation; }
 
 .ag-bar {
   position: sticky; top: 0; z-index: 20;
@@ -70,6 +70,10 @@ button { font: inherit; cursor: pointer; }
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .ag-stage canvas { display: block; max-width: 100%; height: auto; border-radius: 14px; }
+.ag-stage { -webkit-touch-callout: none; overscroll-behavior: contain; }
+/* Phones: while a game is running, keep the page still so swipes only move the game. */
+html.ag-lock, html.ag-lock body { overflow: hidden; overscroll-behavior: none; }
+html.ag-touch body { overscroll-behavior-y: none; }
 
 .ag-overlay {
   position: absolute; inset: 0; z-index: 5;
@@ -162,3 +166,25 @@ button { font: inherit; cursor: pointer; }
 
 .ag-btn:disabled { opacity: .45; cursor: default; }
 .ag-panel { border: 1px solid var(--line); }
+
+/* Phones held sideways: slim header so the board gets the height. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .ag-bar { padding: 4px 12px; gap: 8px; flex-wrap: nowrap; }
+  .ag-back { padding: 5px 9px; font-size: .82rem; }
+  .ag-title { font-size: 1rem; white-space: nowrap; }
+  .ag-stats { width: auto; margin-left: auto; gap: 6px; order: 0; }
+  .ag-stat { min-width: 58px; padding: 2px 8px; }
+  .ag-stat small { font-size: .55rem; }
+  .ag-stat b { font-size: .92rem; }
+  .ag-icon { width: 32px; height: 32px; font-size: .9rem; }
+  .ag-main { margin-top: 6px; gap: 10px; }
+  .ag-stage { padding: 6px; border-radius: 14px; }
+}
+
+/* Very narrow phones (iPhone SE etc.): keep title + buttons on one line. */
+@media (max-width: 380px) {
+  .ag-title { font-size: .98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+  .ag-back { padding: 6px 8px; font-size: .82rem; }
+  .ag-icon { width: 34px; height: 34px; }
+  .ag-controls { margin-left: 0; }
+}

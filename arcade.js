@@ -103,6 +103,37 @@
     return c;
   }
 
-  window.Arcade = { store, play, bindSoundButton, overlay, toast, onSwipe, recordPlay, fitCanvas,
+
+  // ---------- Phones ----------
+  // Space left for the board under the sticky header (CSS pixels).
+  function space(extra) {
+    const bar = document.querySelector('.ag-bar');
+    return window.innerHeight - (bar ? bar.offsetHeight : 0) - (extra || 0);
+  }
+  // While a game is running (its overlay is hidden), scroll the board into view and,
+  // when it fits on screen, stop the page from scrolling under the player's finger.
+  function phoneMode() {
+    const touch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    if (!touch) return;
+    document.documentElement.classList.add('ag-touch');
+    const stage = document.querySelector('.ag-stage'), ov = stage && stage.querySelector('.ag-overlay');
+    if (!stage || !ov) return;
+    const update = () => {
+      const playing = ov.hidden, html = document.documentElement;
+      if (!playing) { html.classList.remove('ag-lock'); return; }
+      const bar = document.querySelector('.ag-bar'), barH = bar ? bar.offsetHeight : 0;
+      const top = stage.getBoundingClientRect().top + window.scrollY - barH - 6;
+      const fits = stage.offsetHeight + barH + 6 <= window.innerHeight + 2;
+      html.classList.remove('ag-lock');
+      window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+      if (fits) html.classList.add('ag-lock');
+    };
+    new MutationObserver(update).observe(ov, { attributes: true, attributeFilter: ['hidden'] });
+    window.addEventListener('resize', () => setTimeout(update, 150));
+    window.addEventListener('orientationchange', () => setTimeout(update, 350));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', phoneMode); else setTimeout(phoneMode, 0);
+
+  window.Arcade = { space, store, play, bindSoundButton, overlay, toast, onSwipe, recordPlay, fitCanvas,
     get muted() { return muted; } };
 })();

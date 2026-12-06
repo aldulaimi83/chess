@@ -13,7 +13,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://game.youooo.com/daily-word.html" />
   <meta property="og:image" content="https://game.youooo.com/thumbs/daily-word.webp" />
-  <link rel="stylesheet" href="arcade.css?v=2" />
+  <link rel="stylesheet" href="arcade.css?v=4" />
   <style>
     .dw-stage { flex-direction: column; gap: 14px; padding: 18px 10px; touch-action: manipulation; }
     .dw-mode { display: flex; gap: 6px; background: var(--chip); padding: 4px; border-radius: 99px; }
@@ -56,6 +56,17 @@
     @keyframes dw-bounce { 40% { transform: translateY(-14px) } 70% { transform: translateY(3px) } }
     @media (max-width: 640px) { .dw-stage { padding: 10px 4px; gap: 10px; } .dw-key { height: 50px; } .dw-sub { display: none; } }
     @media (max-width: 640px) and (max-height: 700px) { .dw-key { height: 44px; } .dw-kb { gap: 5px; } .dw-grid, .dw-row { gap: 4px; } .dw-mode button { padding: 5px 12px; } }
+    @media (orientation: landscape) and (max-height: 520px) {
+      .dw-stage { display: grid !important; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 18px; row-gap: 6px; align-items: center; justify-items: center; padding: 6px 10px; }
+      .dw-grid { grid-column: 1; grid-row: 1 / span 3; width: min(250px, calc((100svh - 70px) * .82)); min-width: 150px; gap: 4px; }
+      .dw-row { gap: 4px; }
+      .dw-tile { font-size: clamp(1rem, 5svh, 1.5rem); border-radius: 6px; }
+      .dw-mode, .dw-sub, .dw-kb { grid-column: 2; }
+      .dw-mode button { padding: 4px 12px; font-size: .8rem; }
+      .dw-sub { display: block; font-size: .78rem; }
+      .dw-kb { gap: 5px; align-self: start; }
+      .dw-key { height: clamp(34px, 12svh, 48px); font-size: .9rem; }
+    }
     @media (prefers-reduced-motion: reduce) { .dw-tile, .dw-row { animation: none !important; } }
   </style>
   <script type="application/ld+json">
@@ -132,7 +143,7 @@
     </div>
   </section>
 
-  <script src="arcade.js?v=2"></script>
+  <script src="arcade.js?v=4"></script>
   <script src="daily-word-words.js?v=1"></script>
   <script src="daily-word.js?v=1"></script>
 </body>

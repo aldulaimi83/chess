@@ -83,8 +83,9 @@
   const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 
   function resize() {
-    const avail = Math.min($('stage').clientWidth - 24, window.innerHeight - 250, 560);
-    size = Math.max(272, Math.floor(avail / N) * N); cell = size / N;
+    const side = window.innerWidth > window.innerHeight && window.innerHeight < 520;
+    const avail = Math.min($('stage').clientWidth - 24 - (side ? 230 : 0), Arcade.space(side ? 24 : (window.innerHeight < 700 ? 170 : 215)), 560);
+    size = Math.max(200, Math.floor(avail / N) * N); cell = size / N;
     g = Arcade.fitCanvas(canvas, size, size);
   }
 
