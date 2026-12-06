@@ -188,3 +188,16 @@ html.ag-touch body { overscroll-behavior-y: none; }
   .ag-icon { width: 34px; height: 34px; }
   .ag-controls { margin-left: 0; }
 }
+
+/* Online rooms (Chess, Checkers) */
+.or-box { margin-top: 4px; }
+.ag-panel .or-note { font-size: .85rem; margin: 0 0 10px; }
+.or-join { display: flex; gap: 8px; justify-content: center; margin: 12px 0 4px; }
+.or-join input { width: 9.5em; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--ink); font: 800 1.1rem system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; text-align: center; }
+.or-join input:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
+.ag-panel .or-err { color: #ff8787; font-weight: 700; font-size: .85rem; min-height: 1.2em; margin: 6px 0 0; }
+.or-code { font: 900 2.6rem/1.1 ui-monospace, Menlo, monospace; letter-spacing: .22em; color: #ffb547; margin: 4px 0 14px; user-select: all; }
+.ag-panel .or-wait { color: var(--ink); font-weight: 800; margin: 14px 0 8px; animation: or-pulse 1.6s infinite; }
+@keyframes or-pulse { 50% { opacity: .45; } }
+.or-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: .68rem; font-weight: 800; background: rgba(105,219,124,.16); color: #69db7c; vertical-align: middle; }
+.or-tag.off { background: rgba(255,135,135,.14); color: #ff8787; }

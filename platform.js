@@ -5,12 +5,12 @@
   const GAMES = [
     { id: 'daily-word', title: 'Daily Word', cat: 'Puzzle', tags: ['Daily', 'Word'], url: 'daily-word.html', badge: 'New', desc: 'Guess the hidden five-letter word in six tries. A new word for everyone every day, plus unlimited practice.' },
     { id: 'stickman-odyssey', title: 'Stickman Odyssey', cat: 'Platformer', tags: ['Adventure', 'Yo-yo'], url: 'stickman-odyssey.html', badge: 'New', desc: '20 levels, 5 bosses and sneaky trap floors. Swing with the yo-yo, whistle to reveal secret paths.' },
-    { id: 'chess', title: 'Chess', cat: 'Strategy', tags: ['vs Computer', '2 Players'], url: 'chess.html', badge: 'New', desc: 'Full-rules chess against the computer on Easy, Medium or Hard, or against a friend on the same device.' },
+    { id: 'chess', title: 'Chess', cat: 'Strategy', tags: ['vs Computer', '2 Players', 'Online'], url: 'chess.html', badge: 'Online', desc: 'Full-rules chess against the computer, a friend on the same device, or a friend anywhere in the world with an online room code.' },
     { id: 'merge-fruit', title: 'Merge Fruit', cat: 'Puzzle', tags: ['Physics', 'Relaxing'], url: 'merge-fruit.html', badge: 'New', desc: 'Drop fruit into the jar, merge matching pairs, and grow all the way to a watermelon.' },
     { id: 'gems-crush', title: 'Gems Crush', cat: 'Puzzle', tags: ['Match-3', 'Levels'], url: 'gems-crush.html', badge: 'New', desc: 'Hundreds of match-3 levels with jelly, crates, ice and acorns, giant special combos, daily gifts and star chests.' },
     { id: 'mesopotamia-mahjong', title: 'Mesopotamia Mahjong', cat: 'Puzzle', tags: ['Mahjong', 'Campaign'], url: 'mesopotamia-mahjong.html', desc: 'Match ancient clay tablets across 300 levels and 15 layouts, plus a daily challenge.' },
     { id: 'snake', title: 'Snake', cat: 'Arcade', tags: ['Classic', 'Speed'], url: 'snake.html', badge: 'New', desc: 'The classic. Eat apples, grab golden bonuses and don\'t bite your tail.' },
-    { id: 'checkers', title: 'Checkers', cat: 'Strategy', tags: ['vs Computer', '2 Players'], url: 'checkers.html', badge: 'New', desc: 'Classic checkers with forced captures, multi-jumps and kings. Play the computer or a friend.' },
+    { id: 'checkers', title: 'Checkers', cat: 'Strategy', tags: ['vs Computer', '2 Players', 'Online'], url: 'checkers.html', badge: 'Online', desc: 'Classic checkers with forced captures, multi-jumps and kings. Play the computer, or create an online room and play a friend anywhere.' },
   ];
   GAMES.forEach(g => { g.thumb = `thumbs/${g.id}.webp`; });
   const CATS = ['All', 'Arcade', 'Puzzle', 'Strategy', 'Platformer'];

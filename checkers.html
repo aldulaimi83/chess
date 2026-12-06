@@ -12,7 +12,7 @@
   <meta property="og:description" content="Classic checkers against the computer or a friend. Free, no signup." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://game.youooo.com/checkers.html" />
-  <link rel="stylesheet" href="arcade.css?v=4" />
+  <link rel="stylesheet" href="arcade.css?v=5" />
   <style>
     .cb-wrap { width: 100%; max-width: 600px; }
     .cb-player { display: flex; align-items: center; justify-content: space-between; padding: 6px 4px; font-weight: 700; }
@@ -82,6 +82,7 @@
         <div class="cb-btns">
           <button class="ag-btn ghost" id="undoBtn" type="button">↶ Undo</button>
           <button class="ag-btn ghost" id="hintBtn" type="button">💡 Hint</button>
+          <button class="ag-btn ghost" id="resignBtn" type="button" hidden style="grid-column:1/-1">🏳 Resign</button>
         </div>
       </div>
       <div class="ag-card">
@@ -103,11 +104,12 @@
   <section class="ag-about">
     <div class="ag-card">
       <h2>Play checkers online free</h2>
-      <p>Play classic checkers (English draughts) in your browser against the computer on Easy, Medium or Hard, or with a friend on the same device. Forced captures, multi-jump chains and kings follow the standard rules. Your game saves automatically.</p>
+      <p>Play classic checkers (English draughts) in your browser against the computer on Easy, Medium or Hard, with a friend on the same device, or online with a friend anywhere in the world using a room code. Forced captures, multi-jump chains and kings follow the standard rules. Your game saves automatically.</p>
     </div>
   </section>
 
   <script src="arcade.js?v=4"></script>
+  <script src="online-room.js?v=1"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -116,7 +118,10 @@
     const LEVELS = { easy: { depth: 2, noise: 1.5 }, medium: { depth: 5, noise: .2 }, hard: { depth: 8, noise: 0 } };
     let cfg = Arcade.store.get('checkers_cfg', { mode: 'ai', level: 'medium', side: 'r' });
     // board: 64 cells, null | {c:'r'|'w', k:bool}. Red starts at the bottom (rows 5-7) and moves up.
+    if (cfg.mode === 'online') cfg.mode = 'ai';
     let B, turn, history, path, selected, over, thinking, quiet, hint, gen = 0, lastMove = null;
+    let room = null, myColor = 'r', roomRound = -1;
+    const online = () => cfg.mode === 'online' && room;
 
     const other = c => c === 'r' ? 'w' : 'r';
     const dark = i => (Math.floor(i / 8) + i % 8) % 2 === 1;
@@ -189,7 +194,7 @@
     // ---------- Game flow ----------
     const key = () => B.map(p => p ? p.c + (p.k ? 'K' : '') : '.').join('') + turn;
     function newGame(save = true) { B = initial(); turn = 'r'; history = []; path = []; selected = null; over = null; thinking = false; quiet = 0; hint = null; lastMove = null; gen++; if (save) persist(); render(); maybeAi(); }
-    function persist() { Arcade.store.set('checkers_game', over ? null : { cfg, history: history.map(h => h.m) }); }
+    function persist() { if (cfg.mode === 'online') return; Arcade.store.set('checkers_game', over ? null : { cfg, history: history.map(h => h.m) }); }
     function restore() {
       const s = Arcade.store.get('checkers_game', null); if (!s || !s.history || !s.history.length) return false;
       cfg = s.cfg; newGame(false);
@@ -208,13 +213,16 @@
     }
     function end(winner, reason, silent) {
       over = { winner, reason };
-      if (cfg.mode === 'ai' && !silent) { const s = Arcade.store.get('checkers_stats', { w: 0, d: 0, l: 0 }); s[winner === null ? 'd' : winner === cfg.side ? 'w' : 'l']++; Arcade.store.set('checkers_stats', s); }
+      const me = cfg.mode === 'online' ? myColor : cfg.side;
+      if ((cfg.mode === 'ai' || cfg.mode === 'online') && !silent) { const s = Arcade.store.get('checkers_stats', { w: 0, d: 0, l: 0 }); s[winner === null ? 'd' : winner === me ? 'w' : 'l']++; Arcade.store.set('checkers_stats', s); }
       persist();
       if (silent) return;
-      Arcade.play(winner && cfg.mode === 'ai' && winner !== cfg.side ? 'over' : 'win');
+      Arcade.play(winner && cfg.mode !== 'friend' && winner !== me ? 'over' : 'win');
       const name = c => c === 'r' ? 'Red' : 'White';
       let title = winner ? name(winner) + ' wins' : 'Draw';
       if (cfg.mode === 'ai' && winner) title = winner === cfg.side ? 'You win! 🎉' : 'Computer wins';
+      if (online() && winner) title = winner === myColor ? 'You win! 🎉' : 'Your friend wins';
+      if (online()) return setTimeout(() => Arcade.overlay(overlayEl, `<h2>${title}</h2><p>${reason[0].toUpperCase() + reason.slice(1)}</p><div class="ag-actions"><button class="ag-btn" data-act="rematch">🔁 Rematch</button><button class="ag-btn ghost" data-act="close">Review the board</button><button class="ag-btn ghost" data-act="room-leave">Leave room</button></div>`), 450);
       setTimeout(() => Arcade.overlay(overlayEl, `<h2>${title}</h2><p>${reason[0].toUpperCase() + reason.slice(1)}</p><div class="ag-actions"><button class="ag-btn" data-act="again">Play again</button><button class="ag-btn ghost" data-act="setup">Change settings</button><button class="ag-btn ghost" data-act="close">Review the board</button></div>`), 450);
     }
     function maybeAi() {
@@ -226,7 +234,8 @@
         setTimeout(() => { if (g0 !== gen) return; thinking = false; doMove(m); render(); maybeAi(); }, 250);
       }, 300);
     }
-    function humanTurn() { return !over && !thinking && (cfg.mode === 'friend' || turn === cfg.side); }
+    function humanTurn() { return !over && !thinking && (cfg.mode === 'friend' || (cfg.mode === 'online' ? !!room && room.oppJoined && turn === myColor : turn === cfg.side)); }
+    function sendLast() { if (online()) room.sendMove(history.length - 1, { path: history[history.length - 1].m.path }); }
 
     function click(i) {
       if (!humanTurn() || !dark(i)) return;
@@ -236,8 +245,7 @@
         if (cont.length) {
           path = [...path, i];
           const done = cont.find(m => m.path.length === path.length);
-          if (done && cont.length === 1) { doMove(done); render(); maybeAi(); return; }
-          if (done) { doMove(done); render(); maybeAi(); return; }
+          if (done) { doMove(done); sendLast(); render(); maybeAi(); return; }
           Arcade.play('capture'); render(); return;          // mid multi-jump: keep going
         }
         if (path.length > 1) { Arcade.toast('Keep jumping — you must finish the capture'); return; }
@@ -248,35 +256,39 @@
       render();
     }
     function undo() {
-      if (!history.length) return; gen++; thinking = false;
+      if (!history.length || cfg.mode === 'online') return; gen++; thinking = false;
       let n = cfg.mode === 'ai' ? (turn === cfg.side ? 2 : 1) : 1; n = Math.min(n, history.length);
       if (over) over = null, Arcade.overlay(overlayEl, null);
       let h; for (let k = 0; k < n; k++) h = history.pop();
       B = h.B; turn = h.turn; quiet = h.quiet; path = []; selected = null; hint = null; lastMove = history.length ? history[history.length - 1].m : null;
       persist(); render(); maybeAi();
     }
-    function showHint() { if (!humanTurn()) return; const m = bestMove(B, turn, { depth: 6, noise: 0 }); hint = m; path = [m.path[0]]; selected = m.path[0]; render(); }
+    function showHint() { if (!humanTurn() || cfg.mode === 'online') return; const m = bestMove(B, turn, { depth: 6, noise: 0 }); hint = m; path = [m.path[0]]; selected = m.path[0]; render(); }
 
     function setup() {
       const seg = (k, opts) => `<div class="ag-seg">${opts.map(([v, l]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${cfg[k] === v}">${l}</button>`).join('')}</div>`;
-      Arcade.overlay(overlayEl, `<h2>New game</h2><p style="margin-bottom:8px">Opponent</p>${seg('mode', [['ai', '🤖 Computer'], ['friend', '👥 Friend']])}
+      Arcade.overlay(overlayEl, `<h2>New game</h2><p style="margin-bottom:8px">Opponent</p>${seg('mode', [['ai', '🤖 Computer'], ['friend', '👥 Same device'], ['online', '🌍 Online']])}
         <div id="aiOpts" ${cfg.mode === 'ai' ? '' : 'hidden'}><p style="margin-bottom:8px">Difficulty</p>${seg('level', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']])}
         <p style="margin-bottom:8px">Play as</p>${seg('side', [['r', '🔴 Red (first)'], ['w', '⚪ White']])}</div>
-        <div class="ag-actions"><button class="ag-btn" data-act="start">Start game</button></div>`);
+        <div id="startRow" class="ag-actions" ${cfg.mode === 'online' ? 'hidden' : ''}><button class="ag-btn" data-act="start">Start game</button></div>
+        <div id="onlineWrap" ${cfg.mode === 'online' ? '' : 'hidden'}>${roomUi.optsHtml()}</div>`);
     }
     overlayEl.addEventListener('click', e => {
       const s = e.target.closest('[data-k]');
-      if (s) { cfg[s.dataset.k] = s.dataset.v; overlayEl.querySelectorAll(`[data-k="${s.dataset.k}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === s))); const ao = $('aiOpts'); if (ao) ao.hidden = cfg.mode !== 'ai'; Arcade.play('tap'); return; }
+      if (s) { cfg[s.dataset.k] = s.dataset.v; overlayEl.querySelectorAll(`[data-k="${s.dataset.k}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === s))); const ao = $('aiOpts'); if (ao) ao.hidden = cfg.mode !== 'ai'; const ow = $('onlineWrap'); if (ow) ow.hidden = cfg.mode !== 'online'; const sr = $('startRow'); if (sr) sr.hidden = cfg.mode === 'online'; Arcade.play('tap'); return; }
+      if (e.target.closest('[data-act^="room-"]')) { roomUi.click(e); return; }
       const a = e.target.closest('[data-act]'); if (!a) return;
-      if (a.dataset.act === 'start' || a.dataset.act === 'again') { Arcade.store.set('checkers_cfg', cfg); Arcade.overlay(overlayEl, null); Arcade.recordPlay('checkers'); newGame(); }
+      if (a.dataset.act === 'rematch') { if (room) { room.askRematch(); Arcade.overlay(overlayEl, `<h2>Rematch?</h2><p class="or-wait">Waiting for your friend to accept…</p><div class="ag-actions"><button class="ag-btn ghost" data-act="close">Review the board</button><button class="ag-btn ghost" data-act="room-leave">Leave room</button></div>`); } return; }
+      if (a.dataset.act === 'start' || a.dataset.act === 'again') { if (room) leaveRoom(true); Arcade.store.set('checkers_cfg', { ...cfg, mode: cfg.mode === 'online' ? 'ai' : cfg.mode }); Arcade.overlay(overlayEl, null); Arcade.recordPlay('checkers'); newGame(); }
       if (a.dataset.act === 'setup') setup();
       if (a.dataset.act === 'close') Arcade.overlay(overlayEl, null);
     });
     $('newBtn').onclick = setup; $('undoBtn').onclick = undo; $('hintBtn').onclick = showHint;
+    $('resignBtn').onclick = () => { if (!online() || over || !confirm('Resign this game?')) return; room.resign(myColor); end(other(myColor), 'you resigned'); render(); };
     boardEl.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) click(+b.dataset.i); });
 
     function render() {
-      const flip = cfg.mode === 'ai' && cfg.side === 'w';
+      const flip = (cfg.mode === 'ai' && cfg.side === 'w') || (cfg.mode === 'online' && myColor === 'w');
       const ms = (!over && humanTurn()) ? genMoves(B, turn) : [];
       const targets = path.length ? ms.filter(m => m.path.slice(0, path.length).join() === path.join() && m.path.length > path.length).map(m => m.path[path.length]) : [];
       const must = !path.length && ms.length && ms[0].caps.length ? new Set(ms.map(m => m.path[0])) : new Set();
@@ -291,21 +303,55 @@
       }
       boardEl.innerHTML = html;
       const bottom = flip ? 'w' : 'r', top = other(bottom);
-      const label = c => cfg.mode === 'ai' ? (c === cfg.side ? 'You' : `Computer (${cfg.level})`) : (c === 'r' ? 'Red' : 'White');
+      const label = c => cfg.mode === 'ai' ? (c === cfg.side ? 'You' : `Computer (${cfg.level})`) : cfg.mode === 'online' ? (c === myColor ? 'You' : 'Friend') : (c === 'r' ? 'Red' : 'White');
       const count = c => { const n = B.filter(p => p && p.c === c).length, k = B.filter(p => p && p.c === c && p.k).length; return `${n} pieces${k ? ` · ${k} ♛` : ''}`; };
       $('topName').textContent = (top === 'r' ? '🔴 ' : '⚪ ') + label(top); $('botName').textContent = (bottom === 'r' ? '🔴 ' : '⚪ ') + label(bottom);
+      if (online()) $('topName').insertAdjacentHTML('beforeend', ` <span class="or-tag ${room.oppJoined && room.oppOnline && !room.oppLeft ? '' : 'off'}">${room.oppLeft ? 'left' : !room.oppJoined ? 'not joined' : room.oppOnline ? 'online' : 'offline'}</span>`);
       $('topCount').textContent = count(top); $('botCount').textContent = count(bottom);
       $('topBar').classList.toggle('turn', !over && turn === top); $('botBar').classList.toggle('turn', !over && turn === bottom);
       const name = turn === 'r' ? 'Red' : 'White';
       $('status').textContent = over ? (over.winner ? (over.winner === 'r' ? 'Red' : 'White') + ' wins — ' + over.reason : 'Draw — ' + over.reason)
-        : thinking ? 'Computer is thinking…' : (cfg.mode === 'ai' ? (turn === cfg.side ? 'Your move' : 'Computer to move') : name + ' to move') + (must.size ? ' — capture available!' : '') + (path.length > 1 ? ' — keep jumping!' : '');
+        : thinking ? 'Computer is thinking…' : online() ? `Room ${room.code} — ` + (room.oppLeft ? 'your friend left the room' : !room.oppJoined ? 'waiting for your friend to join' : (turn === myColor ? 'your move' : 'friend\'s move') + (turn === myColor && must.size ? ' — capture available!' : '') + (path.length > 1 ? ' — keep jumping!' : '')) : (cfg.mode === 'ai' ? (turn === cfg.side ? 'Your move' : 'Computer to move') : name + ' to move') + (must.size ? ' — capture available!' : '') + (path.length > 1 ? ' — keep jumping!' : '');
       const s = Arcade.store.get('checkers_stats', { w: 0, d: 0, l: 0 }); $('sW').textContent = s.w; $('sD').textContent = s.d; $('sL').textContent = s.l;
-      $('undoBtn').disabled = !history.length;
+      $('undoBtn').disabled = !history.length || cfg.mode === 'online'; $('hintBtn').disabled = cfg.mode === 'online' || !!over; $('resignBtn').hidden = !online();
     }
 
+    // ---------- Online play ----------
+    function resetBoard() { B = initial(); turn = 'r'; history = []; path = []; selected = null; over = null; thinking = false; quiet = 0; hint = null; lastMove = null; gen++; }
+    function enterRoom(r) {
+      if (room && room !== r) room.leave();
+      room = r; cfg.mode = 'online'; roomRound = -1; myColor = 'r';
+      resetBoard(); render(); room.onUpdate(sync);
+    }
+    function leaveRoom(silent) {
+      if (room) room.leave(); room = null;
+      if (cfg.mode === 'online') cfg.mode = 'ai';
+      if (!silent) { Arcade.overlay(overlayEl, null); newGame(); setup(); }
+    }
+    function sync(d) {
+      if (!room || !d) return;
+      const color = (room.round % 2 === 0) === (room.role === 'host') ? 'r' : 'w';
+      const rm = room.moves;
+      const find = mv => genMoves(B, turn).find(x => x.path.join() === (mv.path || []).join());
+      if (room.round !== roomRound || rm.length < history.length || color !== myColor) {
+        const newRound = roomRound !== -1 && room.round !== roomRound;
+        roomRound = room.round; myColor = color; resetBoard();
+        for (const mv of rm) { const m = find(mv); if (!m || over) break; doMove(m, true); }
+        if (newRound) { Arcade.overlay(overlayEl, null); Arcade.toast(`New game! You play ${myColor === 'r' ? 'Red' : 'White'}`); Arcade.play('level'); }
+      } else {
+        for (let i = history.length; i < rm.length; i++) { const m = find(rm[i]); if (!m || over) break; doMove(m); }
+      }
+      if (d.resign && !over) end(other(d.resign), (d.resign === myColor ? 'you' : 'your friend') + ' resigned');
+      if (overlayEl.querySelector('.or-code') && room.oppJoined) { Arcade.overlay(overlayEl, null); Arcade.toast('Your friend joined — you play ' + (myColor === 'r' ? 'Red (first)' : 'White')); Arcade.play('level'); }
+      render();
+    }
+    const roomUi = OnlineRoom.ui({ game: 'checkers', name: 'Checkers', overlay: overlayEl, Arcade, onRoom: enterRoom, onLeave: () => leaveRoom(false), current: () => room, showSetup: () => { cfg.mode = 'online'; setup(); } });
+    setInterval(() => { if (online()) render(); }, 15000);
+
     B = initial(); turn = 'r'; history = []; path = []; quiet = 0;
-    if (!restore()) { render(); setup(); }
-    window.__ck = { get over() { return over; }, get turn() { return turn; }, get thinking() { return thinking; }, moves: () => genMoves(B, turn).map(m => ({ path: m.path, caps: m.caps.length })), click, count: c => B.filter(p => p && p.c === c).length, kings: () => B.filter(p => p && p.k).length, setCfg: c => { cfg = c; }, newGame, undo, setBoard: (b, t) => { B = b; turn = t; render(); } };
+    render();
+    roomUi.boot().then(inRoom => { if (!inRoom && !restore()) { render(); setup(); } });
+    window.__ck = { get room() { return room; }, get myColor() { return myColor; }, get over() { return over; }, get turn() { return turn; }, get thinking() { return thinking; }, moves: () => genMoves(B, turn).map(m => ({ path: m.path, caps: m.caps.length })), click, count: c => B.filter(p => p && p.c === c).length, kings: () => B.filter(p => p && p.k).length, setCfg: c => { cfg = c; }, newGame, undo, setBoard: (b, t) => { B = b; turn = t; render(); } };
   })();
   </script>
 </body>
