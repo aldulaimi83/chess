@@ -3,6 +3,7 @@
   'use strict';
 
   const GAMES = [
+    { id: 'daily-word', title: 'Daily Word', cat: 'Puzzle', tags: ['Daily', 'Word'], url: 'daily-word.html', badge: 'New', desc: 'Guess the hidden five-letter word in six tries. A new word for everyone every day, plus unlimited practice.' },
     { id: 'stickman-odyssey', title: 'Stickman Odyssey', cat: 'Platformer', tags: ['Adventure', 'Yo-yo'], url: 'stickman-odyssey.html', badge: 'New', desc: '20 levels, 5 bosses and sneaky trap floors. Swing with the yo-yo, whistle to reveal secret paths.' },
     { id: 'chess', title: 'Chess', cat: 'Strategy', tags: ['vs Computer', '2 Players'], url: 'chess.html', badge: 'New', desc: 'Full-rules chess against the computer on Easy, Medium or Hard, or against a friend on the same device.' },
     { id: 'merge-fruit', title: 'Merge Fruit', cat: 'Puzzle', tags: ['Physics', 'Relaxing'], url: 'merge-fruit.html', badge: 'New', desc: 'Drop fruit into the jar, merge matching pairs, and grow all the way to a watermelon.' },

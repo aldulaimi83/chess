@@ -15,6 +15,7 @@ Shared platform code lives in `platform.css` and `platform.js`.
 
 | Game | Page | Notes |
 | --- | --- | --- |
+| Daily Word | `daily-word.html` | Daily five-letter word puzzle; words in `daily-word-words.js` |
 | Chess | `chess.html` | Engine in `chess-engine.js` (also runs as a Web Worker for the AI) |
 | Checkers | `checkers.html` | Forced captures, multi-jumps, kings, 3 AI levels |
 | Gems Crush | `gems-crush.html` | Match-3 with line gems, bombs, rainbow gems and levels |
