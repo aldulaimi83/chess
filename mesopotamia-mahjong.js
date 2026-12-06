@@ -123,6 +123,16 @@
 
   let save = loadSave();
   let audio = { ctx:null, muted:!save.sound };
+  if (typeof save.music !== 'boolean') save.music = true;
+  // Old-Iraqi-style background music (mahjong-music.js). Plays while a level is running and not paused.
+  function syncMusic() {
+    const M = window.IraqiMusic; if (!M) return;
+    const want = save.music && !audio.muted && !!state.startedAt && !state.paused;
+    if (want) M.play(state.levelIndex || 0); else M.stop();
+    const b = document.getElementById('musicToggle'); if (b) { b.textContent = save.music ? '♫ Music On' : '♫ Music Off'; b.setAttribute('aria-pressed', String(save.music)); }
+    const c = document.getElementById('musicSetting'); if (c) c.checked = save.music;
+  }
+  function toggleMusic(force) { save.music = typeof force === 'boolean' ? force : !save.music; writeSave(); syncMusic(); }
   let state = createEmptyState();
   let timerId = 0;
   let toastId = 0;
@@ -317,6 +327,7 @@
     updateHud();
     startTimer();
     playClick();
+    syncMusic();
     showToast(`${state.level.name} begins`);
   }
 
@@ -629,6 +640,7 @@
       state.startedAt = Date.now() - state.elapsed * 1000;
       showToast('Resumed');
     }
+    syncMusic();
   }
 
   function showToast(message) {
@@ -733,6 +745,7 @@
     els.soundToggle.textContent = audio.muted ? 'Sound Off' : 'Sound On';
     els.soundSetting.checked = !audio.muted;
     writeSave();
+    syncMusic();
   }
 
   function bindEvents() {
@@ -758,6 +771,8 @@
     buttons.mobileRestart.addEventListener('click', restartLevel);
     buttons.mobileMenu.addEventListener('click', () => showOverlay(els.menuOverlay));
     els.soundToggle.addEventListener('click', () => toggleSound());
+    const mt = document.getElementById('musicToggle'); if (mt) mt.addEventListener('click', () => toggleMusic());
+    const ms = document.getElementById('musicSetting'); if (ms) ms.addEventListener('change', () => toggleMusic(ms.checked));
     els.soundSetting.addEventListener('change', () => toggleSound(els.soundSetting.checked));
     buttons.resetProgress.addEventListener('click', () => {
       if (!confirm('Reset Mesopotamia Mahjong progress?')) return;

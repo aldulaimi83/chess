@@ -19,7 +19,7 @@
   <meta name="theme-color" content="#6f431f" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&amp;family=Cinzel:wght@700;800;900&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="mesopotamia-mahjong.css?v=20261206-phone" />
+  <link rel="stylesheet" href="mesopotamia-mahjong.css?v=20261206-music2" />
   <script type="application/ld+json">
   {
     "@context":"https://schema.org",
@@ -66,7 +66,10 @@
         <h1>Mesopotamia Mahjong</h1>
       </div>
     </div>
-    <button class="icon-button" id="soundToggle" type="button" aria-label="Toggle sound">Sound On</button>
+    <div class="top-buttons">
+      <button class="icon-button" id="musicToggle" type="button" aria-label="Toggle music" aria-pressed="true">♫ Music On</button>
+      <button class="icon-button" id="soundToggle" type="button" aria-label="Toggle sound">Sound On</button>
+    </div>
   </header>
 
   <main class="game-shell">
@@ -144,7 +147,8 @@
         <h2 id="settingsTitle">Settings</h2>
         <button class="close-panel" data-close="settingsOverlay" type="button">Close</button>
       </div>
-      <label class="setting-row"><span>Sound effects and music</span><input id="soundSetting" type="checkbox" checked /></label>
+      <label class="setting-row"><span>Sound effects</span><input id="soundSetting" type="checkbox" checked /></label>
+      <label class="setting-row"><span>Music (old Iraqi maqam style)</span><input id="musicSetting" type="checkbox" checked /></label>
       <button id="resetProgressButton" class="danger-button" type="button">Reset Mahjong Progress</button>
     </section>
   </div>
@@ -164,6 +168,7 @@
     </section>
   </div>
 
-  <script src="mesopotamia-mahjong.js?v=20261206-phone" defer></script>
+  <script src="mahjong-music.js?v=2"></script>
+  <script src="mesopotamia-mahjong.js?v=20261206-music" defer></script>
 </body>
 </html>
