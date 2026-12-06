@@ -36,7 +36,8 @@ html,body{margin:0;background:#07080f;color:#e9ecff;font-family:Inter,system-ui,
   .ody-touch button{-webkit-touch-callout:none}
 }
 @media (hover:none) and (pointer:coarse) and (orientation:landscape){
-  html,body{overflow:hidden}
+  html,body{overflow:hidden;height:100%}
+  .ody-stage{height:100vh;height:100svh;height:100dvh;max-height:-webkit-fill-available}
 }
 /* Phone held upright: game on top, big controls underneath (no need to rotate). */
 @media (hover:none) and (pointer:coarse) and (orientation:portrait){
@@ -51,4 +52,13 @@ html,body{margin:0;background:#07080f;color:#e9ecff;font-family:Inter,system-ui,
   .ody-touch .pz{top:auto;bottom:16px;right:50%;transform:translateX(50%)}
   .ody-touch .home{top:auto;bottom:16px;left:16px}
   .ody-tip{display:block;color:#9aa0c3;font:600 13px Inter,sans-serif;text-align:center;padding:0 16px 12px}
+}
+/* Phone held sideways: smaller, see-through buttons tucked into the corners so they never hide the stickman. */
+@media (hover:none) and (pointer:coarse) and (orientation:landscape){
+  .ody-touch button{width:54px;height:54px;font-size:20px;background:rgba(10,12,24,.22);border-color:rgba(255,255,255,.4);backdrop-filter:none}
+  .ody-touch button.on{background:rgba(240,195,106,.45)}
+  .ody-touch .pad{left:max(6px,env(safe-area-inset-left));bottom:max(6px,env(safe-area-inset-bottom));gap:6px}
+  .ody-touch .acts{right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));gap:6px}
+  .ody-touch .big{width:66px;height:66px;font-size:24px}
+  .ody-touch .pz{top:52px;right:max(6px,env(safe-area-inset-right));width:40px;height:40px}
 }

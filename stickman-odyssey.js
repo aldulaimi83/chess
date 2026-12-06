@@ -23,13 +23,24 @@
   let scale = 1;
   function resize() {
     const box = canvas.parentElement.getBoundingClientRect();
-    const s = Math.min(box.width / W, box.height / H);
+    // On phones the stage box can be taller than what is actually visible (Safari toolbars, rotation),
+    // so also fit inside the visible viewport, measured from the stage's top edge.
+    const vv = window.visualViewport;
+    const visH = Math.min(window.innerHeight, vv ? vv.height : Infinity, document.documentElement.clientHeight || Infinity);
+    const visW = Math.min(window.innerWidth, vv ? vv.width : Infinity);
+    const top = Math.max(0, box.top);
+    const s = Math.max(0.1, Math.min(box.width / W, box.height / H, visW / W, (visH - top) / H));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.style.width = Math.floor(W * s) + 'px'; canvas.style.height = Math.floor(H * s) + 'px';
     canvas.width = Math.floor(W * s * dpr); canvas.height = Math.floor(H * s * dpr);
     scale = s * dpr; ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = true;
   }
   window.addEventListener('resize', resize);
+  // iOS reports the new size a little after rotating; measure again once it settles.
+  const settle = () => [60, 250, 600, 1200].forEach((t) => setTimeout(resize, t));
+  window.addEventListener('orientationchange', settle);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+  window.addEventListener('pageshow', settle);
 
   // ---------------- Input ----------------
   const keys = {};
