@@ -876,7 +876,15 @@
   // ---------------- Drawing ----------------
   function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   // Tamer — same look as Stickman Odyssey, plus fighting poses
-  function drawTamer(x, y, pose, anim, facing, squash, alpha = 1, light = false) {
+  const SKINS = [
+    { name: 'Classic Black', c: '#050403' }, { name: 'Snow White', c: '#f4f4f4', light: true }, { name: 'Fire Red', c: '#e53935' },
+    { name: 'Orange', c: '#fb8c00' }, { name: 'Gold', c: '#f0c36a', light: true }, { name: 'Leaf Green', c: '#2e9e44' },
+    { name: 'Teal', c: '#00a3a3' }, { name: 'Ocean Blue', c: '#1e66d0' }, { name: 'Purple', c: '#7b3fe4' },
+    { name: 'Pink', c: '#ff5fa2' }, { name: 'Chocolate', c: '#7a4a24' }, { name: 'Rainbow', rainbow: true }
+  ];
+  function skinOf(i) { const s = SKINS[i] || SKINS[0]; return { c: s.rainbow ? `hsl(${(performance.now() / 6) % 360},85%,55%)` : s.c, light: !!s.light, black: i === 0 || !SKINS[i] }; }
+  function drawTamer(x, y, pose, anim, facing, squash, alpha = 1, light = false, skinIdx = save.skin || 0) {
+    const sk = skinOf(skinIdx);
     ctx.save(); ctx.globalAlpha = alpha;
     ctx.translate(x, y + PH); ctx.scale(facing * (2 - squash), squash); ctx.translate(0, -PH);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -898,10 +906,10 @@
     if (pose === 'dash') { la = [-22, 30]; ra = [-18, 32]; ll = [-16, 52]; rl = [8, 53]; tilt = .35; }
     ctx.translate(0, 39); ctx.rotate(tilt); ctx.translate(0, -39);
     const path = () => { ctx.beginPath(); ctx.arc(0, 10, 9, 0, Math.PI * 2); ctx.moveTo(0, 19); ctx.lineTo(0, 39); ctx.moveTo(0, 26); ctx.lineTo(la[0], la[1]); ctx.moveTo(0, 26); ctx.lineTo(ra[0], ra[1]); ctx.moveTo(0, 39); ctx.lineTo(ll[0], ll[1]); ctx.moveTo(0, 39); ctx.lineTo(rl[0], rl[1]); };
-    ctx.strokeStyle = light ? 'rgba(20,20,40,.35)' : 'rgba(255,248,219,.38)'; ctx.lineWidth = 8; path(); ctx.stroke();
-    ctx.strokeStyle = '#050403'; ctx.lineWidth = 5; path(); ctx.stroke();
-    if (pose === 'jab' || pose === 'cross') { const f = pose === 'jab' ? ra : la; ctx.fillStyle = '#050403'; ctx.beginPath(); ctx.arc(f[0], f[1], 4.5, 0, 7); ctx.fill(); }
-    ctx.fillStyle = '#f0c36a'; ctx.font = '900 8px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.scale(facing, 1); ctx.fillText('Y', 0, 33);
+    ctx.strokeStyle = sk.black ? (light ? 'rgba(20,20,40,.35)' : 'rgba(255,248,219,.38)') : 'rgba(10,10,20,.75)'; ctx.lineWidth = sk.black ? 8 : 8.5; path(); ctx.stroke();
+    ctx.strokeStyle = sk.c; ctx.lineWidth = 5; path(); ctx.stroke();
+    if (pose === 'jab' || pose === 'cross') { const f = pose === 'jab' ? ra : la; ctx.fillStyle = sk.c; ctx.beginPath(); ctx.arc(f[0], f[1], 4.5, 0, 7); ctx.fill(); }
+    ctx.fillStyle = sk.light ? '#1b1206' : '#f0c36a'; ctx.font = '900 8px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.scale(facing, 1); ctx.fillText('Y', 0, 33);
     ctx.restore();
   }
   function drawYoyo(g) {
@@ -1175,12 +1183,31 @@
     ctx.font = '700 15px Inter, sans-serif'; ctx.fillStyle = '#e9ecff'; ctx.fillText('Run, jump and fight — hit the right answer to open the way!', W / 2, 202);
     drawTamer(W / 2 - 230, 300, ['run', 'jab', 'kick', 'jump'][Math.floor(titleT * 1.2) % 4], titleT * 12, 1, 1);
     drawTamer(W / 2 + 230, 300, ['idle', 'cross', 'airkick', 'run'][Math.floor(titleT * 1.2 + 2) % 4], titleT * 12, -1, 1);
-    menu([['PLAY', () => { mode = 'map'; menuSel = Math.min(save.unlocked, LEVELS - 1); SFX.select(); }], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 270);
-    ctx.font = '700 13px Inter, sans-serif'; ctx.fillStyle = '#cfd3ff'; ctx.fillText(`Equations solved: ${save.solved || 0}   ·   Stars: ${Object.values(save.stars).reduce((a, b) => a + b, 0)} / 60`, W / 2, 392);
+    menu([['PLAY', () => { mode = 'map'; menuSel = Math.min(save.unlocked, LEVELS - 1); SFX.select(); }], ['🎨 TAMER COLOR', () => { mode = 'skin'; menuSel = save.skin || 0; SFX.select(); }], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 230);
+    ctx.font = '700 13px Inter, sans-serif'; ctx.fillStyle = '#cfd3ff'; ctx.fillText(`Equations solved: ${save.solved || 0}   ·   Stars: ${Object.values(save.stars).reduce((a, b) => a + b, 0)} / 60`, W / 2, 508);
     // the cast of math fighters marching along the bottom
     const cast = Object.values(FOES).filter((f) => !f.mini);
     cast.forEach((f, k) => { const sp = Math.min(96, 880 / (cast.length - 1)), x = W / 2 - (cast.length - 1) * sp / 2 + k * sp, y = 470 - f.h / 2 + (f.fly ? -24 : 0) + Math.abs(Math.sin(titleT * 4 + k)) * -4; ctx.save(); ctx.translate(x, y); drawFoe(f, 'walk', titleT + k, -1); ctx.restore(); });
-    ctx.fillStyle = '#9aa0c3'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Keys: ← → move · Space jump · X attack · F grab/throw · E draw a line · C yo-yo · V whistle · Shift dash', W / 2, 526);
+    ctx.fillStyle = '#9aa0c3'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Keys: ← → move · Space jump · X attack · F grab/throw · E draw a line · C yo-yo · V whistle · Shift dash', W / 2, 530);
+  }
+  function drawSkin() {
+    titleT += 1 / 60; drawBg(WORLDS[0], titleT * 40, titleT);
+    ctx.fillStyle = 'rgba(5,6,13,.6)'; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#f0c36a'; ctx.font = '900 26px Orbitron, sans-serif'; ctx.fillText('CHOOSE TAMER\'S COLOR', W / 2, 46);
+    const cur = save.skin || 0;
+    SKINS.forEach((s, k) => {
+      const col = k % 6, row = Math.floor(k / 6), x = 60 + col * 145, y = 70 + row * 190, w = 125, h = 172;
+      const sel = menuSel === k, on = cur === k;
+      ctx.fillStyle = on ? 'rgba(240,195,106,.28)' : 'rgba(255,255,255,.07)'; roundRect(x, y, w, h, 14); ctx.fill();
+      ctx.strokeStyle = sel ? '#fff4d2' : on ? '#f0c36a' : 'rgba(255,255,255,.18)'; ctx.lineWidth = sel ? 4 : 2; ctx.stroke();
+      ctx.fillStyle = '#fbf6e6'; roundRect(x + 14, y + 12, w - 28, 104, 10); ctx.fill();
+      drawTamer(x + w / 2, y + 30, sel ? 'jab' : 'idle', titleT * 6 + k, 1, 1, 1, false, k);
+      ctx.fillStyle = '#fff'; ctx.font = '800 13px Inter, sans-serif'; ctx.fillText(s.name, x + w / 2, y + 140);
+      if (on) { ctx.fillStyle = '#f0c36a'; ctx.font = '900 12px Orbitron, sans-serif'; ctx.fillText('✔ CHOSEN', x + w / 2, y + 160); }
+      if (clicked({ x, y, w, h })) { menuSel = k; save.skin = k; writeSave(); SFX.select(); }
+    });
+    if (input.okP) { save.skin = menuSel; writeSave(); SFX.select(); }
+    const done = button('✔ DONE', W / 2 - 90, H - 62, 180, 44, true); if (clicked(done)) { mode = 'title'; menuSel = 1; }
   }
   function drawMap() {
     drawBg(WORLDS[Math.floor(menuSel / 4)], menuSel * 120, performance.now() / 1000);
@@ -1234,6 +1261,14 @@
   // keyboard navigation for menus
   window.addEventListener('keydown', (e) => {
     if (mode === 'play') return;
+    if (mode === 'skin') {
+      if (e.code === 'ArrowRight') menuSel = Math.min(11, menuSel + 1);
+      if (e.code === 'ArrowLeft') menuSel = Math.max(0, menuSel - 1);
+      if (e.code === 'ArrowDown') menuSel = Math.min(11, menuSel + 6);
+      if (e.code === 'ArrowUp') menuSel = Math.max(0, menuSel - 6);
+      if (e.code === 'Escape' || e.code === 'Backspace') { mode = 'title'; menuSel = 1; }
+      return;
+    }
     if (mode === 'map') {
       if (e.code === 'ArrowRight') menuSel = Math.min(save.unlocked, menuSel + 1);
       if (e.code === 'ArrowLeft') menuSel = Math.max(0, menuSel - 1);
@@ -1241,7 +1276,7 @@
       if (e.code === 'ArrowUp') menuSel = Math.max(0, menuSel - 4);
       if (e.code === 'Escape') { mode = 'title'; menuSel = 0; }
     } else {
-      const n = mode === 'pause' ? 4 : mode === 'clear' ? 3 : 2;
+      const n = mode === 'pause' ? 4 : mode === 'clear' ? 3 : mode === 'title' ? 3 : 2;
       if (e.code === 'ArrowDown') menuSel = (menuSel + 1) % n;
       if (e.code === 'ArrowUp') menuSel = (menuSel + n - 1) % n;
       if (mode === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) { setTimeout(() => { mode = 'play'; }, 0); }
@@ -1267,6 +1302,7 @@
     if (mode === 'pause') drawPause();
     else if (mode === 'title') drawTitle(rdt);
     else if (mode === 'map') drawMap();
+    else if (mode === 'skin') drawSkin();
     else if (mode === 'clear') drawClear();
     else if (mode === 'fail') drawFail();
     else if (mode === 'ending') drawEnding();
