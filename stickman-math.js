@@ -15,6 +15,12 @@
   const blankSave = () => ({ unlocked: 0, stars: {}, best: {}, solved: 0 });
   let save = (() => { try { return Object.assign(blankSave(), JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return blankSave(); } })();
   const writeSave = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* storage off */ } };
+  // v2 save: worlds grew from 4 to 6 levels each, so move old progress to the new level numbers
+  if (!save.v) {
+    const map = (i) => Math.floor(i / 4) * 6 + (i % 4);
+    const st = {}; Object.keys(save.stars || {}).forEach((k) => { st[map(+k)] = save.stars[k]; }); save.stars = st;
+    save.unlocked = map(save.unlocked || 0); save.v = 2; writeSave();
+  }
 
   // ---------------- Canvas sizing (fits the visible screen on phones too) ----------------
   let scale = 1;
@@ -253,8 +259,8 @@
     { name: 'Graph Desert', topic: 'Division', boss: 'The Divide Droid', paper: '#f6deb0', line: 'rgba(200,110,40,.22)', margin: null, ground: '#d98f45', groundDark: '#9c5a22', ink: '#4a2a10', glyph: 'rgba(120,60,20,.10)' },
     { name: 'Number Nebula', topic: 'Mixed & missing numbers', boss: 'The Equation Emperor', paper: '#160f2e', line: 'rgba(170,140,255,.10)', margin: null, ground: '#8b6cff', groundDark: '#4e35b8', ink: '#efe8ff', glyph: 'rgba(200,180,255,.09)' }
   ];
-  const LEVELS = 20; // 5 worlds x 4
-  const BOSS_LEVELS = new Set([11, 19]); // only two bosses: mid-game and the finale
+  const PER = 6, LEVELS = 30; // 5 worlds x 6
+  const BOSS_LEVELS = new Set([LEVELS - 1]); // one boss: the Equation Emperor waits at the very end
   // ---- the math-symbol fighters ----
   const FOES = {
     plus:   { g: '+', name: 'Plus',   c: '#ff5a4f', w: 34, h: 46, hp: 2, spd: 120, ai: 'charger' },
@@ -307,7 +313,7 @@
   // ---------------- Level building (generated, the same every time for each level) ----------------
   const GY = 450; // base ground height
   function buildLevel(i) {
-    const wi = Math.floor(i / 4), step = i % 4, boss = BOSS_LEVELS.has(i), rng = rngFrom(i * 7919 + 13), world = WORLDS[wi];
+    const wi = Math.floor(i / PER), step = i % PER, boss = BOSS_LEVELS.has(i), rng = rngFrom(i * 7919 + 13), world = WORLDS[wi];
     const g = {
       i, wi, world, boss, rng, solids: [], gates: [], blocks: [], enemies: [], coins: [], hearts: [], particles: [], shots: [], waves: [], texts: [],
       time: 0, cam: 0, shake: 0, hitstop: 0, slowmo: 0, flash: 0, coinsGot: 0, wrong: 0, solvedHere: 0, combo: 0, comboT: 0, best: 0,
@@ -318,18 +324,18 @@
       g.len = 1400; add(-40, 0, 40, H, 'wall'); add(1400, 0, 40, H, 'wall'); add(0, GY, 1400, 120);
       add(260, 330, 170, 18, 'float'); add(970, 330, 170, 18, 'float'); add(615, 240, 170, 18, 'float');
       g.start = { x: 120, y: GY - PH };
-      g.bossObj = { x: 1050, y: GY - 150, w: 120, h: 150, vx: 0, vy: 0, hp: 10 + wi * 2, max: 10 + wi * 2, state: 'intro', t: 0, shield: true, dir: -1, inv: 0, onGround: true, dizzy: 0, dead: false, deadT: 0 };
+      g.bossObj = { x: 1040, y: GY - 176, w: 190, h: 176, vx: 0, vy: 0, hp: 16, max: 16, rounds: 4, state: 'intro', t: 0, shield: true, dir: -1, inv: 0, onGround: true, dizzy: 0, dead: false, deadT: 0 };
       newBossQuestion(g);
       return g;
     }
-    const len = 3400 + wi * 300 + step * 300;
+    const len = 3400 + wi * 260 + step * 200;
     g.len = len;
     const gateXs = [0.3, 0.6, 0.88].map((f) => Math.round(len * f));
     let x = 0, y = GY;
     add(-40, 0, 40, H, 'wall');
     add(0, y, 520, 140); x = 520;
     g.start = { x: 90, y: y - PH };
-    const gapMax = 90 + wi * 18 + step * 10;
+    const gapMax = 90 + wi * 18 + step * 8;
     while (x < len) {
       const nextGate = gateXs.find((gx) => gx > x + 20);
       const remaining = nextGate === undefined ? Infinity : nextGate - x;
@@ -379,9 +385,28 @@
     if (f.fly) { e.y = groundY - 150 - g.rng() * 30; e.oy = e.y; }
     g.enemies.push(e);
   }
+  // the Equation Emperor: each round is a harder equation with a missing number
+  function makeBossEq(round, rng) {
+    let text, ans;
+    const r = Math.min(3, round);
+    if (r === 0) { const x = ri(rng, 3, 12), b = ri(rng, 3, 12); if (rng() < .5) { ans = x; text = `? + ${b} = ${x + b}`; } else { ans = x + b; text = `? − ${b} = ${x}`; } }
+    else if (r === 1) { const a = ri(rng, 2, 9), x = ri(rng, 2, 9); ans = x; text = `${a} × ? = ${a * x}`; }
+    else if (r === 2) { const a = ri(rng, 2, 6), x = ri(rng, 2, 9), b = ri(rng, 1, 9); ans = x; text = `${a} × ? + ${b} = ${a * x + b}`; }
+    else { const x = ri(rng, 5, 12), b = ri(rng, 1, 4), a = ri(rng, 2, 4); ans = x; text = rng() < .5 ? `(? − ${b}) × ${a} = ${(x - b) * a}` : `${a * x} ÷ ? = ${a}`; }
+    const opts = new Set([ans]); let guard = 0;
+    while (opts.size < 3 && guard++ < 50) { const o = ans + (rng() < .5 ? -1 : 1) * ri(rng, 1, 3); if (o >= 0) opts.add(o); }
+    const list = [...opts]; for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    return { text, ans, opts: list };
+  }
   function newBossQuestion(g) {
     const b = g.bossObj;
-    g.question = makeQuestion(g.wi, 2 + (g.qStep++ % 3), g.rng);
+    const round = g.qStep++;
+    g.question = makeBossEq(round, g.rng);
+    if (b && round >= 1) { // the Emperor calls fighters to help
+      const n = round >= 3 ? 2 : 1;
+      for (let k = 0; k < n; k++) { const x = k === 0 ? 160 : 1240; spawnEnemy(g, pickFoe(g), x, GY); }
+      toast(n > 1 ? 'The Emperor calls two fighters!' : 'The Emperor calls a fighter!', 1.6);
+    }
     const spots = [[330, 260], [700, 170], [1050, 260]];
     g.blocks = g.question.opts.map((v, k) => ({ x: spots[k][0] - 32, y: spots[k][1] - 25, w: 64, h: 50, v, boss: true, dead: false, bob: k * 2, flash: 0 }));
     if (b) b.shield = true;
@@ -419,7 +444,7 @@
     g.safe = { x: g.start.x, y: g.start.y };
     hearts = 3; game = g; mode = 'play';
     playMusic(g.wi);
-    toast(g.boss ? `${g.world.boss}!` : `${g.world.name} ${g.i % 4 + 1}: ${g.world.topic}`, 2.6);
+    toast(g.boss ? `${g.world.boss}!` : `${g.world.name} ${g.i % PER + 1}: ${g.world.topic}`, 2.6);
     if (i === 0 && !g.boss) setTimeout(() => { if (game === g) toast('NEW: grab a math fighter 🤚 and THROW it at others or at the answer!', 3.4); }, 2700);
   }
 
@@ -483,7 +508,7 @@
       floatText(g, b.x + b.w / 2, b.y - 10, 'CORRECT!', '#7dffb0');
       if (b.boss) {
         g.blocks.forEach((o) => { o.dead = true; });
-        const bo = g.bossObj; bo.shield = false; bo.dizzy = 5.5; bo.state = 'dizzy'; bo.t = 0; bo.win = 0; toast('Shield down! Attack now!', 1.8);
+        const bo = g.bossObj; bo.solvedText = q.text.replace('?', q.ans); bo.shield = false; bo.dizzy = 5.5; bo.state = 'dizzy'; bo.t = 0; bo.win = 0; toast('Shield down! Attack now!', 1.8);
       } else {
         g.blocks.filter((o) => o.gate === b.gate).forEach((o) => { o.dead = true; });
         b.gate.solved = true; g.coinsGot += 5; g.safe = { x: b.gate.x + 80, y: GY - PH };
@@ -501,7 +526,7 @@
     if (!b || b.dead || b.inv > 0) return;
     if (b.shield) { sparks(g, b.x + b.w / 2, b.y + 40, '#9ff3ff', 6); floatText(g, b.x + b.w / 2, b.y - 10, 'Shielded! Solve it!', '#9ff3ff'); b.inv = .4; tone(900, .05, 'square', .04); return; }
     b.hp -= dmg; b.inv = .18; b.win = (b.win || 0) + dmg;
-    if (b.win >= Math.ceil(b.max / 3) && b.hp > 0) { b.dizzy = Math.min(b.dizzy, .25); floatText(g, b.x + b.w / 2, b.y - 30, 'Shield coming back!', '#9ff3ff'); } g.hitstop = .07; g.shake = 9; bumpCombo(g); SFX.hit();
+    if (b.win >= Math.ceil(b.max / (b.rounds || 3)) && b.hp > 0) { b.dizzy = Math.min(b.dizzy, .25); floatText(g, b.x + b.w / 2, b.y - 30, 'Shield coming back!', '#9ff3ff'); } g.hitstop = .07; g.shake = 9; bumpCombo(g); SFX.hit();
     sparks(g, b.x + b.w / 2, b.y + 50, '#fff3b0', 16); floatText(g, b.x + b.w / 2, b.y - 10, '-' + dmg, '#ffd34d');
     if (b.hp <= 0) { b.dead = true; b.deadT = 0; g.slowmo = 1.2; g.shake = 24; SFX.boom(); g.blocks = []; toast(`${g.world.boss} is defeated!`, 2.4); }
   }
@@ -619,7 +644,7 @@
     });
     // head-bump an answer block from below
     if (vyBefore < 0) g.blocks.forEach((b) => {
-      if (b.dead) return; const by = b.y + Math.sin(b.bob * 2) * 4;
+      if (b.dead) return; const by = b.y + Math.sin(b.bob * 2.2) * 4;
       if (p.x + p.w > b.x + 6 && p.x < b.x + b.w - 6 && p.y < by + b.h && p.y > by + b.h - 30) { p.y = by + b.h; p.vy = 160; g.shake = 6; floatText(g, b.x + b.w / 2, by - 18, 'BONK!', '#fff'); hitBlock(g, b); }
     });
     if (p.onGround) {
@@ -799,7 +824,7 @@
     }
     if (g.stun > 0 && b.state !== 'dizzy') return;
     b.t += dt;
-    const toward = Math.sign((p.x + p.w / 2) - (b.x + b.w / 2)) || 1, speed = 70 + g.wi * 14;
+    const toward = Math.sign((p.x + p.w / 2) - (b.x + b.w / 2)) || 1, speed = (70 + g.wi * 14) * (b.hp < b.max / 2 ? 1.3 : 1);
     if (b.state === 'intro') { b.vx = 0; if (b.t > 1.2) { b.state = 'walk'; b.t = 0; } }
     else if (b.state === 'walk') { b.dir = toward; b.vx = toward * speed; if (b.t > 2.2) { b.state = g.rng() < .5 ? 'slamPrep' : 'throw'; b.t = 0; b.vx = 0; } }
     else if (b.state === 'slamPrep') { b.vx = 0; if (b.t > .45) { b.state = 'air'; b.t = 0; b.vy = -980; b.vx = Math.max(-420, Math.min(420, ((p.x + p.w / 2) - (b.x + b.w / 2)) / 1)); } }
@@ -809,7 +834,7 @@
       const n = 2 + Math.min(2, g.wi);
       for (let k = 0; k < n; k++) if (!b['th' + k] && b.t > .35 + k * .28) {
         b['th' + k] = true; const dx = (p.x - b.x) + (g.rng() - .5) * 160;
-        g.shots.push({ x: b.x + b.w / 2, y: b.y + 20, vx: Math.max(-560, Math.min(560, dx / 1.1)), vy: -620, r: 16, glyph: String(ri(g.rng, 0, 9)), life: 4 }); tone(260, .1, 'square', .05, 0, -80);
+        g.shots.push({ x: b.x + b.w / 2, y: b.y + 20, vx: Math.max(-560, Math.min(560, dx / 1.1)), vy: -620, r: 16, glyph: k % 2 ? '+−×÷'[ri(g.rng, 0, 3)] : String(ri(g.rng, 0, 9)), life: 4 }); tone(260, .1, 'square', .05, 0, -80);
       }
       if (b.t > .5 + n * .28 + .4) { b.state = 'walk'; b.t = 0; for (let k = 0; k < 4; k++) b['th' + k] = false; }
     } else if (b.state === 'dizzy') {
@@ -1046,26 +1071,42 @@
     if (b.dead) { ctx.globalAlpha = Math.max(0, 1 - b.deadT / 1.8); ctx.rotate(Math.sin(b.deadT * 30) * .05); }
     if (b.inv > 0 && !b.shield && Math.floor(t * 30) % 2) ctx.globalAlpha = .55;
     const sq = b.state === 'slamPrep' ? .9 : 1; ctx.scale(1 / sq, sq);
-    const col = ['#e8573f', '#5fb24a', '#2d7dd2', '#d98f45', '#8b6cff'][g.wi];
-    // legs
-    ctx.fillStyle = '#333'; const st = b.state === 'walk' ? Math.sin(t * 9) * 6 : 0;
-    ctx.fillRect(-40, -34 + st, 26, 34 - st); ctx.fillRect(14, -34 - st, 26, 34 + st);
-    // body of number tiles
-    ctx.fillStyle = col; roundRect(-60, -140, 120, 108, 16); ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.2)';
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { roundRect(-52 + c * 36, -132 + r * 33, 30, 27, 5); ctx.fill(); }
-    ctx.fillStyle = '#fff'; ctx.font = '900 46px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(OPS[g.wi], 0, -70);
-    // head
-    ctx.fillStyle = col; roundRect(-36, -182, 72, 46, 12); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = b.state === 'dizzy' ? '#fff' : '#ffde59'; ctx.fillRect(-24, -166, 14, 12); ctx.fillRect(10, -166, 14, 12);
-    if (b.state === 'dizzy') { ctx.fillStyle = '#111'; ctx.font = '900 12px sans-serif'; ctx.fillText('@', -17, -156); ctx.fillText('@', 17, -156); for (let k = 0; k < 3; k++) { const a = t * 4 + k * 2.1; ctx.fillStyle = '#ffd34d'; ctx.font = '16px sans-serif'; ctx.fillText('★', Math.cos(a) * 40, -195 + Math.sin(a) * 8); } }
-    // arms
-    ctx.strokeStyle = col; ctx.lineWidth = 16; ctx.lineCap = 'round';
-    const arm = b.state === 'throw' ? -40 : b.state === 'slamPrep' ? -60 : Math.sin(t * 4) * 8;
-    ctx.beginPath(); ctx.moveTo(-58, -120); ctx.lineTo(-82, -70 + arm); ctx.moveTo(58, -120); ctx.lineTo(82, -70 + arm); ctx.stroke();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    // stick legs
+    const st = b.state === 'walk' ? Math.sin(t * 9) * 14 : 0;
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.moveTo(-36, -52); ctx.lineTo(-42 + st, 0); ctx.moveTo(36, -52); ctx.lineTo(42 - st, 0); ctx.stroke();
+    // arms holding operator tiles
+    const arm = b.state === 'throw' ? -50 : b.state === 'slamPrep' ? -70 : Math.sin(t * 4) * 10;
+    ctx.beginPath(); ctx.moveTo(-92, -120); ctx.lineTo(-128, -82 + arm); ctx.moveTo(92, -120); ctx.lineTo(128, -82 + arm); ctx.stroke();
+    [[-128, '+'], [128, '×']].forEach(([x, s]) => { ctx.fillStyle = '#ffd34d'; roundRect(x - 16, -98 + arm, 32, 32, 8); ctx.fill(); ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = '#111'; ctx.font = '900 24px "Arial Black", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(s, x, -73 + arm); });
+    // the chalkboard body
+    ctx.fillStyle = '#5b3a1e'; roundRect(-100, -176, 200, 128, 14); ctx.fill();
+    ctx.fillStyle = '#1f3b2e'; roundRect(-90, -166, 180, 108, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; for (let y = -150; y < -60; y += 18) { ctx.beginPath(); ctx.moveTo(-86, y); ctx.lineTo(86, y); ctx.stroke(); }
+    // angry eyes on the board
+    const dz = b.state === 'dizzy';
+    [-34, 34].forEach((x) => {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x, -140, 15, 11, 0, 0, 7); ctx.fill();
+      if (dz) { ctx.fillStyle = '#111'; ctx.font = '900 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('@', x, -134); }
+      else { const lx = Math.max(-5, Math.min(5, ((g.p.x) - (b.x + b.w / 2 + x)) / 40)); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(x + lx, -139, 5.5, 0, 7); ctx.fill(); ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - 20 * Math.sign(x), -160); ctx.lineTo(x + 8 * Math.sign(x), -150); ctx.stroke(); }
+    });
+    // the equation written in chalk
+    const q = g.question, text = dz && b.solvedText ? b.solvedText : q ? q.text : '';
+    ctx.textAlign = 'center'; let fs = 30; ctx.font = `900 ${fs}px "Arial Black", Arial, sans-serif`;
+    const tw = ctx.measureText(text).width; if (tw > 168) { fs = Math.floor(fs * 168 / tw); ctx.font = `900 ${fs}px "Arial Black", Arial, sans-serif`; }
+    if (!dz && text.includes('?')) {
+      const [l, r] = text.split('?'), wl = ctx.measureText(l).width, wq = ctx.measureText('?').width, wr = ctx.measureText(r).width, x0 = -(wl + wq + wr) / 2;
+      ctx.textAlign = 'left'; ctx.fillStyle = '#f2f2e8'; ctx.fillText(l, x0, -92); ctx.fillText(r, x0 + wl + wq, -92);
+      ctx.fillStyle = Math.floor(t * 4) % 2 ? '#ffd34d' : '#ff7a59'; ctx.fillText('?', x0 + wl, -92); ctx.textAlign = 'center';
+    } else { ctx.fillStyle = dz ? '#7dffb0' : '#f2f2e8'; ctx.fillText(text, 0, -92); }
+    ctx.fillStyle = '#c9d6cf'; ctx.font = '700 11px Inter, sans-serif'; ctx.fillText(dz ? 'SOLVED! HIT ME NOW' : 'SOLVE ME!', 0, -66);
+    // crown of operators
+    ctx.fillStyle = '#f0c36a'; ctx.beginPath(); ctx.moveTo(-60, -176); ctx.lineTo(-60, -200); ctx.lineTo(-30, -186); ctx.lineTo(0, -212); ctx.lineTo(30, -186); ctx.lineTo(60, -200); ctx.lineTo(60, -176); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#7a2a10'; ctx.font = '900 13px "Arial Black", sans-serif'; ['+', '−', '×', '÷'].forEach((s, k) => ctx.fillText(s, -45 + k * 30, -180));
+    if (dz) for (let k = 0; k < 3; k++) { const a = t * 4 + k * 2.1; ctx.fillStyle = '#ffd34d'; ctx.font = '18px sans-serif'; ctx.fillText('★', Math.cos(a) * 70, -222 + Math.sin(a) * 10); }
     // shield
-    if (b.shield && !b.dead) { ctx.strokeStyle = `rgba(159,243,255,${.55 + .25 * Math.sin(t * 6)})`; ctx.lineWidth = 4; ctx.fillStyle = 'rgba(159,243,255,.12)'; ctx.beginPath(); ctx.ellipse(0, -95, 98, 112, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+    if (b.shield && !b.dead) { ctx.strokeStyle = `rgba(159,243,255,${.55 + .25 * Math.sin(t * 6)})`; ctx.lineWidth = 4; ctx.fillStyle = 'rgba(159,243,255,.12)'; ctx.beginPath(); ctx.ellipse(0, -110, 150, 128, 0, 0, 7); ctx.fill(); ctx.stroke(); }
     ctx.restore();
   }
   function drawPortal(x, t) {
@@ -1139,7 +1180,7 @@
     for (let k = 0; k < 3; k++) { ctx.globalAlpha = k < hearts ? 1 : .22; ctx.fillText('♥', 24 + k * 24, 37); } ctx.globalAlpha = 1;
     ctx.fillStyle = '#ffcf3a'; ctx.beginPath(); ctx.ellipse(118, 30, 7, 9, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = '800 15px Inter, sans-serif'; ctx.fillText('× ' + g.coinsGot, 130, 35);
-    ctx.fillStyle = '#f0c36a'; ctx.font = '900 12px Orbitron, sans-serif'; ctx.fillText(g.boss ? `W${g.wi + 1} BOSS` : `${g.wi + 1}-${g.i % 4 + 1}`, 200, 35);
+    ctx.fillStyle = '#f0c36a'; ctx.font = '900 12px Orbitron, sans-serif'; ctx.fillText(g.boss ? 'FINAL BOSS' : `${g.wi + 1}-${g.i % PER + 1}`, 200, 35);
     glass(W - 150, 10, 138, 40);
     const ready = g.whistleCd <= 0; ctx.fillStyle = ready ? '#7dffb0' : 'rgba(255,255,255,.3)'; ctx.font = '700 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♪', W - 128, 37);
     ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(W - 112, 27, 84, 7); ctx.fillStyle = ready ? '#7dffb0' : '#f0c36a'; ctx.fillRect(W - 112, 27, 84 * (1 - g.whistleCd / WHISTLE_CD), 7);
@@ -1184,7 +1225,7 @@
     drawTamer(W / 2 - 230, 300, ['run', 'jab', 'kick', 'jump'][Math.floor(titleT * 1.2) % 4], titleT * 12, 1, 1);
     drawTamer(W / 2 + 230, 300, ['idle', 'cross', 'airkick', 'run'][Math.floor(titleT * 1.2 + 2) % 4], titleT * 12, -1, 1);
     menu([['PLAY', () => { mode = 'map'; menuSel = Math.min(save.unlocked, LEVELS - 1); SFX.select(); }], ['🎨 TAMER COLOR', () => { mode = 'skin'; menuSel = save.skin || 0; SFX.select(); }], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 230);
-    ctx.font = '700 13px Inter, sans-serif'; ctx.fillStyle = '#cfd3ff'; ctx.fillText(`Equations solved: ${save.solved || 0}   ·   Stars: ${Object.values(save.stars).reduce((a, b) => a + b, 0)} / 60`, W / 2, 508);
+    ctx.font = '700 13px Inter, sans-serif'; ctx.fillStyle = '#cfd3ff'; ctx.fillText(`Equations solved: ${save.solved || 0}   ·   Stars: ${Object.values(save.stars).reduce((a, b) => a + b, 0)} / ${LEVELS * 3}`, W / 2, 508);
     // the cast of math fighters marching along the bottom
     const cast = Object.values(FOES).filter((f) => !f.mini);
     cast.forEach((f, k) => { const sp = Math.min(96, 880 / (cast.length - 1)), x = W / 2 - (cast.length - 1) * sp / 2 + k * sp, y = 470 - f.h / 2 + (f.fly ? -24 : 0) + Math.abs(Math.sin(titleT * 4 + k)) * -4; ctx.save(); ctx.translate(x, y); drawFoe(f, 'walk', titleT + k, -1); ctx.restore(); });
@@ -1210,21 +1251,21 @@
     const done = button('✔ DONE', W / 2 - 90, H - 62, 180, 44, true); if (clicked(done)) { mode = 'title'; menuSel = 1; }
   }
   function drawMap() {
-    drawBg(WORLDS[Math.floor(menuSel / 4)], menuSel * 120, performance.now() / 1000);
+    drawBg(WORLDS[Math.floor(menuSel / PER)], menuSel * 120, performance.now() / 1000);
     ctx.fillStyle = 'rgba(5,6,13,.55)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center'; ctx.fillStyle = '#f0c36a'; ctx.font = '900 26px Orbitron, sans-serif'; ctx.fillText('CHOOSE A LEVEL', W / 2, 48);
     WORLDS.forEach((wd, wi) => {
       const y = 78 + wi * 78;
       ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '900 14px Orbitron, sans-serif'; ctx.fillText(`${wi + 1}. ${wd.name}`, 80, y + 14);
       ctx.fillStyle = '#9aa0c3'; ctx.font = '700 12px Inter, sans-serif'; ctx.fillText(wd.topic, 80, y + 32);
-      for (let k = 0; k < 4; k++) {
-        const i = wi * 4 + k, x = 420 + k * 120, locked = i > save.unlocked, sel = menuSel === i;
-        ctx.fillStyle = locked ? 'rgba(255,255,255,.08)' : sel ? '#f0c36a' : 'rgba(10,12,24,.75)'; roundRect(x, y, 104, 52, 12); ctx.fill();
+      for (let k = 0; k < PER; k++) {
+        const i = wi * PER + k, x = 340 + k * 98, locked = i > save.unlocked, sel = menuSel === i;
+        ctx.fillStyle = locked ? 'rgba(255,255,255,.08)' : sel ? '#f0c36a' : BOSS_LEVELS.has(i) ? 'rgba(120,20,20,.8)' : 'rgba(10,12,24,.75)'; roundRect(x, y, 88, 52, 12); ctx.fill();
         ctx.strokeStyle = sel ? '#fff4d2' : 'rgba(255,255,255,.2)'; ctx.lineWidth = 2; ctx.stroke();
         ctx.textAlign = 'center'; ctx.fillStyle = locked ? 'rgba(255,255,255,.3)' : sel ? '#1b1206' : '#fff'; ctx.font = '900 14px Orbitron, sans-serif';
-        ctx.fillText(locked ? '🔒' : BOSS_LEVELS.has(i) ? 'BOSS' : `${wi + 1}-${k + 1}`, x + 52, y + 24);
-        const st = save.stars[i] || 0; ctx.font = '12px sans-serif'; ctx.fillStyle = sel ? '#1b1206' : '#ffd34d'; ctx.fillText('★'.repeat(st) + '☆'.repeat(3 - st), x + 52, y + 43);
-        if (!locked && clicked({ x, y, w: 104, h: 52 })) { menuSel = i; startLevel(i); }
+        ctx.fillText(locked ? '🔒' : BOSS_LEVELS.has(i) ? 'BOSS' : `${wi + 1}-${k + 1}`, x + 44, y + 24);
+        const st = save.stars[i] || 0; ctx.font = '12px sans-serif'; ctx.fillStyle = sel ? '#1b1206' : '#ffd34d'; ctx.fillText('★'.repeat(st) + '☆'.repeat(3 - st), x + 44, y + 43);
+        if (!locked && clicked({ x, y, w: 88, h: 52 })) { menuSel = i; startLevel(i); }
       }
     });
     const back = button('← BACK', 24, H - 62, 130, 42, false); if (clicked(back)) { mode = 'title'; menuSel = 0; }
@@ -1272,8 +1313,8 @@
     if (mode === 'map') {
       if (e.code === 'ArrowRight') menuSel = Math.min(save.unlocked, menuSel + 1);
       if (e.code === 'ArrowLeft') menuSel = Math.max(0, menuSel - 1);
-      if (e.code === 'ArrowDown') menuSel = Math.min(save.unlocked, menuSel + 4);
-      if (e.code === 'ArrowUp') menuSel = Math.max(0, menuSel - 4);
+      if (e.code === 'ArrowDown') menuSel = Math.min(save.unlocked, menuSel + PER);
+      if (e.code === 'ArrowUp') menuSel = Math.max(0, menuSel - PER);
       if (e.code === 'Escape') { mode = 'title'; menuSel = 0; }
     } else {
       const n = mode === 'pause' ? 4 : mode === 'clear' ? 3 : mode === 'title' ? 3 : 2;
