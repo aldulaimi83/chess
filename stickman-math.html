@@ -4,23 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Stickman Math Quest - Free Math Action Game for Kids | YouOOO Games</title>
-  <meta name="description" content="Play Stickman Math Quest free: run, jump and fight through 5 number worlds. Solve addition, subtraction, times tables and division by hitting the right answer. 20 levels and 5 math bosses.">
+  <meta name="description" content="Play Stickman Math Quest free: run, jump and fight through 5 number worlds. Solve addition, subtraction, times tables and division by hitting the right answer. 8 math-symbol fighters to grab and throw, 20 levels and 2 giant bosses.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://game.youooo.com/stickman-math.html">
   <meta property="og:title" content="Stickman Math Quest - Free Math Action Game">
-  <meta property="og:description" content="Run, jump and fight as Tamer. Hit the right answer to open the gates and beat 5 math bosses.">
+  <meta property="og:description" content="Run, jump and fight as Tamer. Hit the right answer to open the gates and grab and throw Pi, Plus, Infinity and other math fighters.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://game.youooo.com/stickman-math.html">
   <meta property="og:image" content="https://game.youooo.com/youooo_logo.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Stickman Math Quest - Free Math Action Game">
-  <meta name="twitter:description" content="Fast stickman action where solving math opens the way. 20 levels, 5 bosses.">
+  <meta name="twitter:description" content="Fast stickman action where solving math opens the way. Grab and throw math-symbol fighters across 20 levels.">
   <meta name="twitter:image" content="https://game.youooo.com/youooo_logo.png">
   <meta name="theme-color" content="#3b2a1b">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&amp;family=Orbitron:wght@700;900&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="stickman-odyssey.css?v=20261206q">
-  <link rel="stylesheet" href="stickman-math.css?v=1">
+  <link rel="stylesheet" href="stickman-math.css?v=2">
   <script type="application/ld+json">
   {
     "@context":"https://schema.org",
@@ -62,7 +62,7 @@
     <canvas id="game" width="960" height="540" tabindex="0" aria-label="Stickman Math Quest game"></canvas>
     <div class="ody-touch" id="touch" aria-label="Touch controls">
       <div class="pad"><button data-btn="left" aria-label="Left">◀</button><button data-btn="right" aria-label="Right">▶</button></div>
-      <div class="acts"><div class="row sm"><button data-btn="whistle" aria-label="Whistle">🎵</button><button data-btn="yoyo" aria-label="Yo-yo">🪀</button><button data-btn="dash" aria-label="Dash">»</button></div><div class="row"><button data-btn="attack" class="big atk" aria-label="Attack">👊</button><button data-btn="jump" class="big" aria-label="Jump">⤒</button></div></div>
+      <div class="acts"><div class="row sm"><button data-btn="whistle" aria-label="Whistle">🎵</button><button data-btn="yoyo" aria-label="Yo-yo">🪀</button><button data-btn="dash" aria-label="Dash">»</button><button data-btn="grab" class="grab" aria-label="Grab and throw">🤚</button></div><div class="row"><button data-btn="attack" class="big atk" aria-label="Attack">👊</button><button data-btn="jump" class="big" aria-label="Jump">⤒</button></div></div>
       <button data-btn="pause" class="pz" aria-label="Pause">❚❚</button>
       <a class="home" href="games.html">← Games</a>
     </div>
@@ -74,12 +74,13 @@
       <li><b>Move</b> ← → or A/D · <b>Jump</b> Space / ↑ — press again in the air to <b>double jump</b></li>
       <li><b>Attack</b> X: punch, punch, kick combo · in the air: flying kick · hold ↓ + X in the air: <b>ground pound</b></li>
       <li><b>Dash</b> Shift or double-tap a direction · <b>Yo-yo</b> C: hits answers and enemies from far away</li>
+      <li><b>Grab</b> F (🤚): pick up a math fighter, then press F or X to <b>throw</b> it at other fighters, at an answer block, or at a boss</li>
       <li><b>Whistle</b> V: Tamer's tune stuns every enemy on screen</li>
     </ul>
-    <p>Each gate shows a math question. Hit the block with the right answer to open it. Wrong answers cost a heart! Beat the boss of each world by solving its questions to break its shield. 5 worlds: addition, subtraction, multiplication, division and mixed problems.</p>
+    <p>Each gate shows a math question. Hit the block with the right answer to open it. Wrong answers cost a heart! Fight a gang of math symbols: Plus charges at you, Pi throws punch combos, Minus dive-bombs, Times spins like a saw, Root leaps, Divide shoots its dots, Equals blocks punches (kick or grab it!) and heavy Infinity rolls you over. Two big bosses guard the end of World 3 and World 5. 5 worlds: addition, subtraction, multiplication, division and mixed problems.</p>
   </section>
   <footer class="ody-foot"><a href="index.html">YouOOO Games</a><span>·</span><a href="https://youooo.com">youooo.com</a></footer>
-  <script src="stickman-math.js?v=1"></script>
+  <script src="stickman-math.js?v=2"></script>
   <script>
     document.getElementById('fullBtn').addEventListener('click',()=>{const s=document.getElementById('stage');(document.fullscreenElement?document.exitFullscreen():(s.requestFullscreen||s.webkitRequestFullscreen||(()=>{})).call(s))?.catch?.(()=>{});setTimeout(()=>window.dispatchEvent(new Event('resize')),200);});
     document.addEventListener('fullscreenchange',()=>setTimeout(()=>window.dispatchEvent(new Event('resize')),100));

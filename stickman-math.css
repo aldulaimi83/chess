@@ -7,7 +7,7 @@
 .mq .ody-touch .acts .atk{background:rgba(232,87,63,.45)}
 @media (hover:none) and (pointer:coarse) and (orientation:portrait){
   .mq .ody-touch .acts{top:16px;right:14px}
-  .mq .ody-touch .pad{top:60px;left:14px}
+  .mq .ody-touch .pad{top:84px;left:14px}
   .mq .ody-touch .pad button{width:70px;height:70px}
   .mq .ody-touch .acts .row.sm button{width:54px;height:54px}
   .mq .ody-touch .acts .big{width:80px;height:80px;font-size:30px}
@@ -22,4 +22,10 @@
   .mq .ody-touch .acts .row{gap:6px}
   .mq .ody-touch .acts .row.sm button{width:44px;height:44px;font-size:17px}
   .mq .ody-touch .acts .big{width:60px;height:60px;font-size:24px}
+}
+.mq .ody-touch .acts .grab{background:rgba(255,211,77,.4)}
+@media (hover:none) and (pointer:coarse) and (orientation:portrait) and (max-width:360px){
+  .mq .ody-touch .acts .row.sm button{width:42px;height:42px;font-size:17px}
+  .mq .ody-touch .acts .row{gap:6px}
+  .mq .ody-touch .pad{top:72px;left:10px}
 }
