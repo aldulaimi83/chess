@@ -38,7 +38,7 @@
 
   // ---------------- Input ----------------
   const keys = {};
-  const input = { left: false, right: false, down: false, jump: false, jumpP: false, atkP: false, yoyoP: false, whistleP: false, grabP: false, okP: false, pauseP: false, dashP: false };
+  const input = { left: false, right: false, down: false, jump: false, jumpP: false, atkP: false, yoyoP: false, whistleP: false, grabP: false, drawP: false, okP: false, pauseP: false, dashP: false };
   const lastTap = { left: 0, right: 0 };
   function dirPressed(d) { const now = performance.now(); if (now - lastTap[d] < 260) input.dashP = d; lastTap[d] = now; }
   const JUMP_KEYS = ['Space', 'KeyZ', 'ArrowUp', 'KeyW', 'KeyK'];
@@ -54,6 +54,7 @@
     if (['KeyC', 'KeyL'].includes(e.code)) input.yoyoP = true;
     if (['KeyV', 'KeyG'].includes(e.code)) input.whistleP = true;
     if (['KeyF', 'KeyH'].includes(e.code)) input.grabP = true;
+    if (['KeyE', 'KeyB'].includes(e.code)) input.drawP = true;
     if (['ShiftLeft', 'ShiftRight'].includes(e.code)) input.dashP = 'facing';
     if (['Enter', 'Space'].includes(e.code)) input.okP = true;
     if (['Escape', 'KeyP'].includes(e.code)) input.pauseP = true;
@@ -73,6 +74,7 @@
       if (name === 'yoyo') input.yoyoP = true;
       if (name === 'whistle') input.whistleP = true;
       if (name === 'grab') input.grabP = true;
+      if (name === 'draw') input.drawP = true;
       if (name === 'dash') input.dashP = 'facing';
       if (name === 'pause') input.pauseP = true;
     };
@@ -262,14 +264,19 @@
     root:   { g: '√', name: 'Root',   c: '#2f9bf0', w: 38, h: 46, hp: 2, spd: 85,  ai: 'leaper' },
     divide: { g: '÷', name: 'Divide', c: '#e8437f', w: 36, h: 48, hp: 2, spd: 80,  ai: 'shooter' },
     equals: { g: '=', name: 'Equals', c: '#4b5bd6', w: 42, h: 46, hp: 3, spd: 80,  ai: 'guard' },
-    inf:    { g: '∞', name: 'Infinity', c: '#26304f', w: 66, h: 44, hp: 5, spd: 170, ai: 'roller', heavy: true }
+    inf:    { g: '∞', name: 'Infinity', c: '#26304f', w: 66, h: 44, hp: 5, spd: 170, ai: 'roller', heavy: true },
+    chomp:  { g: '>', name: 'Chomp',  c: '#f2c230', w: 44, h: 42, hp: 3, spd: 95,  ai: 'chomper' },
+    percent:{ g: '%', name: 'Percent', c: '#ff7ab6', w: 40, h: 46, hp: 2, spd: 115, ai: 'walker' },
+    zero:   { g: '0', name: 'Zero',   c: '#ffb3d4', w: 22, h: 30, hp: 1, spd: 200, ai: 'scurry', mini: true },
+    quest:  { g: '?', name: 'Question', c: '#00b8d9', w: 32, h: 48, hp: 2, spd: 80, ai: 'teleporter' },
+    sigma:  { g: 'Σ', name: 'Sigma',  c: '#c0392b', w: 46, h: 54, hp: 4, spd: 65,  ai: 'slammer' }
   };
   const FOE_POOL = [
-    ['plus', 'pi', 'minus', 'plus', 'pi', 'times'],
-    ['plus', 'pi', 'minus', 'times', 'root', 'times', 'pi'],
-    ['pi', 'times', 'root', 'divide', 'equals', 'minus', 'plus'],
-    ['pi', 'divide', 'equals', 'root', 'inf', 'times', 'plus', 'minus'],
-    ['pi', 'times', 'root', 'divide', 'equals', 'inf', 'minus', 'plus']
+    ['plus', 'pi', 'minus', 'plus', 'pi', 'times', 'chomp', 'percent'],
+    ['plus', 'pi', 'minus', 'times', 'root', 'chomp', 'percent', 'quest'],
+    ['pi', 'times', 'root', 'divide', 'equals', 'minus', 'quest', 'sigma', 'chomp'],
+    ['pi', 'divide', 'equals', 'root', 'inf', 'times', 'sigma', 'quest', 'percent'],
+    ['pi', 'times', 'root', 'divide', 'equals', 'inf', 'minus', 'sigma', 'quest', 'chomp', 'percent']
   ];
   const pickFoe = (g) => { const pool = FOE_POOL[g.wi]; return pool[Math.floor(g.rng() * pool.length)]; };
   function rngFrom(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -459,6 +466,10 @@
       for (let k = 0; k < 6; k++) g.particles.push({ glyph: e.f.g, x: e.x + e.w / 2, y: e.y + e.h / 2, vx: (Math.random() - .5) * 460, vy: -Math.random() * 420, life: .8, c: e.f.c, s: 14 });
       floatText(g, e.x + e.w / 2, e.y - 20, '+' + v, '#ffd34d');
       if (g.rng() < .07) g.hearts.push({ x: e.x + e.w / 2, y: Math.min(e.y, GY - 60) });
+      if (e.type === 'percent') { // % splits into two angry zeros
+        [-1, 1].forEach((s) => { spawnEnemy(g, 'zero', e.x + e.w / 2 + s * 14, e.y + e.h); const z = g.enemies[g.enemies.length - 1]; z.vx = s * 260; z.vy = -380; z.hurt = .25; z.dir = s; });
+        floatText(g, e.x + e.w / 2, e.y - 34, '% → 0 0', '#ffb3d4');
+      }
     }
     return true;
   }
@@ -533,6 +544,18 @@
     p.throwT = .25; p.atkCd = .15; SFX2.kick(); g.shake = 6;
     floatText(g, p.x + p.w / 2, p.y - 20, 'THROW!', '#ffd34d');
   }
+  function drawLine(g) {
+    const p = g.p;
+    if ((g.lineCd || 0) > 0) return;
+    const fx = p.x + p.w / 2, fy = p.y + p.h, L = 230, R = 150;
+    const a = { x: fx + p.facing * 6, y: fy }, b = { x: fx + p.facing * L, y: fy - R };
+    const r = p.facing > 0 ? { x0: a.x, y0: a.y, x1: b.x, y1: b.y } : { x0: b.x, y0: b.y, x1: a.x, y1: a.y };
+    r.life = 7; r.grow = 0; r.dir = p.facing;
+    g.ramps = (g.ramps || []).filter((o) => o.life > 0).slice(-1); g.ramps.push(r);
+    g.lineCd = 1.2; noise(.25, .08, 3000); tone(900, .2, 'triangle', .03, 0, 300);
+    p.pose = 'whistle'; p.poseT = .2;
+    if (!g.lineHint) { g.lineHint = true; floatText(g, fx, p.y - 20, 'Run up the line!', '#fff'); }
+  }
   function throwYoyo(g) {
     const p = g.p, y = p.yoyo;
     if (y.state !== 'ready') return;
@@ -557,6 +580,7 @@
     if (input.whistleP) startWhistle(g);
     if (input.yoyoP) throwYoyo(g);
     p.grabT = Math.max(0, (p.grabT || 0) - dt); p.throwT = Math.max(0, (p.throwT || 0) - dt);
+    if (input.drawP) drawLine(g);
     if (input.grabP) tryGrab(g);
     else if (input.atkP && p.held) throwHeld(g);
     else if (input.atkP) startAttack(g);
@@ -585,8 +609,19 @@
       if (!input.jump && p.vy < -330 && p.jumps === 1) p.vy = -330;
       if (!p.pound) p.vy = Math.min(MAX_FALL, p.vy + GRAV * dt);
     }
-    const wasGround = p.onGround;
+    const wasGround = p.onGround, vyBefore = p.vy;
     moveBody(g, p, dt);
+    // drawn number-line ramps: walkable slopes
+    if (g.ramps && !input.down) g.ramps.forEach((r) => {
+      if (r.life <= 0) return; const cx = p.x + p.w / 2; if (cx < r.x0 || cx > r.x1) return;
+      const sy = r.y0 + (r.y1 - r.y0) * (cx - r.x0) / (r.x1 - r.x0), feet = p.y + p.h;
+      if (p.vy >= 0 && feet >= sy - 6 && feet <= sy + 28) { p.y = sy - p.h; p.vy = 0; p.onGround = true; }
+    });
+    // head-bump an answer block from below
+    if (vyBefore < 0) g.blocks.forEach((b) => {
+      if (b.dead) return; const by = b.y + Math.sin(b.bob * 2) * 4;
+      if (p.x + p.w > b.x + 6 && p.x < b.x + b.w - 6 && p.y < by + b.h && p.y > by + b.h - 30) { p.y = by + b.h; p.vy = 160; g.shake = 6; floatText(g, b.x + b.w / 2, by - 18, 'BONK!', '#fff'); hitBlock(g, b); }
+    });
     if (p.onGround) {
       p.jumps = 0;
       if (!wasGround) { p.squash = 1.22; dust(g, p.x + p.w / 2, p.y + p.h, 3); }
@@ -697,7 +732,7 @@
               enemyHits(g, e, { x: e.dir > 0 ? e.x + e.w - 4 : e.x - 34, y: e.y + 12, w: 38, h: 24 });
               if (e.at > .15) { e.punches++; if (ai === 'brawler' && e.punches < 3 && g.rng() < .55) { e.st = 'wind'; e.at = 0; } else { e.st = 'rec'; e.at = 0; e.cd = ai === 'guard' ? 1.3 : .9; } }
             } else { e.vx = 0; if (e.at > .5) { e.st = 'walk'; e.at = 0; } }
-          } else if (ai === 'spinner') {
+          } else if (ai === 'spinner' || ai === 'scurry') {
             if (near && e.at > .6) { e.dir = face; e.at = 0; }
             e.vx = e.dir * f.spd * (near ? 1 : .6); e.st = 'walk';
             if (e.onGround && near && g.rng() < dt * .9) e.vy = -560;
@@ -717,6 +752,26 @@
               }
               if (e.at > .5) { e.st = 'rec'; e.at = 0; e.cd = 1.9; }
             } else { e.vx = 0; if (e.at > .4) { e.st = 'walk'; e.at = 0; } }
+          } else if (ai === 'walker') {
+            if (near) { e.dir = face; e.vx = e.dir * f.spd; } else patrol(); e.st = 'walk';
+          } else if (ai === 'chomper') {
+            if (e.st === 'walk') { if (near) { e.dir = face; e.vx = e.dir * f.spd; } else patrol(); if (adx < 240 && Math.abs(dy) < 50 && e.cd <= 0) { e.st = 'wind'; e.at = 0; e.dir = face; } }
+            else if (e.st === 'wind') { if (e.at > .36) { e.st = 'act'; e.at = 0; e.vy = -260; tone(160, .15, 'square', .06, 0, 200); } }
+            else if (e.st === 'act') { e.vx = e.dir * 540; enemyHits(g, e, { x: e.dir > 0 ? e.x + e.w - 10 : e.x - 14, y: e.y, w: 24, h: e.h }); if (e.at > .38 || e.hitWall) { e.st = 'rec'; e.at = 0; e.cd = 1.3; } }
+            else { e.vx *= .8; if (e.at > .55) { e.st = 'walk'; e.at = 0; } }
+          } else if (ai === 'teleporter') {
+            if (e.st === 'walk') { if (near) { e.dir = face; e.vx = adx > 120 ? e.dir * f.spd : 0; } else patrol(); if (adx < 520 && Math.abs(dy) < 140 && e.cd <= 0 && p.onGround) { e.st = 'wind'; e.at = 0; } }
+            else if (e.st === 'wind') { e.vx = 0; if (e.at > .5) {
+              const side = -p.facing, nx = p.x + p.w / 2 + side * 46 - e.w / 2;
+              if (groundUnder(g, nx + e.w / 2, p.y + p.h)) { sparks(g, ecx, e.y + e.h / 2, f.c, 10); e.x = nx; e.y = p.y + p.h - e.h; e.vy = 0; e.dir = -side; sparks(g, e.x + e.w / 2, e.y + e.h / 2, f.c, 10); tone(1200, .12, 'sine', .05, 0, -800); }
+              e.st = 'act'; e.at = 0; } }
+            else if (e.st === 'act') { e.vx = 0; if (e.at > .28 && e.at < .42) enemyHits(g, e, { x: e.dir > 0 ? e.x + e.w - 4 : e.x - 32, y: e.y + 12, w: 36, h: 24 }); if (e.at > .45) { e.st = 'rec'; e.at = 0; e.cd = 2.4; } }
+            else { e.vx = 0; if (e.at > .5) { e.st = 'walk'; e.at = 0; } }
+          } else if (ai === 'slammer') {
+            if (e.st === 'walk') { if (near) { e.dir = face; e.vx = adx > 90 ? e.dir * f.spd : 0; } else patrol(); if (adx < 300 && Math.abs(dy) < 60 && e.cd <= 0 && e.onGround) { e.st = 'wind'; e.at = 0; } }
+            else if (e.st === 'wind') { if (e.at > .5) { e.st = 'act'; e.at = 0; e.vy = -620; } }
+            else if (e.st === 'act') { e.vx = 0; if (e.onGround && e.at > .1) { e.st = 'rec'; e.at = 0; e.cd = 2.4; g.shake = Math.max(g.shake, 12); SFX.boom(); dust(g, ecx, e.y + e.h, 12); [-1, 1].forEach((d) => g.waves.push({ x: ecx, dir: d, life: .9, small: true, gy: e.y + e.h })); } }
+            else { e.vx = 0; if (e.at > .7) { e.st = 'walk'; e.at = 0; } }
           } else if (ai === 'roller') {
             if (near && e.at > .9) { e.dir = face; e.at = 0; }
             e.vx = e.dir * f.spd * (near ? 1 : .5); e.st = 'walk';
@@ -766,7 +821,8 @@
   }
   function updateGame(g, dt) {
     g.time += dt;
-    g.whistleCd = Math.max(0, g.whistleCd - dt); g.stun = Math.max(0, g.stun - dt);
+    g.whistleCd = Math.max(0, g.whistleCd - dt); g.lineCd = Math.max(0, (g.lineCd || 0) - dt);
+    if (g.ramps) { g.ramps.forEach((r) => { r.life -= dt; r.grow = Math.min(1, r.grow + dt * 6); }); g.ramps = g.ramps.filter((r) => r.life > 0); } g.stun = Math.max(0, g.stun - dt);
     g.shake = Math.max(0, g.shake - dt * 40); g.flash = Math.max(0, g.flash - dt);
     g.comboT = Math.max(0, g.comboT - dt); if (g.comboT <= 0) g.combo = 0;
     if (g.failed) { g.failT += dt; updateFx(g, dt); if (g.failT > 1.1) { mode = 'fail'; menuSel = 0; } return; }
@@ -794,7 +850,7 @@
       w.life -= dt;
       if (w.ring) { w.r += 420 * dt; return; }
       w.x += w.dir * 360 * dt;
-      if (Math.abs(w.x - pcx) < 22 && p.onGround && p.y + p.h > GY - 4) hurtPlayer(g, 'Shockwave! Jump over it');
+      if (Math.abs(w.x - pcx) < 22 && p.onGround && Math.abs(p.y + p.h - (w.gy || GY)) < 6) hurtPlayer(g, 'Shockwave! Jump over it');
     });
     g.waves = g.waves.filter((w) => w.life > 0);
     if (g.exit) {
@@ -940,14 +996,16 @@
     } else {
       const size = f.ai === 'roller' ? h * 1.55 : f.ai === 'spinner' ? h * 1.55 : h * 1.05;
       ctx.font = `900 ${size}px "Arial Black", Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = 7; ctx.strokeStyle = '#111'; ctx.strokeText(f.g, 0, f.ai === 'roller' ? -2 : 2);
-      ctx.fillStyle = f.c; ctx.fillText(f.g, 0, f.ai === 'roller' ? -2 : 2);
+      const gl = f.ai === 'chomper' ? (dir > 0 ? '<' : '>') : f.g;
+      if (f.ai === 'chomper') ctx.scale(1, st === 'act' ? .7 + Math.abs(Math.sin(t * 30)) * .5 : 1 + Math.sin(t * 6) * .06);
+      ctx.lineWidth = 7; ctx.strokeStyle = '#111'; ctx.strokeText(gl, 0, f.ai === 'roller' ? -2 : 2);
+      ctx.fillStyle = f.c; ctx.fillText(gl, 0, f.ai === 'roller' ? -2 : 2);
       ctx.textBaseline = 'alphabetic';
     }
     ctx.restore();
     // face (does not spin)
     const fy = f.fly ? -1 : f.ai === 'guard' ? by - 10 : f.ai === 'roller' ? 0 : f.ai === 'pi' || f.g === 'π' ? by - 8 : by - 4;
-    const fx = f.ai === 'roller' ? [-15, 15] : [0];
+    const fx = f.ai === 'roller' ? [-15, 15] : f.ai === 'chomper' ? [-dir * 9] : [0];
     fx.forEach((cx) => {
       const r = f.ai === 'roller' ? 3.6 : 3.2;
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx - r * 1.25, fy, r, 0, 7); ctx.arc(cx + r * 1.25, fy, r, 0, 7); ctx.fill();
@@ -964,6 +1022,7 @@
       ctx.fillStyle = '#ff3b3b'; ctx.font = '900 22px "Arial Black", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', 0, -e.h / 2 - 10);
       ctx.translate(Math.sin(t * 70) * 2, 0);
     }
+    if (e.f.ai === 'teleporter' && e.st === 'wind' && !stunned) ctx.globalAlpha = Math.max(.12, 1 - e.at / .5);
     if (e.thrown) ctx.rotate(e.thrownT * 16 * (Math.sign(e.vx) || 1));
     if (e.held) ctx.rotate(Math.sin(t * 28) * .25);
     drawFoe(e.f, stunned ? 'walk' : e.st, t + e.t, e.dir || -1, { still: stunned || e.held || e.thrown });
@@ -1025,7 +1084,21 @@
     g.shots.forEach((s) => { if (s.flat) { ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * .45, 0, 7); ctx.fill(); return; } ctx.fillStyle = '#4a2a10'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd34d'; ctx.font = '900 16px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(s.glyph, s.x, s.y + 6); });
     g.waves.forEach((w) => {
       if (w.ring) { ctx.strokeStyle = w.c ? w.c : `rgba(159,243,255,${w.life})`; ctx.globalAlpha = Math.max(0, w.life); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; return; }
-      ctx.fillStyle = 'rgba(255,211,77,.85)'; ctx.beginPath(); ctx.moveTo(w.x - 18, GY); ctx.lineTo(w.x, GY - 26); ctx.lineTo(w.x + 18, GY); ctx.fill();
+      const wy = w.gy || GY, wh = w.small ? 18 : 26; ctx.fillStyle = w.small ? 'rgba(232,80,60,.85)' : 'rgba(255,211,77,.85)'; ctx.beginPath(); ctx.moveTo(w.x - 16, wy); ctx.lineTo(w.x, wy - wh); ctx.lineTo(w.x + 16, wy); ctx.fill();
+    });
+    // pencil number-line ramps
+    (g.ramps || []).forEach((r) => {
+      const fade = r.life < 1.5 ? (Math.floor(r.life * 8) % 2 ? .35 : .9) : 1;
+      const sx = r.dir > 0 ? r.x0 : r.x1, sy = r.dir > 0 ? r.y0 : r.y1, ex = r.dir > 0 ? r.x1 : r.x0, ey = r.dir > 0 ? r.y1 : r.y0;
+      const tx = sx + (ex - sx) * r.grow, ty = sy + (ey - sy) * r.grow;
+      ctx.save(); ctx.globalAlpha = fade; ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(sx, sy + 3); ctx.lineTo(tx, ty + 3); ctx.stroke();
+      ctx.strokeStyle = '#3b3f4a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
+      const len = Math.hypot(ex - sx, ey - sy), nx = (ey - sy) / len, ny = -(ex - sx) / len;
+      ctx.font = '900 11px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#3b3f4a'; ctx.lineWidth = 2;
+      for (let k = 0; k <= 5; k++) { const f = k / 5; if (f > r.grow) break; const px = sx + (ex - sx) * f, py = sy + (ey - sy) * f; ctx.beginPath(); ctx.moveTo(px - nx * 6 * r.dir, py - ny * 6 * r.dir); ctx.lineTo(px + nx * 6 * r.dir, py + ny * 6 * r.dir); ctx.stroke(); ctx.fillText(k, px + 4 * r.dir, py + 18); }
+      if (r.grow < 1) { ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.arc(tx, ty, 5, 0, 7); ctx.fill(); }
+      ctx.restore();
     });
     // player
     const p = g.p;
@@ -1068,7 +1141,7 @@
       ctx.font = '900 30px Orbitron, sans-serif'; const tw = Math.max(ctx.measureText(txt).width + 60, 400);
       glass(W / 2 - tw / 2, 58, tw, 62);
       ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(txt, W / 2, 96);
-      ctx.font = '700 12px Inter, sans-serif'; ctx.fillStyle = '#ffd34d'; ctx.fillText(g.boss ? 'Hit the right answer to break the shield!' : 'Hit the right answer block to open the gate!', W / 2, 114);
+      ctx.font = '700 12px Inter, sans-serif'; ctx.fillStyle = '#ffd34d'; ctx.fillText(g.boss ? 'Punch, BONK from below, yo-yo 🪀 or throw a fighter at the right answer!' : 'Punch it, BONK it from below, yo-yo it 🪀 or throw a fighter at it!', W / 2, 114);
     }
     if (g.combo >= 3) { ctx.save(); ctx.translate(W - 90, 96); ctx.rotate(-.08); ctx.font = `900 ${22 + Math.min(14, g.combo)}px Orbitron, sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.strokeText(g.combo + ' COMBO', 0, 0); ctx.fillStyle = '#ffd34d'; ctx.fillText(g.combo + ' COMBO', 0, 0); ctx.restore(); }
     if (g.bossObj && !g.bossObj.dead && g.bossObj.state !== 'intro') {
@@ -1105,9 +1178,9 @@
     menu([['PLAY', () => { mode = 'map'; menuSel = Math.min(save.unlocked, LEVELS - 1); SFX.select(); }], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 270);
     ctx.font = '700 13px Inter, sans-serif'; ctx.fillStyle = '#cfd3ff'; ctx.fillText(`Equations solved: ${save.solved || 0}   ·   Stars: ${Object.values(save.stars).reduce((a, b) => a + b, 0)} / 60`, W / 2, 392);
     // the cast of math fighters marching along the bottom
-    const cast = Object.values(FOES);
-    cast.forEach((f, k) => { const x = W / 2 - (cast.length - 1) * 48 + k * 96, y = 470 - f.h / 2 + (f.fly ? -24 : 0) + Math.abs(Math.sin(titleT * 4 + k)) * -4; ctx.save(); ctx.translate(x, y); drawFoe(f, 'walk', titleT + k, -1); ctx.restore(); });
-    ctx.fillStyle = '#9aa0c3'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Keys: ← → move · Space jump · X attack · F grab / throw · C yo-yo · V whistle · Shift dash', W / 2, 526);
+    const cast = Object.values(FOES).filter((f) => !f.mini);
+    cast.forEach((f, k) => { const sp = Math.min(96, 880 / (cast.length - 1)), x = W / 2 - (cast.length - 1) * sp / 2 + k * sp, y = 470 - f.h / 2 + (f.fly ? -24 : 0) + Math.abs(Math.sin(titleT * 4 + k)) * -4; ctx.save(); ctx.translate(x, y); drawFoe(f, 'walk', titleT + k, -1); ctx.restore(); });
+    ctx.fillStyle = '#9aa0c3'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Keys: ← → move · Space jump · X attack · F grab/throw · E draw a line · C yo-yo · V whistle · Shift dash', W / 2, 526);
   }
   function drawMap() {
     drawBg(WORLDS[Math.floor(menuSel / 4)], menuSel * 120, performance.now() / 1000);
@@ -1187,7 +1260,7 @@
       else if (game.hitstop > 0) game.hitstop -= rdt;
       else {
         let dt = rdt; if (game.slowmo > 0) { game.slowmo -= rdt; dt *= .3; }
-        for (let k = 0; k < 2; k++) { updateGame(game, dt / 2); if (k === 0) { input.jumpP = false; input.atkP = false; input.yoyoP = false; input.whistleP = false; input.grabP = false; input.dashP = false; } }
+        for (let k = 0; k < 2; k++) { updateGame(game, dt / 2); if (k === 0) { input.jumpP = false; input.atkP = false; input.yoyoP = false; input.whistleP = false; input.grabP = false; input.drawP = false; input.dashP = false; } }
       }
       if (mode === 'play') drawPlay(game);
     }
@@ -1199,7 +1272,7 @@
     else if (mode === 'ending') drawEnding();
     if (transition > 0) { const r = Math.abs(transition - .5) * 2 * Math.hypot(W, H); ctx.fillStyle = '#05060d'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(W / 2, H / 2, Math.max(0, r), 0, 7, true); ctx.fill(); }
     touchUI.classList.toggle('playing', mode === 'play');
-    input.jumpP = false; input.atkP = false; input.yoyoP = false; input.whistleP = false; input.grabP = false; input.dashP = false; input.okP = false; input.pauseP = false; clickPt = null;
+    input.jumpP = false; input.atkP = false; input.yoyoP = false; input.whistleP = false; input.grabP = false; input.drawP = false; input.dashP = false; input.okP = false; input.pauseP = false; clickPt = null;
     requestAnimationFrame(frame);
   }
   resize();

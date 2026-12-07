@@ -29,3 +29,17 @@
   .mq .ody-touch .acts .row{gap:6px}
   .mq .ody-touch .pad{top:72px;left:10px}
 }
+/* v3: five small buttons */
+.mq .ody-touch .acts .draw{background:rgba(255,255,255,.18)}
+.mq .ody-touch .acts .row.sm{gap:6px}
+.mq .ody-touch .acts .row.sm button{width:44px;height:44px;font-size:18px}
+@media (hover:none) and (pointer:coarse) and (orientation:portrait){
+  .mq .ody-touch .acts .row.sm button{width:48px;height:48px;font-size:20px}
+}
+@media (hover:none) and (pointer:coarse) and (orientation:portrait) and (max-width:360px){
+  .mq .ody-touch .acts .row.sm{gap:5px}
+  .mq .ody-touch .acts .row.sm button{width:40px;height:40px;font-size:16px}
+}
+@media (hover:none) and (pointer:coarse) and (orientation:landscape){
+  .mq .ody-touch .acts .row.sm button{width:40px;height:40px;font-size:16px}
+}
