@@ -1,5 +1,5 @@
 // Youooo Games service worker: installable app, and every game playable offline.
-const CACHE = "ygames-v10";
+const CACHE = "ygames-v12";
 const PRECACHE = [
   "/",
   "/index.html",
@@ -20,7 +20,7 @@ const PRECACHE = [
   "/online-room.js?v=1",
   "/chess-engine.js?v=2",
   "/daily-word-words.js?v=1",
-  "/daily-word.js?v=1",
+  "/daily-word.js?v=2",
   "/gems-core.js?v=2",
   "/gems-levels.js?v=1",
   "/gems-crush.js?v=4",

@@ -93,6 +93,16 @@
     const r = game.guesses.length;
     if (r < ROWS) for (let c = 0; c < current.length; c++) { tiles[r][c].textContent = current[c]; tiles[r][c].classList.add('filled'); }
     subEl.textContent = mode === 'daily' ? `Puzzle #${game.n}` : 'Practice: unlimited words';
+    // When the game is over the keyboard can't type, so say so clearly instead of looking broken.
+    let done = $('dwDone');
+    if (!done) { done = document.createElement('div'); done.id = 'dwDone'; done.className = 'dw-done'; kbEl.parentNode.insertBefore(done, kbEl); done.addEventListener('click', (e) => { const b = e.target.closest('[data-done]'); if (!b) return; if (b.dataset.done === 'practice') setMode('practice', true); else showEnd(); }); }
+    if (game.done && !busy) {
+      done.hidden = false;
+      done.innerHTML = mode === 'daily'
+        ? `<span>${game.won ? '✅ You solved today\'s word!' : '❌ Out of guesses today.'} New word in <b>${timeToMidnight()}</b></span><button type="button" class="ag-btn" data-done="practice">▶ Play practice words</button>`
+        : `<span>${game.won ? '✅ Solved!' : '❌ The word was <b>' + game.answer.toUpperCase() + '</b>'}</span><button type="button" class="ag-btn" data-done="practice">▶ Next word</button>`;
+    } else done.hidden = true;
+    kbEl.classList.toggle('dw-kb-off', !!game.done);
     const s = data.stats;
     $('streak').textContent = s.streak; $('played').textContent = s.played; $('winpct').textContent = s.played ? Math.round(s.wins / s.played * 100) : 0;
     document.body.classList.toggle('cb', !!data.opts.cb);
@@ -100,7 +110,8 @@
 
   // ---------- Input ----------
   function press(k) {
-    if (busy || game.done) { if (game.done && k === 'Enter') showEnd(); return; }
+    if (busy) return;
+    if (game.done) { if (overlayEl.hidden) { Arcade.toast(mode === 'daily' ? 'Today\'s word is finished — tap ▶ Play practice words' : 'Tap ▶ Next word'); } return; }
     if (k === 'Backspace') { current = current.slice(0, -1); render(); return; }
     if (k === 'Enter') { submit(); return; }
     if (/^[a-z]$/.test(k) && current.length < LEN) { current += k; render(); Arcade.play('tap'); }
@@ -137,7 +148,7 @@
     setTimeout(() => {
       busy = false; render();
       const won = guess === game.answer, lost = !won && game.guesses.length === ROWS;
-      if (won || lost) finish(won);
+      if (won || lost) { finish(won); render(); }
     }, LEN * 260 + 300);
   }
   const PRAISE = ['Genius!', 'Magnificent!', 'Impressive!', 'Splendid!', 'Great!', 'Phew!'];
@@ -220,6 +231,7 @@
     bindPanel();
   }
   $('statsBtn').addEventListener('click', showStats);
+  setInterval(() => { if (game.done) render(); }, 30000);   // keep the "new word in" countdown fresh
 
   // ---------- Modes ----------
   let practiceGame = null;
