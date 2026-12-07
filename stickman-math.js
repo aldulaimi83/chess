@@ -1226,11 +1226,14 @@
     drawTamer(W / 2 + 230, 300, ['idle', 'cross', 'airkick', 'run'][Math.floor(titleT * 1.2 + 2) % 4], titleT * 12, -1, 1);
     menu([['PLAY', () => { mode = 'map'; menuSel = Math.min(save.unlocked, LEVELS - 1); SFX.select(); }], ['🎨 TAMER COLOR', () => { mode = 'skin'; menuSel = save.skin || 0; SFX.select(); }], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 230);
     ctx.font = '700 13px Inter, sans-serif'; ctx.fillStyle = '#cfd3ff'; ctx.fillText(`Equations solved: ${save.solved || 0}   ·   Stars: ${Object.values(save.stars).reduce((a, b) => a + b, 0)} / ${LEVELS * 3}`, W / 2, 508);
+    const shirt = button('👕 GET THE SHIRT', W - 214, 18, 196, 40, false); if (clicked(shirt)) openShop();
     // the cast of math fighters marching along the bottom
     const cast = Object.values(FOES).filter((f) => !f.mini);
     cast.forEach((f, k) => { const sp = Math.min(96, 880 / (cast.length - 1)), x = W / 2 - (cast.length - 1) * sp / 2 + k * sp, y = 470 - f.h / 2 + (f.fly ? -24 : 0) + Math.abs(Math.sin(titleT * 4 + k)) * -4; ctx.save(); ctx.translate(x, y); drawFoe(f, 'walk', titleT + k, -1); ctx.restore(); });
     ctx.fillStyle = '#9aa0c3'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Keys: ← → move · Space jump · X attack · F grab/throw · E draw a line · C yo-yo · V whistle · Shift dash', W / 2, 530);
   }
+  const SHOP_URL = 'https://stickman-math-quest-shop.printify.me';
+  const openShop = () => { try { window.open(SHOP_URL, '_blank', 'noopener'); } catch (e) { location.href = SHOP_URL; } };
   function drawSkin() {
     titleT += 1 / 60; drawBg(WORLDS[0], titleT * 40, titleT);
     ctx.fillStyle = 'rgba(5,6,13,.6)'; ctx.fillRect(0, 0, W, H);
@@ -1297,7 +1300,7 @@
     ctx.textAlign = 'center'; ctx.fillStyle = '#f0c36a'; ctx.font = '900 34px Orbitron, sans-serif'; ctx.fillText('YOU ARE A MATH HERO!', W / 2, 130);
     ctx.fillStyle = '#fff'; ctx.font = '700 16px Inter, sans-serif'; ctx.fillText(`The Equation Emperor is defeated. Equations solved: ${save.solved}`, W / 2, 170);
     drawTamer(W / 2, 200, 'whistle', performance.now() / 100, 1, 1);
-    menu([['LEVEL MAP', () => { mode = 'map'; menuSel = 0; }], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 300);
+    menu([['LEVEL MAP', () => { mode = 'map'; menuSel = 0; }], ['👕 GET THE SHIRT', openShop], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 300);
   }
   // keyboard navigation for menus
   window.addEventListener('keydown', (e) => {
@@ -1317,7 +1320,7 @@
       if (e.code === 'ArrowUp') menuSel = Math.max(0, menuSel - PER);
       if (e.code === 'Escape') { mode = 'title'; menuSel = 0; }
     } else {
-      const n = mode === 'pause' ? 4 : mode === 'clear' ? 3 : mode === 'title' ? 3 : 2;
+      const n = mode === 'pause' ? 4 : mode === 'clear' ? 3 : mode === 'title' ? 3 : mode === 'ending' ? 3 : 2;
       if (e.code === 'ArrowDown') menuSel = (menuSel + 1) % n;
       if (e.code === 'ArrowUp') menuSel = (menuSel + n - 1) % n;
       if (mode === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) { setTimeout(() => { mode = 'play'; }, 0); }
