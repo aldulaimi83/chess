@@ -496,7 +496,7 @@
     g.save(); g.clearRect(0, 0, size, size);
     if (shake > 0) { g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= 0.85; if (shake < 0.5) shake = 0; }
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-      g.fillStyle = (r + c) % 2 ? '#3a2f55' : '#43376a'; g.fillRect(c * cell, r * cell, cell, cell);
+      g.fillStyle = (r + c) % 2 ? '#d8ccef' : '#e6dcf7'; g.fillRect(c * cell, r * cell, cell, cell);
       const j = jellyView[r] && jellyView[r][c];
       if (j) { g.fillStyle = j > 1 ? 'rgba(255,105,180,.55)' : 'rgba(255,105,180,.32)'; g.beginPath(); g.roundRect ? g.roundRect(c * cell + 3, r * cell + 3, cell - 6, cell - 6, 9) : g.rect(c * cell + 3, r * cell + 3, cell - 6, cell - 6); g.fill(); if (j > 1) { g.strokeStyle = 'rgba(255,170,220,.9)'; g.lineWidth = 2; g.stroke(); } }
     }

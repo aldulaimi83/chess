@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="gc-light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -86,6 +86,25 @@
     @media (max-width: 640px) { .gc-chip { padding: 4px 9px; } .gc-chip b { font-size: 1rem; } .gc-boost { min-width: 62px; padding: 6px 8px 4px; } .gc-boosters { gap: 7px; flex-wrap: nowrap; } }
     @media (max-width: 360px) { .gc-boost { min-width: 0; flex: 1; max-width: 72px; padding: 5px 4px 3px; } .gc-boost small { font-size: .6rem; white-space: nowrap; } .gc-boosters { gap: 5px; } }
     @media (max-width: 640px) and (max-height: 700px) and (orientation: portrait) { .gc-goal { margin-top: 6px; } .gc-starbar { margin: 8px 8px 2px; height: 9px; } .gc-boosters { margin-top: 8px; } .gc-boost .ico { font-size: 1.25rem; } .gc-tip { margin-top: 4px; font-size: .78rem; } #stage { padding-top: 8px; padding-bottom: 8px; } }
+    /* Light theme for Gems Crush (other arcade games keep the dark look) */
+    html.gc-light { --bg: #fff6ea; --paper: #ffffff; --ink: #2b2540; --muted: #6e6888; --line: rgba(43,37,64,.1); --chip: rgba(43,37,64,.05); --chip-hover: rgba(43,37,64,.09); --shadow: 0 14px 36px rgba(90,60,140,.14); color-scheme: light; }
+    html.gc-light.xmas body { background: radial-gradient(900px 500px at 85% -10%, rgba(214,40,57,.14), transparent 60%), radial-gradient(800px 520px at -10% 10%, rgba(32,160,90,.12), transparent 60%), #fff6ea; }
+    html.gc-light body { background: radial-gradient(900px 500px at 85% -10%, rgba(255,138,31,.16), transparent 60%), radial-gradient(700px 500px at 0% 100%, rgba(177,151,252,.18), transparent 60%), #fff6ea; }
+    html.gc-light .ag-bar { background: rgba(255,246,234,.9); }
+    html.gc-light .ag-overlay { background: rgba(60,45,90,.28); }
+    html.gc-light .ag-panel { box-shadow: 0 20px 50px rgba(90,60,140,.2); }
+    html.gc-light .ag-panel .ag-big, html.gc-light .ag-panel .ag-new, html.gc-light .ag-seg button[aria-pressed="true"] { color: #d9700c; }
+    html.gc-light .ag-btn.ghost { box-shadow: 0 6px 0 rgba(43,37,64,.14); }
+    html.gc-light .ag-btn.ghost:active { box-shadow: 0 3px 0 rgba(43,37,64,.14); }
+    html.gc-light .gc-chip, html.gc-light .gc-pre, html.gc-light .gc-boost { background: #fff; border-color: rgba(43,37,64,.12); box-shadow: 0 2px 8px rgba(90,60,140,.08); }
+    html.gc-light .gc-boost:hover:not(:disabled) { background: #fff8ee; }
+    html.gc-light .gc-chip.done { background: #e9f9ec; }
+    html.gc-light .gc-pre.on { background: #fff4cc; }
+    html.gc-light .gc-boost.active { background: #fff4cc; }
+    html.gc-light .gc-starbar, html.gc-light .gc-chest-bar { background: rgba(43,37,64,.1); }
+    html.gc-light .gc-loot span, html.gc-light .gc-day { background: rgba(43,37,64,.06); }
+    html.gc-light .gc-day.got { background: #e9f9ec; }
+    html.gc-light .gc-node { border-color: rgba(43,37,64,.15); }
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"VideoGame","name":"Gems Crush","url":"https://game.youooo.com/gems-crush.html","description":"Match-3 puzzle: swap gems, create special gems and clear levels.","genre":"Puzzle","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Youooo Games"}}
@@ -194,6 +213,6 @@
   <script src="arcade.js?v=4"></script>
   <script src="gems-core.js?v=2"></script>
   <script src="gems-levels.js?v=1"></script>
-  <script src="gems-crush.js?v=4"></script>
+  <script src="gems-crush.js?v=5"></script>
 </body>
 </html>
