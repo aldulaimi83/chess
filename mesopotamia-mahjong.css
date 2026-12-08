@@ -575,3 +575,6 @@ button { -webkit-tap-highlight-color:transparent; }
   .title-wrap h1 { display:none; }
   .hub-link { padding:7px 8px; font-size:.78rem; }
 }
+
+/* home-screen app on iPhone: keep the top bar below the clock and battery */
+body { padding-top: env(safe-area-inset-top); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }

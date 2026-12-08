@@ -23,7 +23,7 @@
   }
   html.xmas { --accent: #e63946; --accent-2: #ffd166; --accent-ink: #fff; --teal: #2dc77a; --pink: #ff6b81; }
   .xmas-garland {
-    position: fixed; left: 0; right: 0; top: 0; height: 14px; z-index: 60; pointer-events: none;
+    position: fixed; left: 0; right: 0; top: env(safe-area-inset-top); height: 14px; z-index: 60; pointer-events: none;
     background: radial-gradient(circle at 10px 4px, #e63946 0 4px, transparent 5px) 0 0 / 80px 14px repeat-x,
                 radial-gradient(circle at 30px 6px, #ffd166 0 4px, transparent 5px) 0 0 / 80px 14px repeat-x,
                 radial-gradient(circle at 50px 4px, #2dc77a 0 4px, transparent 5px) 0 0 / 80px 14px repeat-x,
