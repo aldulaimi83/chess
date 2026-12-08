@@ -21,6 +21,19 @@
 
   // ---------------- Canvas sizing ----------------
   let scale = 1;
+  // Phones held sideways: leave a strip on each side for the buttons so they never cover the game.
+  const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const safeProbe = document.createElement('div');
+  safeProbe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';
+  document.body.appendChild(safeProbe);
+  function sideGutters(visW, visH) {
+    if (!isTouch || visW <= visH) return 0;
+    const cs = getComputedStyle(safeProbe), inset = Math.max(parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0);
+    // as wide as 130px, but on small phones narrower (min 104px) so the game stays big
+    const g = Math.max(104, Math.min(130, (visW - 0.72 * visH * 16 / 9) / 2 - inset));
+    document.documentElement.style.setProperty('--gut', g + 'px');
+    return 2 * (g + inset);
+  }
   function resize() {
     const box = canvas.parentElement.getBoundingClientRect();
     // On phones the stage box can be taller than what is actually visible (Safari toolbars, rotation),
@@ -29,7 +42,7 @@
     const visH = Math.min(window.innerHeight, vv ? vv.height : Infinity, document.documentElement.clientHeight || Infinity);
     const visW = Math.min(window.innerWidth, vv ? vv.width : Infinity);
     const top = Math.max(0, box.top);
-    const s = Math.max(0.1, Math.min(box.width / W, box.height / H, visW / W, (visH - top) / H));
+    const s = Math.max(0.1, Math.min(box.width / W, box.height / H, (visW - sideGutters(visW, visH)) / W, (visH - top) / H));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.style.width = Math.floor(W * s) + 'px'; canvas.style.height = Math.floor(H * s) + 'px';
     canvas.width = Math.floor(W * s * dpr); canvas.height = Math.floor(H * s * dpr);
@@ -245,6 +258,19 @@
 
   // ---------------- Level loading ----------------
   let mode = 'title', game = null, levelIndex = 0, mapWorld = 0, mapSel = 0, transition = 0, transitionTo = null;
+  // Phone held upright while playing: ask to turn it sideways (the game pauses until then).
+  const rotAsk = document.getElementById('rotask');
+  let rotSkipped = false, rotPaused = false;
+  try { rotSkipped = sessionStorage.getItem('stickmanRotSkip') === '1'; } catch (e) { /* storage off */ }
+  document.getElementById('rotskip')?.addEventListener('click', () => { rotSkipped = true; try { sessionStorage.setItem('stickmanRotSkip', '1'); } catch (e) { /* storage off */ } });
+  function rotCheck() {
+    if (!rotAsk) return;
+    const upright = isTouch && window.innerHeight > window.innerWidth;
+    const want = upright && !rotSkipped && (mode === 'play' || rotPaused);
+    if (want && mode === 'play') { mode = 'pause'; menuSel = 0; rotPaused = true; }
+    if (!want && rotPaused) { rotPaused = false; if (mode === 'pause') mode = 'play'; }
+    rotAsk.hidden = !want;
+  }
   const SOLID = new Set(['#', '=', '?', 'U', 'X', 'x']);
 
   function loadLevel(i, fromCheckpoint) {
@@ -1149,6 +1175,7 @@
     // iris transition
     if (transition > 0) { const r = Math.abs(transition - .5) * 2 * Math.hypot(W, H); ctx.fillStyle = '#05060d'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(W / 2, H / 2, Math.max(0, r), 0, 7, true); ctx.fill(); }
     if (mode !== 'play' && toastT > 0) { ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '800 16px Inter, sans-serif'; ctx.fillText(toastMsg, W / 2, H - 20); }
+    rotCheck();
     touchUI.classList.toggle('playing', mode === 'play');
     input.jumpP = false; input.yoyoP = false; input.whistleP = false; input.okP = false; input.backP = false; input.pauseP = false; clickPt = null;
     requestAnimationFrame(frame);

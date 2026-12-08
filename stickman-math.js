@@ -24,13 +24,26 @@
 
   // ---------------- Canvas sizing (fits the visible screen on phones too) ----------------
   let scale = 1;
+  // Phones held sideways: leave a strip on each side for the buttons so they never cover the game.
+  const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const safeProbe = document.createElement('div');
+  safeProbe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';
+  document.body.appendChild(safeProbe);
+  function sideGutters(visW, visH) {
+    if (!isTouch || visW <= visH) return 0;
+    const cs = getComputedStyle(safeProbe), inset = Math.max(parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0);
+    // as wide as 130px, but on small phones narrower (min 104px) so the game stays big
+    const g = Math.max(104, Math.min(130, (visW - 0.72 * visH * 16 / 9) / 2 - inset));
+    document.documentElement.style.setProperty('--gut', g + 'px');
+    return 2 * (g + inset);
+  }
   function resize() {
     const box = canvas.parentElement.getBoundingClientRect();
     const vv = window.visualViewport;
     const visH = Math.min(window.innerHeight, vv ? vv.height : Infinity, document.documentElement.clientHeight || Infinity);
     const visW = Math.min(window.innerWidth, vv ? vv.width : Infinity);
     const top = Math.max(0, box.top);
-    const s = Math.max(0.1, Math.min(box.width / W, box.height / H, visW / W, (visH - top) / H));
+    const s = Math.max(0.1, Math.min(box.width / W, box.height / H, (visW - sideGutters(visW, visH)) / W, (visH - top) / H));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.style.width = Math.floor(W * s) + 'px'; canvas.style.height = Math.floor(H * s) + 'px';
     canvas.width = Math.floor(W * s * dpr); canvas.height = Math.floor(H * s * dpr);
@@ -450,6 +463,19 @@
 
   // ---------------- Game state ----------------
   let mode = 'title', game = null, menuSel = 0, transition = 0, transitionTo = null, last = 0, levelIndex = 0, hearts = 3;
+  // Phone held upright while playing: ask to turn it sideways (the game pauses until then).
+  const rotAsk = document.getElementById('rotask');
+  let rotSkipped = false, rotPaused = false;
+  try { rotSkipped = sessionStorage.getItem('stickmanRotSkip') === '1'; } catch (e) { /* storage off */ }
+  document.getElementById('rotskip')?.addEventListener('click', () => { rotSkipped = true; try { sessionStorage.setItem('stickmanRotSkip', '1'); } catch (e) { /* storage off */ } });
+  function rotCheck() {
+    if (!rotAsk) return;
+    const upright = isTouch && window.innerHeight > window.innerWidth;
+    const want = upright && !rotSkipped && (mode === 'play' || rotPaused);
+    if (want && mode === 'play') { mode = 'pause'; menuSel = 0; rotPaused = true; }
+    if (!want && rotPaused) { rotPaused = false; if (mode === 'pause') mode = 'play'; }
+    rotAsk.hidden = !want;
+  }
   function startLevel(i) { levelIndex = i; transition = 1; transitionTo = () => loadLevel(i); SFX.select(); }
   function loadLevel(i) {
     const g = buildLevel(i);
@@ -534,6 +560,17 @@
       hurtPlayer(g, 'Wrong answer');
     }
   }
+  // Checkpoints: after a math gate is solved, losing all hearts restarts you at that gate, not at the start of the level.
+  function checkpoint(g) {
+    const gate = g.gates.filter((gt) => gt.solved).sort((x, y) => y.x - x.x)[0];
+    if (!gate || g.boss) return false;
+    const p = g.p;
+    hearts = 3; p.x = gate.x + gate.w + 40; p.y = GY - PH - 2; p.vx = 0; p.vy = 0; p.inv = 2.2; p.held = null;
+    g.enemies.forEach((e) => { if (e.alive && Math.abs(e.x - p.x) < 360) e.alive = false; });
+    g.safe = { x: p.x, y: GY - PH };
+    g.flash = .3; toast('Back to your last gate ✔ — 3 hearts!', 2); SFX2.heart && SFX2.heart();
+    return true;
+  }
   function hitBoss(g, dmg) {
     const b = g.bossObj;
     if (!b || b.dead || b.inv > 0) return;
@@ -552,7 +589,7 @@
     if (p.held) { const e = p.held; p.held = null; e.held = false; e.hurt = .3; e.vy = -320; e.vx = -p.facing * 120; }
     hearts--; p.inv = 1.3; p.vy = -420; p.vx = -p.facing * 260; g.shake = 12; g.flash = .2; SFX2.hurt(); g.combo = 0;
     toast(why, 1.2);
-    if (hearts <= 0) { g.failed = true; g.failT = 0; SFX.death(); }
+    if (hearts <= 0 && !checkpoint(g)) { g.failed = true; g.failT = 0; SFX.death(); }
   }
   function startWhistle(g) {
     if (g.whistleCd > 0) { toast('Whistle ready in ' + Math.ceil(g.whistleCd) + 's', 1); return; }
@@ -1364,6 +1401,7 @@
     else if (mode === 'ending') drawEnding();
     if (transition > 0) { const r = Math.abs(transition - .5) * 2 * Math.hypot(W, H); ctx.fillStyle = '#05060d'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(W / 2, H / 2, Math.max(0, r), 0, 7, true); ctx.fill(); }
     if (mode !== 'title' && mode !== 'ending') shopRect = null;
+    rotCheck();
     touchUI.classList.toggle('playing', mode === 'play');
     input.jumpP = false; input.atkP = false; input.yoyoP = false; input.whistleP = false; input.grabP = false; input.drawP = false; input.dashP = false; input.okP = false; input.pauseP = false; clickPt = null;
     requestAnimationFrame(frame);

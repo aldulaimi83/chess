@@ -21,6 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&amp;family=Orbitron:wght@700;900&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="stickman-odyssey.css?v=20261206q">
   <link rel="stylesheet" href="stickman-math.css?v=6">
+  <link rel="stylesheet" href="stickman-phone.css?v=2">
   <script type="application/ld+json">
   {
     "@context":"https://schema.org",
@@ -60,10 +61,11 @@
   </header>
   <main class="ody-stage" id="stage">
     <canvas id="game" width="960" height="540" tabindex="0" aria-label="Stickman Math Quest game"></canvas>
+    <div class="rot-ask" id="rotask" hidden><div class="phone">📱</div><h3>Turn your phone sideways</h3><p>The game is much bigger and easier to play sideways.</p><button type="button" id="rotskip">Play upright anyway</button></div>
     <div class="ody-touch" id="touch" aria-label="Touch controls">
       <div class="pad"><button data-btn="left" aria-label="Left">◀</button><button data-btn="right" aria-label="Right">▶</button></div>
       <div class="acts"><div class="row sm"><button data-btn="whistle" aria-label="Whistle">🎵</button><button data-btn="yoyo" aria-label="Yo-yo">🪀</button><button data-btn="dash" aria-label="Dash">»</button><button data-btn="grab" class="grab" aria-label="Grab and throw">🤚</button><button data-btn="draw" class="draw" aria-label="Draw a line">✏️</button></div><div class="row"><button data-btn="attack" class="big atk" aria-label="Attack">👊</button><button data-btn="jump" class="big" aria-label="Jump">⤒</button></div></div>
-      <button data-btn="pause" class="pz" aria-label="Pause">❚❚</button>
+      <button data-btn="pause" class="pz" aria-label="Menu">☰ Menu</button>
       <a class="home" href="games.html">← Games</a>
       <a class="shopbtn" href="https://stickman-math-quest-shop.printify.me" target="_blank" rel="noopener">👕 Shirt</a>
     </div>
@@ -85,7 +87,7 @@
     <p>Each gate shows a math question. Hit the block with the right answer to open it. Wrong answers cost a heart! Fight a gang of math symbols: Plus charges at you, Pi throws punch combos, Minus dive-bombs, Times spins like a saw, Root leaps, Divide shoots its dots, Equals blocks punches (kick or grab it!) heavy Infinity rolls you over, Chomp (&gt;) bites, Percent splits into two Zeros, Question teleports behind you and Sigma slams the ground with shockwaves. At the very end waits the Equation Emperor, a giant walking chalkboard: solve his equations (like 2 × ? + 5 = 17) to break his shield, then fight him while his fighters jump in. 5 worlds: addition, subtraction, multiplication, division and mixed problems.</p>
   </section>
   <footer class="ody-foot"><a href="index.html">YouOOO Games</a><span>·</span><a href="https://youooo.com">youooo.com</a></footer>
-  <script src="stickman-math.js?v=7"></script>
+  <script src="stickman-math.js?v=8"></script>
   <script>
     document.getElementById('fullBtn').addEventListener('click',()=>{const s=document.getElementById('stage');(document.fullscreenElement?document.exitFullscreen():(s.requestFullscreen||s.webkitRequestFullscreen||(()=>{})).call(s))?.catch?.(()=>{});setTimeout(()=>window.dispatchEvent(new Event('resize')),200);});
     document.addEventListener('fullscreenchange',()=>setTimeout(()=>window.dispatchEvent(new Event('resize')),100));

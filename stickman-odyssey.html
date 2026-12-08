@@ -20,6 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&amp;family=Orbitron:wght@700;900&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="stickman-odyssey.css?v=20261206q">
+  <link rel="stylesheet" href="stickman-phone.css?v=2">
   <script type="application/ld+json">
   {
     "@context":"https://schema.org",
@@ -59,10 +60,11 @@
   </header>
   <main class="ody-stage" id="stage">
     <canvas id="game" width="960" height="540" tabindex="0" aria-label="Stickman Odyssey game"></canvas>
+    <div class="rot-ask" id="rotask" hidden><div class="phone">📱</div><h3>Turn your phone sideways</h3><p>The game is much bigger and easier to play sideways.</p><button type="button" id="rotskip">Play upright anyway</button></div>
     <div class="ody-touch" id="touch" aria-label="Touch controls">
       <div class="pad"><button data-btn="left" aria-label="Left">◀</button><button data-btn="right" aria-label="Right">▶</button></div>
       <div class="acts"><button data-btn="whistle" aria-label="Whistle">🎵</button><button data-btn="yoyo" aria-label="Yo-yo">🪀</button><button data-btn="jump" class="big" aria-label="Jump">⤒</button></div>
-      <button data-btn="pause" class="pz" aria-label="Pause">❚❚</button>
+      <button data-btn="pause" class="pz" aria-label="Menu">☰ Menu</button>
       <a class="home" href="games.html">← Games</a>
     </div>
     <p class="ody-tip">Tip: turn your phone sideways for a bigger view ↻</p>
@@ -79,7 +81,7 @@
   </section>
   <footer class="ody-foot"><a href="index.html">YouOOO Games</a><span>·</span><a href="https://youooo.com">youooo.com</a></footer>
   <script src="stickman-odyssey-levels.js?v=20261206m"></script>
-  <script src="stickman-odyssey.js?v=20261206q"></script>
+  <script src="stickman-odyssey.js?v=20261208a"></script>
   <script>
     document.getElementById('fullBtn').addEventListener('click',()=>{const s=document.getElementById('stage');(document.fullscreenElement?document.exitFullscreen():(s.requestFullscreen||s.webkitRequestFullscreen||(()=>{})).call(s))?.catch?.(()=>{});setTimeout(()=>window.dispatchEvent(new Event('resize')),200);});
     document.addEventListener('fullscreenchange',()=>setTimeout(()=>window.dispatchEvent(new Event('resize')),100));

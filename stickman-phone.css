@@ -1,0 +1,28 @@
+/* Shared phone layout for the Stickman games (loaded last). */
+.ody-touch .pz{width:auto;min-width:44px;padding:0 14px;border-radius:12px;font:800 14px Inter,sans-serif}
+.rot-ask{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:rgba(5,6,13,.94);color:#fff}
+.rot-ask[hidden]{display:none}
+.rot-ask .phone{font-size:64px;animation:rotPhone 2s ease-in-out infinite}
+.rot-ask h3{margin:0;font:900 22px Orbitron,sans-serif;color:#ffd34d}
+.rot-ask p{margin:0;color:#c9cde8;font-size:15px;max-width:300px}
+.rot-ask button{pointer-events:auto;border:1px solid rgba(255,255,255,.3);background:transparent;color:#c9cde8;border-radius:12px;padding:10px 16px;font:700 14px Inter,sans-serif}
+@keyframes rotPhone{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+
+/* Phone held sideways: the game is drawn between two side strips, and every button lives in the strips,
+   so nothing covers the stickman, the enemies or the answer blocks. */
+@media (hover:none) and (pointer:coarse) and (orientation:landscape){
+  body .ody-touch .home,body .ody-touch.playing .home{display:block;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));padding:7px 10px;font-size:13px;max-width:calc(var(--gut,130px) - 12px)}
+  body .ody-touch .pz{top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));height:38px;max-width:calc(var(--gut,130px) - 12px)}
+  body .ody-touch .pad{left:max(8px,env(safe-area-inset-left));right:auto;top:auto;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:6px}
+  body .ody-touch .pad button{width:calc((var(--gut,130px) - 22px) / 2);height:64px;border-radius:16px;font-size:22px;background:rgba(255,255,255,.1)}
+  body .ody-touch .acts{right:max(8px,env(safe-area-inset-right));left:auto;top:auto;bottom:max(12px,env(safe-area-inset-bottom));width:calc(var(--gut,130px) - 12px);display:flex;flex-wrap:wrap;flex-direction:row;justify-content:center;align-items:center;gap:6px}
+  body .ody-touch .acts button{width:calc((var(--gut,130px) - 22px) / 2);height:52px;font-size:20px;background:rgba(255,255,255,.1)}
+  body .ody-touch .acts .big{width:calc(var(--gut,130px) - 12px);height:58px;border-radius:16px;font-size:24px}
+  /* Math Quest: five small buttons, then attack + jump side by side at the bottom (thumb height) */
+  .mq .ody-touch .acts{flex-direction:column;flex-wrap:nowrap}
+  .mq .ody-touch .acts .row{display:flex;flex-wrap:wrap;justify-content:center;width:calc(var(--gut,130px) - 12px);gap:6px}
+  .mq .ody-touch .acts .row.sm button{width:calc((var(--gut,130px) - 22px) / 2);height:44px;border-radius:14px;font-size:18px}
+  .mq .ody-touch .acts .big{width:calc((var(--gut,130px) - 22px) / 2);height:60px;border-radius:16px;font-size:24px}
+  .mq .ody-touch .acts .atk{background:rgba(232,87,63,.5)}
+  .ody-tip{display:none}
+}
