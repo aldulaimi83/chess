@@ -21,6 +21,14 @@
   ];
   const PER = 6, LEVELS = 30; // 5 worlds x 6
   const BOSS_LEVELS = new Set([LEVELS - 1]); // one boss: the Equation Emperor waits at the very end
+  // ---- Daily Challenge: one level per day, the same for every player (seeded by the date) ----
+  const DAILY = 100, DAILY_EPOCH = Date.UTC(2026, 11, 8);
+  const DAILY_ICON = ['➕', '➖', '✖️', '➗', '🧮'];
+  function dailyNum() { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - DAILY_EPOCH) / 86400000) + 1; }
+  function msToMidnight() { const d = new Date(), m = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); return m - d; }
+  const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function dailyRec(n) { save.daily = save.daily || {}; return save.daily[n] || (save.daily[n] = { tries: 0 }); }
+  function streakNow() { const n = dailyNum(); return (save.dailyLast === n || save.dailyLast === n - 1) ? (save.dailyStreak || 0) : 0; }
   // ---- the math-symbol fighters ----
   const FOES = {
     plus:   { g: '+', name: 'Plus',   c: '#ff5a4f', w: 34, h: 46, hp: 2, spd: 120, ai: 'charger' },
@@ -73,9 +81,10 @@
   // ---------------- Level building (generated, the same every time for each level) ----------------
   const GY = 450; // base ground height
   function buildLevel(i) {
-    const wi = Math.floor(i / PER), step = i % PER, boss = BOSS_LEVELS.has(i), rng = rngFrom(i * 7919 + 13), world = WORLDS[wi];
+    const dn = i === DAILY ? dailyNum() : 0;
+    const wi = dn ? (dn - 1) % WORLDS.length : Math.floor(i / PER), step = dn ? 3 : i % PER, boss = !dn && BOSS_LEVELS.has(i), rng = rngFrom(dn ? dn * 104729 + 7 : i * 7919 + 13), world = WORLDS[wi];
     const g = {
-      i, wi, world, boss, rng, solids: [], gates: [], blocks: [], enemies: [], coins: [], hearts: [], particles: [], shots: [], waves: [], texts: [],
+      i, daily: dn, wi, world, boss, rng, solids: [], gates: [], blocks: [], enemies: [], coins: [], hearts: [], particles: [], shots: [], waves: [], texts: [],
       time: 0, cam: 0, shake: 0, hitstop: 0, slowmo: 0, flash: 0, coinsGot: 0, wrong: 0, solvedHere: 0, combo: 0, comboT: 0, best: 0,
       whistleCd: 0, stun: 0, won: false, wonT: 0, failed: false, exit: null, bossObj: null, question: null, qStep: 0
     };
@@ -197,6 +206,7 @@
 
   // ---------------- Game state ----------------
   let mode = 'title', game = null, menuSel = 0, transition = 0, transitionTo = null, last = 0, levelIndex = 0, hearts = 3;
+  if (/[?&]daily\b/.test(location.search)) menuSel = 1; // shared daily link: the Daily Challenge button is selected first
   // Phone held upright while playing: ask to turn it sideways (the game pauses until then).
   const rotAsk = document.getElementById('rotask');
   let rotSkipped = false, rotPaused = false;
@@ -217,8 +227,9 @@
     g.safe = { x: g.start.x, y: g.start.y };
     hearts = 3; game = g; mode = 'play';
     playMusic(g.wi);
-    toast(g.boss ? `${g.world.boss}!` : `${g.world.name} ${g.i % PER + 1}: ${g.world.topic}`, 2.6);
-    if (i === 0 && !g.boss) setTimeout(() => { if (game === g) toast('NEW: grab a math fighter 🤚 and THROW it at others or at the answer!', 3.4); }, 2700);
+    if (g.daily) { const r = dailyRec(g.daily); r.tries++; writeSave(); }
+    toast(g.daily ? `Daily Challenge #${g.daily}: ${g.world.topic}` : g.boss ? `${g.world.boss}!` : `${g.world.name} ${g.i % PER + 1}: ${g.world.topic}`, 2.6);
+    if (i === 0 && !g.boss && !g.daily) setTimeout(() => { if (game === g) toast('NEW: grab a math fighter 🤚 and THROW it at others or at the answer!', 3.4); }, 2700);
   }
 
   // ---------------- Combat ----------------
@@ -288,7 +299,7 @@
         toast(`${q.text.replace('?', q.ans)}  ✔`, 1.8);
       }
     } else {
-      SFX2.wrong(); b.flash = .5; g.wrong++; g.combo = 0;
+      SFX2.wrong(); b.flash = .5; g.wrong++; g.combo = 0; if (b.gate) b.gate.missed = true;
       floatText(g, b.x + b.w / 2, b.y - 10, 'Try again!', '#ff8a8a');
       b.dead = true; sparks(g, b.x + b.w / 2, b.y + b.h / 2, '#ff6b6b', 14);
       hurtPlayer(g, 'Wrong answer');

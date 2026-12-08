@@ -139,6 +139,31 @@
     const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
     if (x >= shopRect.x && x <= shopRect.x + shopRect.w && y >= shopRect.y && y <= shopRect.y + shopRect.h) openShopNow();
   });
+  // Daily Challenge share: copying and the phone share sheet are only allowed inside the tap itself.
+  let shareRect = null, shareMsg = '', shareMsgT = 0, sharedAt = 0;
+  function shareText() {
+    const n = game && game.daily, r = n && save.daily && save.daily[n];
+    if (!r || !r.done) return '';
+    const st = '⭐'.repeat(r.stars) + '☆'.repeat(3 - r.stars), sk = streakNow();
+    return `Stickman Math Quest Daily #${n} ${DAILY_ICON[(n - 1) % DAILY_ICON.length]}\n${r.gates}  ${st}\n⏱ ${fmtTime(r.time)}${sk > 1 ? `  🔥 ${sk}-day streak` : ''}\nCan you beat me? https://game.youooo.com/stickman-math.html?daily`;
+  }
+  function copyFallback(t) {
+    try { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
+  }
+  function shareNow() {
+    if (performance.now() - sharedAt < 800) return; sharedAt = performance.now();
+    const t = shareText(); if (!t) return;
+    const done = (msg) => { shareMsg = msg; shareMsgT = 3; };
+    if (isTouch && navigator.share) { navigator.share({ text: t }).then(() => done('Shared! 🎉')).catch(() => { done(copyFallback(t) ? 'Copied! Paste it to a friend 📋' : 'Could not share'); }); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => done('Copied! Paste it to a friend 📋')).catch(() => done(copyFallback(t) ? 'Copied! Paste it to a friend 📋' : 'Could not copy'));
+    else done(copyFallback(t) ? 'Copied! Paste it to a friend 📋' : 'Could not copy');
+  }
+  canvas.addEventListener('click', (e) => {
+    if (!shareRect) return;
+    const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+    if (x >= shareRect.x && x <= shareRect.x + shareRect.w && y >= shareRect.y && y <= shareRect.y + shareRect.h) shareNow();
+  });
+  window.addEventListener('keydown', (e) => { if (mode === 'daily' && menuSel === 0 && (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyX')) shareNow(); });
   let clickPt = null;
   canvas.addEventListener('pointerdown', (e) => {
     unlockAudio();

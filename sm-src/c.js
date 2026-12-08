@@ -296,6 +296,18 @@
   }
   function finishLevel(g) {
     const stars = 1 + (g.wrong === 0 ? 1 : 0) + (hearts >= 2 ? 1 : 0);
+    if (g.daily) {
+      const n = g.daily, r = dailyRec(n);
+      g.stars = stars; g.result = { stars, time: g.time, wrong: g.wrong, gates: g.gates.map((gt) => (gt.missed ? '🟨' : '🟩')).join('') };
+      if (!r.done) { // the first finish is the official result, like Wordle
+        Object.assign(r, g.result, { done: true });
+        save.dailyStreak = save.dailyLast === n - 1 ? (save.dailyStreak || 0) + 1 : save.dailyLast === n ? (save.dailyStreak || 1) : 1;
+        save.dailyLast = n;
+        Object.keys(save.daily).forEach((k) => { if (+k < n - 30) delete save.daily[k]; });
+      }
+      r.bestTime = Math.min(r.bestTime || 1e9, g.time);
+      writeSave(); mode = 'daily'; menuSel = 0; shareMsgT = 0; toastT = 0; return;
+    }
     save.stars[g.i] = Math.max(save.stars[g.i] || 0, stars); save.unlocked = Math.max(save.unlocked, Math.min(LEVELS - 1, g.i + 1));
     writeSave(); g.stars = stars;
     mode = g.i === LEVELS - 1 ? 'ending' : 'clear'; menuSel = 0;

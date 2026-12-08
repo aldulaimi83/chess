@@ -139,6 +139,31 @@
     const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
     if (x >= shopRect.x && x <= shopRect.x + shopRect.w && y >= shopRect.y && y <= shopRect.y + shopRect.h) openShopNow();
   });
+  // Daily Challenge share: copying and the phone share sheet are only allowed inside the tap itself.
+  let shareRect = null, shareMsg = '', shareMsgT = 0, sharedAt = 0;
+  function shareText() {
+    const n = game && game.daily, r = n && save.daily && save.daily[n];
+    if (!r || !r.done) return '';
+    const st = '⭐'.repeat(r.stars) + '☆'.repeat(3 - r.stars), sk = streakNow();
+    return `Stickman Math Quest Daily #${n} ${DAILY_ICON[(n - 1) % DAILY_ICON.length]}\n${r.gates}  ${st}\n⏱ ${fmtTime(r.time)}${sk > 1 ? `  🔥 ${sk}-day streak` : ''}\nCan you beat me? https://game.youooo.com/stickman-math.html?daily`;
+  }
+  function copyFallback(t) {
+    try { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
+  }
+  function shareNow() {
+    if (performance.now() - sharedAt < 800) return; sharedAt = performance.now();
+    const t = shareText(); if (!t) return;
+    const done = (msg) => { shareMsg = msg; shareMsgT = 3; };
+    if (isTouch && navigator.share) { navigator.share({ text: t }).then(() => done('Shared! 🎉')).catch(() => { done(copyFallback(t) ? 'Copied! Paste it to a friend 📋' : 'Could not share'); }); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => done('Copied! Paste it to a friend 📋')).catch(() => done(copyFallback(t) ? 'Copied! Paste it to a friend 📋' : 'Could not copy'));
+    else done(copyFallback(t) ? 'Copied! Paste it to a friend 📋' : 'Could not copy');
+  }
+  canvas.addEventListener('click', (e) => {
+    if (!shareRect) return;
+    const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+    if (x >= shareRect.x && x <= shareRect.x + shareRect.w && y >= shareRect.y && y <= shareRect.y + shareRect.h) shareNow();
+  });
+  window.addEventListener('keydown', (e) => { if (mode === 'daily' && menuSel === 0 && (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyX')) shareNow(); });
   let clickPt = null;
   canvas.addEventListener('pointerdown', (e) => {
     unlockAudio();
@@ -287,6 +312,14 @@
   ];
   const PER = 6, LEVELS = 30; // 5 worlds x 6
   const BOSS_LEVELS = new Set([LEVELS - 1]); // one boss: the Equation Emperor waits at the very end
+  // ---- Daily Challenge: one level per day, the same for every player (seeded by the date) ----
+  const DAILY = 100, DAILY_EPOCH = Date.UTC(2026, 11, 8);
+  const DAILY_ICON = ['➕', '➖', '✖️', '➗', '🧮'];
+  function dailyNum() { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - DAILY_EPOCH) / 86400000) + 1; }
+  function msToMidnight() { const d = new Date(), m = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); return m - d; }
+  const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function dailyRec(n) { save.daily = save.daily || {}; return save.daily[n] || (save.daily[n] = { tries: 0 }); }
+  function streakNow() { const n = dailyNum(); return (save.dailyLast === n || save.dailyLast === n - 1) ? (save.dailyStreak || 0) : 0; }
   // ---- the math-symbol fighters ----
   const FOES = {
     plus:   { g: '+', name: 'Plus',   c: '#ff5a4f', w: 34, h: 46, hp: 2, spd: 120, ai: 'charger' },
@@ -339,9 +372,10 @@
   // ---------------- Level building (generated, the same every time for each level) ----------------
   const GY = 450; // base ground height
   function buildLevel(i) {
-    const wi = Math.floor(i / PER), step = i % PER, boss = BOSS_LEVELS.has(i), rng = rngFrom(i * 7919 + 13), world = WORLDS[wi];
+    const dn = i === DAILY ? dailyNum() : 0;
+    const wi = dn ? (dn - 1) % WORLDS.length : Math.floor(i / PER), step = dn ? 3 : i % PER, boss = !dn && BOSS_LEVELS.has(i), rng = rngFrom(dn ? dn * 104729 + 7 : i * 7919 + 13), world = WORLDS[wi];
     const g = {
-      i, wi, world, boss, rng, solids: [], gates: [], blocks: [], enemies: [], coins: [], hearts: [], particles: [], shots: [], waves: [], texts: [],
+      i, daily: dn, wi, world, boss, rng, solids: [], gates: [], blocks: [], enemies: [], coins: [], hearts: [], particles: [], shots: [], waves: [], texts: [],
       time: 0, cam: 0, shake: 0, hitstop: 0, slowmo: 0, flash: 0, coinsGot: 0, wrong: 0, solvedHere: 0, combo: 0, comboT: 0, best: 0,
       whistleCd: 0, stun: 0, won: false, wonT: 0, failed: false, exit: null, bossObj: null, question: null, qStep: 0
     };
@@ -463,6 +497,7 @@
 
   // ---------------- Game state ----------------
   let mode = 'title', game = null, menuSel = 0, transition = 0, transitionTo = null, last = 0, levelIndex = 0, hearts = 3;
+  if (/[?&]daily\b/.test(location.search)) menuSel = 1; // shared daily link: the Daily Challenge button is selected first
   // Phone held upright while playing: ask to turn it sideways (the game pauses until then).
   const rotAsk = document.getElementById('rotask');
   let rotSkipped = false, rotPaused = false;
@@ -483,8 +518,9 @@
     g.safe = { x: g.start.x, y: g.start.y };
     hearts = 3; game = g; mode = 'play';
     playMusic(g.wi);
-    toast(g.boss ? `${g.world.boss}!` : `${g.world.name} ${g.i % PER + 1}: ${g.world.topic}`, 2.6);
-    if (i === 0 && !g.boss) setTimeout(() => { if (game === g) toast('NEW: grab a math fighter 🤚 and THROW it at others or at the answer!', 3.4); }, 2700);
+    if (g.daily) { const r = dailyRec(g.daily); r.tries++; writeSave(); }
+    toast(g.daily ? `Daily Challenge #${g.daily}: ${g.world.topic}` : g.boss ? `${g.world.boss}!` : `${g.world.name} ${g.i % PER + 1}: ${g.world.topic}`, 2.6);
+    if (i === 0 && !g.boss && !g.daily) setTimeout(() => { if (game === g) toast('NEW: grab a math fighter 🤚 and THROW it at others or at the answer!', 3.4); }, 2700);
   }
 
   // ---------------- Combat ----------------
@@ -554,7 +590,7 @@
         toast(`${q.text.replace('?', q.ans)}  ✔`, 1.8);
       }
     } else {
-      SFX2.wrong(); b.flash = .5; g.wrong++; g.combo = 0;
+      SFX2.wrong(); b.flash = .5; g.wrong++; g.combo = 0; if (b.gate) b.gate.missed = true;
       floatText(g, b.x + b.w / 2, b.y - 10, 'Try again!', '#ff8a8a');
       b.dead = true; sparks(g, b.x + b.w / 2, b.y + b.h / 2, '#ff6b6b', 14);
       hurtPlayer(g, 'Wrong answer');
@@ -943,6 +979,18 @@
   }
   function finishLevel(g) {
     const stars = 1 + (g.wrong === 0 ? 1 : 0) + (hearts >= 2 ? 1 : 0);
+    if (g.daily) {
+      const n = g.daily, r = dailyRec(n);
+      g.stars = stars; g.result = { stars, time: g.time, wrong: g.wrong, gates: g.gates.map((gt) => (gt.missed ? '🟨' : '🟩')).join('') };
+      if (!r.done) { // the first finish is the official result, like Wordle
+        Object.assign(r, g.result, { done: true });
+        save.dailyStreak = save.dailyLast === n - 1 ? (save.dailyStreak || 0) + 1 : save.dailyLast === n ? (save.dailyStreak || 1) : 1;
+        save.dailyLast = n;
+        Object.keys(save.daily).forEach((k) => { if (+k < n - 30) delete save.daily[k]; });
+      }
+      r.bestTime = Math.min(r.bestTime || 1e9, g.time);
+      writeSave(); mode = 'daily'; menuSel = 0; shareMsgT = 0; toastT = 0; return;
+    }
     save.stars[g.i] = Math.max(save.stars[g.i] || 0, stars); save.unlocked = Math.max(save.unlocked, Math.min(LEVELS - 1, g.i + 1));
     writeSave(); g.stars = stars;
     mode = g.i === LEVELS - 1 ? 'ending' : 'clear'; menuSel = 0;
@@ -1230,7 +1278,7 @@
     for (let k = 0; k < 3; k++) { ctx.globalAlpha = k < hearts ? 1 : .22; ctx.fillText('♥', 24 + k * 24, 37); } ctx.globalAlpha = 1;
     ctx.fillStyle = '#ffcf3a'; ctx.beginPath(); ctx.ellipse(118, 30, 7, 9, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = '800 15px Inter, sans-serif'; ctx.fillText('× ' + g.coinsGot, 130, 35);
-    ctx.fillStyle = '#f0c36a'; ctx.font = '900 12px Orbitron, sans-serif'; ctx.fillText(g.boss ? 'FINAL BOSS' : `${g.wi + 1}-${g.i % PER + 1}`, 200, 35);
+    ctx.fillStyle = '#f0c36a'; ctx.font = '900 12px Orbitron, sans-serif'; ctx.fillText(g.daily ? `DAILY #${g.daily}` : g.boss ? 'FINAL BOSS' : `${g.wi + 1}-${g.i % PER + 1}`, 200, 35);
     glass(W - 150, 10, 138, 40);
     const ready = g.whistleCd <= 0; ctx.fillStyle = ready ? '#7dffb0' : 'rgba(255,255,255,.3)'; ctx.font = '700 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♪', W - 128, 37);
     ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(W - 112, 27, 84, 7); ctx.fillStyle = ready ? '#7dffb0' : '#f0c36a'; ctx.fillRect(W - 112, 27, 84 * (1 - g.whistleCd / WHISTLE_CD), 7);
@@ -1260,8 +1308,8 @@
   }
   const clicked = (r) => clickPt && clickPt.x >= r.x && clickPt.x <= r.x + r.w && clickPt.y >= r.y && clickPt.y <= r.y + r.h;
   let titleT = 0;
-  function menu(items, y0) {
-    const rects = items.map((it, k) => button(it[0], W / 2 - 130, y0 + k * 58, 260, 46, menuSel === k));
+  function menu(items, y0, gap = 58) {
+    const rects = items.map((it, k) => button(it[0], W / 2 - 130, y0 + k * gap, 260, 46, menuSel === k));
     rects.forEach((r, k) => { if (clicked(r)) { menuSel = k; items[k][1](); } });
     if (input.okP) items[menuSel] && items[menuSel][1]();
     return rects;
@@ -1275,7 +1323,10 @@
     ctx.font = '700 15px Inter, sans-serif'; ctx.fillStyle = '#e9ecff'; ctx.fillText('Run, jump and fight — hit the right answer to open the way!', W / 2, 202);
     drawTamer(W / 2 - 230, 300, ['run', 'jab', 'kick', 'jump'][Math.floor(titleT * 1.2) % 4], titleT * 12, 1, 1);
     drawTamer(W / 2 + 230, 300, ['idle', 'cross', 'airkick', 'run'][Math.floor(titleT * 1.2 + 2) % 4], titleT * 12, -1, 1);
-    menu([['PLAY', () => { mode = 'map'; menuSel = Math.min(save.unlocked, LEVELS - 1); SFX.select(); }], ['🎨 TAMER COLOR', () => { mode = 'skin'; menuSel = save.skin || 0; SFX.select(); }], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 230);
+    const dn = dailyNum(), dr = save.daily && save.daily[dn], sk = streakNow();
+    const dRects = menu([['PLAY', () => { mode = 'map'; menuSel = Math.min(save.unlocked, LEVELS - 1); SFX.select(); }], [`📅 DAILY #${dn}${dr && dr.done ? '  ✔' : ''}`, () => startLevel(DAILY)], ['🎨 TAMER COLOR', () => { mode = 'skin'; menuSel = save.skin || 0; SFX.select(); }], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 216, 52);
+    if (!(dr && dr.done)) { const r = dRects[1], pulse = .5 + .5 * Math.sin(titleT * 5); ctx.fillStyle = `rgba(255,90,79,${.75 + .25 * pulse})`; roundRect(r.x + r.w - 40, r.y - 8, 52, 20, 10); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '900 10px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('NEW', r.x + r.w - 14, r.y + 6); }
+    if (sk > 0) { ctx.font = '800 13px Inter, sans-serif'; ctx.fillStyle = '#ffb35c'; ctx.textAlign = 'left'; ctx.fillText(`🔥 ${sk}`, dRects[1].x + dRects[1].w + 12, dRects[1].y + 28); ctx.textAlign = 'center'; }
     ctx.font = '700 13px Inter, sans-serif'; ctx.fillStyle = '#cfd3ff'; ctx.fillText(`Equations solved: ${save.solved || 0}   ·   Stars: ${Object.values(save.stars).reduce((a, b) => a + b, 0)} / ${LEVELS * 3}`, W / 2, 508);
     shopRect = button('👕 GET THE SHIRT', W - 214, 18, 196, 40, false);
     // the cast of math fighters marching along the bottom
@@ -1300,7 +1351,7 @@
       if (clicked({ x, y, w, h })) { menuSel = k; save.skin = k; writeSave(); SFX.select(); }
     });
     if (input.okP) { save.skin = menuSel; writeSave(); SFX.select(); }
-    const done = button('✔ DONE', W / 2 - 90, H - 62, 180, 44, true); if (clicked(done)) { mode = 'title'; menuSel = 1; }
+    const done = button('✔ DONE', W / 2 - 90, H - 62, 180, 44, true); if (clicked(done)) { mode = 'title'; menuSel = 2; }
   }
   function drawMap() {
     drawBg(WORLDS[Math.floor(menuSel / PER)], menuSel * 120, performance.now() / 1000);
@@ -1327,7 +1378,7 @@
   function drawPause() {
     drawPlay(game); overlayDark();
     ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '900 34px Orbitron, sans-serif'; ctx.fillText('PAUSED', W / 2, 130);
-    menu([['RESUME', () => { mode = 'play'; }], ['RESTART LEVEL', () => startLevel(game.i)], ['LEVEL MAP', () => { mode = 'map'; menuSel = game.i; }], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 170);
+    menu([['RESUME', () => { mode = 'play'; }], ['RESTART LEVEL', () => startLevel(game.i)], [game.daily ? 'MAIN MENU' : 'LEVEL MAP', () => { if (game.daily) { mode = 'title'; menuSel = 1; } else { mode = 'map'; menuSel = game.i; } }], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 170);
   }
   function drawClear() {
     drawPlay(game); overlayDark();
@@ -1338,11 +1389,27 @@
     ctx.fillStyle = '#9aa0c3'; ctx.font = '600 13px Inter, sans-serif'; ctx.fillText('★ finish   ★ no wrong answers   ★ finish with 2+ hearts', W / 2, 230);
     menu([['NEXT LEVEL', () => startLevel(Math.min(LEVELS - 1, g.i + 1))], ['PLAY AGAIN', () => startLevel(g.i)], ['LEVEL MAP', () => { mode = 'map'; menuSel = Math.min(LEVELS - 1, g.i + 1); }]], 262);
   }
+  function drawDaily(dt) {
+    drawPlay(game); overlayDark();
+    const g = game, n = g.daily, r = (save.daily && save.daily[n]) || g.result;
+    ctx.textAlign = 'center'; ctx.fillStyle = '#f0c36a'; ctx.font = '900 32px Orbitron, sans-serif'; ctx.fillText(`DAILY #${n} COMPLETE!`, W / 2, 80);
+    ctx.font = '40px sans-serif'; ctx.fillStyle = '#ffd34d'; ctx.fillText('★'.repeat(r.stars) + '☆'.repeat(3 - r.stars), W / 2, 132);
+    ctx.font = '30px sans-serif'; ctx.fillText(r.gates, W / 2, 174);
+    ctx.font = '700 15px Inter, sans-serif'; ctx.fillStyle = '#fff';
+    const sk = streakNow();
+    ctx.fillText(`Time ${fmtTime(r.time)}  ·  Wrong answers ${r.wrong}${sk > 0 ? `  ·  🔥 ${sk}-day streak` : ''}`, W / 2, 206);
+    if (g.result && g.result.time !== r.time) { ctx.fillStyle = '#9aa0c3'; ctx.font = '600 13px Inter, sans-serif'; ctx.fillText(`This run ${fmtTime(g.result.time)} — your first finish today is the one that counts`, W / 2, 228); }
+    const rects = menu([['📋 SHARE MY RESULT', () => {}], ['PLAY AGAIN', () => startLevel(DAILY)], ['MAIN MENU', () => { mode = 'title'; menuSel = 1; }]], 246);
+    shareRect = rects[0];
+    if (shareMsgT > 0) { shareMsgT -= dt; ctx.globalAlpha = Math.min(1, shareMsgT * 2); ctx.fillStyle = '#7dffb0'; ctx.font = '900 16px Inter, sans-serif'; ctx.fillText(shareMsg, W / 2, 438); ctx.globalAlpha = 1; }
+    const ms = msToMidnight(), hh = Math.floor(ms / 3600000), mm = Math.floor(ms / 60000) % 60;
+    ctx.fillStyle = '#cfd3ff'; ctx.font = '700 13px Inter, sans-serif'; ctx.fillText(`Next daily challenge in ${hh}h ${String(mm).padStart(2, '0')}m — same level for every player today`, W / 2, 470);
+  }
   function drawFail() {
     drawPlay(game); overlayDark();
     ctx.textAlign = 'center'; ctx.fillStyle = '#ff8a8a'; ctx.font = '900 34px Orbitron, sans-serif'; ctx.fillText('OUT OF HEARTS', W / 2, 130);
     ctx.fillStyle = '#fff'; ctx.font = '700 15px Inter, sans-serif'; ctx.fillText('Take your time on the questions — you can do it!', W / 2, 165);
-    menu([['TRY AGAIN', () => startLevel(game.i)], ['LEVEL MAP', () => { mode = 'map'; menuSel = game.i; }]], 200);
+    menu([['TRY AGAIN', () => startLevel(game.i)], [game.daily ? 'MAIN MENU' : 'LEVEL MAP', () => { if (game.daily) { mode = 'title'; menuSel = 1; } else { mode = 'map'; menuSel = game.i; } }]], 200);
   }
   function drawEnding() {
     drawBg(WORLDS[4], performance.now() / 30, performance.now() / 1000); overlayDark();
@@ -1359,7 +1426,7 @@
       if (e.code === 'ArrowLeft') menuSel = Math.max(0, menuSel - 1);
       if (e.code === 'ArrowDown') menuSel = Math.min(11, menuSel + 6);
       if (e.code === 'ArrowUp') menuSel = Math.max(0, menuSel - 6);
-      if (e.code === 'Escape' || e.code === 'Backspace') { mode = 'title'; menuSel = 1; }
+      if (e.code === 'Escape' || e.code === 'Backspace') { mode = 'title'; menuSel = 2; }
       return;
     }
     if (mode === 'map') {
@@ -1369,7 +1436,7 @@
       if (e.code === 'ArrowUp') menuSel = Math.max(0, menuSel - PER);
       if (e.code === 'Escape') { mode = 'title'; menuSel = 0; }
     } else {
-      const n = mode === 'pause' ? 4 : mode === 'clear' ? 3 : mode === 'title' ? 3 : mode === 'ending' ? 3 : 2;
+      const n = mode === 'pause' ? 4 : mode === 'clear' ? 3 : mode === 'title' ? 4 : mode === 'ending' ? 3 : mode === 'daily' ? 3 : 2;
       if (e.code === 'ArrowDown') menuSel = (menuSel + 1) % n;
       if (e.code === 'ArrowUp') menuSel = (menuSel + n - 1) % n;
       if (mode === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) { setTimeout(() => { mode = 'play'; }, 0); }
@@ -1398,9 +1465,11 @@
     else if (mode === 'skin') drawSkin();
     else if (mode === 'clear') drawClear();
     else if (mode === 'fail') drawFail();
+    else if (mode === 'daily') drawDaily(rdt);
     else if (mode === 'ending') drawEnding();
     if (transition > 0) { const r = Math.abs(transition - .5) * 2 * Math.hypot(W, H); ctx.fillStyle = '#05060d'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(W / 2, H / 2, Math.max(0, r), 0, 7, true); ctx.fill(); }
     if (mode !== 'title' && mode !== 'ending') shopRect = null;
+    if (mode !== 'daily') shareRect = null;
     rotCheck();
     touchUI.classList.toggle('playing', mode === 'play');
     input.jumpP = false; input.atkP = false; input.yoyoP = false; input.whistleP = false; input.grabP = false; input.drawP = false; input.dashP = false; input.okP = false; input.pauseP = false; clickPt = null;
@@ -1408,5 +1477,5 @@
   }
   resize();
   requestAnimationFrame(frame);
-  window.__math = { get mode() { return mode; }, get game() { return game; }, get hearts() { return hearts; }, start: (i) => loadLevel(i), save: () => save, unlockAll: () => { save.unlocked = LEVELS - 1; writeSave(); }, input, spawn: (t, x, y) => spawnEnemy(game, t, x, y) };
+  window.__math = { get mode() { return mode; }, get game() { return game; }, get hearts() { return hearts; }, start: (i) => loadLevel(i), daily: () => loadLevel(DAILY), finish: () => finishLevel(game), shareText: () => shareText(), DAILY, save: () => save, unlockAll: () => { save.unlocked = LEVELS - 1; writeSave(); }, input, spawn: (t, x, y) => spawnEnemy(game, t, x, y) };
 })();
