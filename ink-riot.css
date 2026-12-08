@@ -1,0 +1,23 @@
+/* INK RIOT — black ink, red accent, on top of the shared Stickman layout */
+body.ir{background:#151214}
+.ir .ody-top{background:#0d0b0c;border-bottom:2px solid #c8141c}
+.ir .ody-brand h1{color:#fff;font-family:'Permanent Marker',Inter,sans-serif;letter-spacing:1px}
+.ir .ody-mark{background:#c8141c;color:#fff}
+.ir .ody-stage{background:#151214}
+.ir canvas#game{box-shadow:0 0 0 3px #111,0 18px 50px rgba(200,20,28,.25)}
+.ir .ody-touch button{border-color:rgba(255,255,255,.4);background:rgba(17,17,17,.42)}
+.ir .ody-touch button.on{background:rgba(200,20,28,.65)}
+.ir .ody-touch .acts .atk{background:rgba(200,20,28,.55)}
+.ir .ody-touch .acts .rage{background:rgba(120,0,6,.55)}
+.ir .ody-touch .acts .blk{background:rgba(255,255,255,.22)}
+.ir .ody-info{color:#e9e4da}
+.ir .ody-info h2{font-family:'Permanent Marker',Inter,sans-serif;color:#ff4a52}
+.ir .ody-info b{color:#fff}
+.ir .ir-cta{text-align:center;margin:14px 0 6px}
+.ir .ir-cta a{display:inline-block;margin:4px;padding:10px 18px;border-radius:999px;background:#c8141c;color:#fff;font-weight:800;text-decoration:none}
+.ir .ir-cta a.alt{background:#2b2527}
+.ir .ir-rate{font-size:13px;color:#a8a19a;text-align:center}
+/* six small buttons in the right strip when the phone is sideways */
+@media (hover:none) and (pointer:coarse) and (orientation:landscape){
+  .ir .ody-touch .acts .row.sm button{height:40px;font-size:17px}
+}

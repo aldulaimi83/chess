@@ -3,6 +3,7 @@
   'use strict';
 
   const GAMES = [
+    { id: 'ink-riot', title: 'INK RIOT', cat: 'Arcade', tags: ['Fighting', 'Daily'], url: 'ink-riot.html', badge: 'New', desc: 'Fast stickman fighting in a torn-up notebook city. Parry, draw ink blades and walls, throw enemies into the shredder, beat 5 bosses and the Daily Riot.' },
     { id: 'daily-word', title: 'Daily Word', cat: 'Puzzle', tags: ['Daily', 'Word'], url: 'daily-word.html', badge: 'New', desc: 'Guess the hidden five-letter word in six tries. A new word for everyone every day, plus unlimited practice.' },
     { id: 'stickman-odyssey', title: 'Stickman Odyssey', cat: 'Platformer', tags: ['Adventure', 'Yo-yo'], url: 'stickman-odyssey.html', badge: 'New', desc: '20 levels, 5 bosses and sneaky trap floors. Swing with the yo-yo, whistle to reveal secret paths.' },
     { id: 'stickman-math', title: 'Stickman Math Quest', cat: 'Platformer', tags: ['Action', 'Math'], url: 'stickman-math.html', badge: 'New', desc: 'Run, punch and dash through a world made of numbers. Fight Pi, Plus, Infinity and other math symbols, grab them and throw them at the right answer.' },

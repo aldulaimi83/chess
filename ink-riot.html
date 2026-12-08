@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>INK RIOT - Fast Stickman Fighting Game, Free in Your Browser | YouOOO Games</title>
+  <meta name="description" content="Play INK RIOT free: a fast stickman brawler in a torn-up notebook city. Parry, draw ink walls and blades, grab and throw enemies into the shredder, fight 5 bosses, climb style ranks to INSANE and beat the Daily Riot.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://game.youooo.com/ink-riot.html">
+  <meta property="og:title" content="INK RIOT - Fast Stickman Fighting Game">
+  <meta property="og:description" content="One stickman. Five gangs. Five bosses. Draw-to-kill ink, perfect parries, Overclock slow-mo and a new Daily Riot every day.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://game.youooo.com/ink-riot.html">
+  <meta property="og:image" content="https://game.youooo.com/thumbs/ink-riot.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="INK RIOT - Fast Stickman Fighting Game">
+  <meta name="twitter:description" content="Parry, draw, grab, throw. Beat the Daily Riot and share your rank.">
+  <meta name="twitter:image" content="https://game.youooo.com/thumbs/ink-riot.webp">
+  <meta name="theme-color" content="#151214">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&amp;family=Orbitron:wght@700;900&amp;family=Permanent+Marker&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stickman-odyssey.css?v=20261206q">
+  <link rel="stylesheet" href="stickman-math.css?v=6">
+  <link rel="stylesheet" href="stickman-phone.css?v=2">
+  <link rel="stylesheet" href="ink-riot.css?v=1">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"VideoGame",
+    "name":"INK RIOT",
+    "description":"A fast stickman fighting game in a notebook city: parries, draw-to-kill ink, grabs and throws, 5 bosses, style ranks and a Daily Riot.",
+    "url":"https://game.youooo.com/ink-riot.html",
+    "image":"https://game.youooo.com/thumbs/ink-riot.webp",
+    "applicationCategory":"Game",
+    "gamePlatform":["Web browser","Desktop","Mobile"],
+    "genre":["Action","Fighting","Beat 'em up"],
+    "numberOfPlayers":1,
+    "playMode":"SinglePlayer",
+    "isAccessibleForFree":true,
+    "inLanguage":"en",
+    "publisher":{"@type":"Organization","name":"YouOOO Games","url":"https://game.youooo.com/"}
+  }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3c95568bc0b4d2382a4e6c5a51c4242"}'></script>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Youooo Games">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="/install.js?v=1" defer></script>
+</head>
+<body class="mq ir">
+  <header class="ody-top">
+    <a href="games.html" class="ody-back">← Games</a>
+    <div class="ody-brand"><span class="ody-mark">Y</span><div><small>YouOOO Games</small><h1>INK RIOT</h1></div></div>
+    <button class="ody-full" id="fullBtn" type="button">⛶ Fullscreen</button>
+  </header>
+  <main class="ody-stage" id="stage">
+    <canvas id="game" width="960" height="540" tabindex="0" aria-label="INK RIOT game"></canvas>
+    <div class="rot-ask" id="rotask" hidden><div class="phone">📱</div><h3>Turn your phone sideways</h3><p>INK RIOT is much bigger and easier to fight sideways.</p><button type="button" id="rotskip">Play upright anyway</button></div>
+    <div class="ody-touch" id="touch" aria-label="Touch controls">
+      <div class="pad"><button data-btn="left" aria-label="Left">◀</button><button data-btn="right" aria-label="Right">▶</button></div>
+      <div class="acts"><div class="row sm"><button data-btn="block" class="blk" aria-label="Block and parry">🛡</button><button data-btn="draw" class="draw" aria-label="Draw ink">✏️</button><button data-btn="grab" class="grab" aria-label="Grab and throw">🤚</button><button data-btn="yoyo" aria-label="Yo-yo">🪀</button><button data-btn="dash" aria-label="Dash">»</button><button data-btn="rage" class="rage" aria-label="Rage overclock">🔥</button></div><div class="row"><button data-btn="attack" class="big atk" aria-label="Attack">👊</button><button data-btn="jump" class="big" aria-label="Jump">⤒</button></div></div>
+      <button data-btn="pause" class="pz" aria-label="Menu">☰ Menu</button>
+      <a class="home" href="games.html">← Games</a>
+    </div>
+    <p class="ody-tip">Tip: turn your phone sideways for a bigger view ↻</p>
+  </main>
+  <section class="ody-info">
+    <p class="ir-cta"><a href="ink-riot.html?daily">🖋️ Today's Daily Riot</a><a class="alt" href="stickman-math.html">Tamer's first game: Stickman Math Quest</a></p>
+    <p class="ir-rate">Stylized ink action. No blood, no gore, no swearing. Best for ages 10 and up.</p>
+    <h2>How to fight</h2>
+    <ul>
+      <li><b>Move</b> ← → or A/D · <b>Jump</b> Z / Space / ↑ (twice for a double jump) · <b>Dash</b> Shift or double-tap a direction (you dodge through attacks)</li>
+      <li><b>Attack</b> X: punch, punch, kick combo · in the air: flying kick · ↓ + X in the air: ground pound</li>
+      <li><b>Block</b> Q (🛡): hold to block. Press it <b>just before</b> a hit lands for a <b>PERFECT PARRY</b>: time freezes, bullets bounce back and your next attack is a huge counter finisher</li>
+      <li><b>Draw ink</b> E (✏️): standing still draws an ink <b>wall</b> (blocks bullets and lasers) · running draws a <b>slash</b> that cuts everything in a line · in the air draws a <b>spike</b> strike · tap twice fast for a <b>ramp</b></li>
+      <li><b>Grab</b> F (🤚): pick up enemies, books, ink pots, staples, even a worn-down boss, then throw them. Throw them into the <b>shredder</b> or off the edge of the page</li>
+      <li><b>Yo-yo</b> C: pulls enemies to you (great against Pencil Snipers) · <b>Rage</b> R (🔥): when the rage bar is full, <b>OVERCLOCK</b> slows the world for 6 seconds and every kill chains to the next enemy</li>
+      <li><b>Style rank</b>: D, C, B, A, S, INSANE. Mix your moves to climb, spamming the same move earns less, getting hit drops you</li>
+      <li><b>Weapons</b>: pencil spear, ruler sword, ink pistol, eraser shield, and the stapler gun after you beat the Stapler</li>
+    </ul>
+    <p>The gangs: <b>Scribbles</b> swarm and lunge, <b>Doodle Brutes</b> grab you (mash to break free), <b>Ruler Knights</b> block from the front (get behind them, kick, pound or throw), <b>Pencil Snipers</b> aim a red laser before they shoot, and <b>Ink Bombers</b> explode into slowing ink puddles, so throw them into the crowd. The bosses: <b>The Eraser</b> erases the floor, <b>Highlighter</b> sweeps neon lasers, <b>Stapler</b> staples you to the spot, the <b>Sharpie Twins</b> swap places and enrage each other, and <b>The Editor</b> rewrites the rules: gravity flips, controls swap, the page mirrors.</p>
+    <p><b>Modes</b>: Story (5 worlds, 20 pages, 5 bosses), <b>Daily Riot</b> (90 seconds, the same riot for every player, share your KOs and rank), endless <b>Arena</b> and <b>Boss Rush</b>.</p>
+  </section>
+  <footer class="ody-foot"><a href="index.html">YouOOO Games</a><span>·</span><a href="https://youooo.com">youooo.com</a></footer>
+  <script src="ink-riot.js?v=1"></script>
+  <script>
+    document.getElementById('fullBtn').addEventListener('click',()=>{const s=document.getElementById('stage');(document.fullscreenElement?document.exitFullscreen():(s.requestFullscreen||s.webkitRequestFullscreen||(()=>{})).call(s))?.catch?.(()=>{});setTimeout(()=>window.dispatchEvent(new Event('resize')),200);});
+    document.addEventListener('fullscreenchange',()=>setTimeout(()=>window.dispatchEvent(new Event('resize')),100));
+  </script>
+</body>
+</html>
