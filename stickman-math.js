@@ -113,6 +113,19 @@
       ['mouseup', 'mouseleave'].forEach((t) => b.addEventListener(t, () => { input[d] = false; b.classList.remove('on'); }));
     });
   }
+  // Shop link: phones only allow a new tab inside the tap itself, so the shirt button is handled here, not in the draw loop.
+  const SHOP_URL = 'https://stickman-math-quest-shop.printify.me';
+  let shopRect = null, shopOpenedAt = 0;
+  function openShopNow() {
+    if (performance.now() - shopOpenedAt < 800) return; shopOpenedAt = performance.now();
+    let w = null; try { w = window.open(SHOP_URL, '_blank'); } catch (e) { /* blocked */ }
+    if (w) { try { w.opener = null; } catch (e) { /* ignore */ } } else location.href = SHOP_URL;
+  }
+  canvas.addEventListener('click', (e) => {
+    if (!shopRect) return;
+    const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+    if (x >= shopRect.x && x <= shopRect.x + shopRect.w && y >= shopRect.y && y <= shopRect.y + shopRect.h) openShopNow();
+  });
   let clickPt = null;
   canvas.addEventListener('pointerdown', (e) => {
     unlockAudio();
@@ -1214,6 +1227,7 @@
     const rects = items.map((it, k) => button(it[0], W / 2 - 130, y0 + k * 58, 260, 46, menuSel === k));
     rects.forEach((r, k) => { if (clicked(r)) { menuSel = k; items[k][1](); } });
     if (input.okP) items[menuSel] && items[menuSel][1]();
+    return rects;
   }
   function drawTitle(dt) {
     titleT += dt; drawBg(WORLDS[Math.floor(titleT / 6) % 5], titleT * 60, titleT);
@@ -1226,14 +1240,12 @@
     drawTamer(W / 2 + 230, 300, ['idle', 'cross', 'airkick', 'run'][Math.floor(titleT * 1.2 + 2) % 4], titleT * 12, -1, 1);
     menu([['PLAY', () => { mode = 'map'; menuSel = Math.min(save.unlocked, LEVELS - 1); SFX.select(); }], ['🎨 TAMER COLOR', () => { mode = 'skin'; menuSel = save.skin || 0; SFX.select(); }], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 230);
     ctx.font = '700 13px Inter, sans-serif'; ctx.fillStyle = '#cfd3ff'; ctx.fillText(`Equations solved: ${save.solved || 0}   ·   Stars: ${Object.values(save.stars).reduce((a, b) => a + b, 0)} / ${LEVELS * 3}`, W / 2, 508);
-    const shirt = button('👕 GET THE SHIRT', W - 214, 18, 196, 40, false); if (clicked(shirt)) openShop();
+    shopRect = button('👕 GET THE SHIRT', W - 214, 18, 196, 40, false);
     // the cast of math fighters marching along the bottom
     const cast = Object.values(FOES).filter((f) => !f.mini);
     cast.forEach((f, k) => { const sp = Math.min(96, 880 / (cast.length - 1)), x = W / 2 - (cast.length - 1) * sp / 2 + k * sp, y = 470 - f.h / 2 + (f.fly ? -24 : 0) + Math.abs(Math.sin(titleT * 4 + k)) * -4; ctx.save(); ctx.translate(x, y); drawFoe(f, 'walk', titleT + k, -1); ctx.restore(); });
     ctx.fillStyle = '#9aa0c3'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Keys: ← → move · Space jump · X attack · F grab/throw · E draw a line · C yo-yo · V whistle · Shift dash', W / 2, 530);
   }
-  const SHOP_URL = 'https://stickman-math-quest-shop.printify.me';
-  const openShop = () => { try { window.open(SHOP_URL, '_blank', 'noopener'); } catch (e) { location.href = SHOP_URL; } };
   function drawSkin() {
     titleT += 1 / 60; drawBg(WORLDS[0], titleT * 40, titleT);
     ctx.fillStyle = 'rgba(5,6,13,.6)'; ctx.fillRect(0, 0, W, H);
@@ -1300,7 +1312,7 @@
     ctx.textAlign = 'center'; ctx.fillStyle = '#f0c36a'; ctx.font = '900 34px Orbitron, sans-serif'; ctx.fillText('YOU ARE A MATH HERO!', W / 2, 130);
     ctx.fillStyle = '#fff'; ctx.font = '700 16px Inter, sans-serif'; ctx.fillText(`The Equation Emperor is defeated. Equations solved: ${save.solved}`, W / 2, 170);
     drawTamer(W / 2, 200, 'whistle', performance.now() / 100, 1, 1);
-    menu([['LEVEL MAP', () => { mode = 'map'; menuSel = 0; }], ['👕 GET THE SHIRT', openShop], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 300);
+    shopRect = menu([['LEVEL MAP', () => { mode = 'map'; menuSel = 0; }], ['👕 GET THE SHIRT', () => { if (!clickPt) openShopNow(); }], ['← ALL GAMES', () => { location.href = 'games.html'; }]], 300)[1];
   }
   // keyboard navigation for menus
   window.addEventListener('keydown', (e) => {
@@ -1351,6 +1363,7 @@
     else if (mode === 'fail') drawFail();
     else if (mode === 'ending') drawEnding();
     if (transition > 0) { const r = Math.abs(transition - .5) * 2 * Math.hypot(W, H); ctx.fillStyle = '#05060d'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(W / 2, H / 2, Math.max(0, r), 0, 7, true); ctx.fill(); }
+    if (mode !== 'title' && mode !== 'ending') shopRect = null;
     touchUI.classList.toggle('playing', mode === 'play');
     input.jumpP = false; input.atkP = false; input.yoyoP = false; input.whistleP = false; input.grabP = false; input.drawP = false; input.dashP = false; input.okP = false; input.pauseP = false; clickPt = null;
     requestAnimationFrame(frame);
