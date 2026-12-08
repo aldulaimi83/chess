@@ -208,3 +208,14 @@ img { display: block; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Merch shop */
+.nav a.nav-shop { color: var(--accent-2); }
+.nav a.nav-shop:hover { color: var(--accent); }
+.shop-banner { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; margin-top: 22px; overflow: hidden; border-radius: 22px; border: 1px solid var(--line); background: linear-gradient(120deg, #2d3363, var(--surface)); text-decoration: none; color: var(--text); }
+.shop-banner img { width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; display: block; }
+.shop-copy { display: flex; flex-direction: column; gap: 10px; padding: clamp(18px, 3vw, 36px); align-items: flex-start; }
+.shop-copy h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -.03em; }
+.shop-copy p { margin: 0; color: var(--muted); line-height: 1.5; max-width: 42ch; }
+.shop-banner:hover .btn { filter: brightness(1.08); }
+@media (max-width: 760px) { .shop-banner { grid-template-columns: 1fr; } .shop-banner img { max-height: 240px; } }

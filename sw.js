@@ -1,5 +1,5 @@
 // Youooo Games service worker: installable app, and every game playable offline.
-const CACHE = "ygames-v23";
+const CACHE = "ygames-v24";
 const PRECACHE = [
   "/",
   "/index.html",
@@ -33,8 +33,8 @@ const PRECACHE = [
   "/mesopotamia-mahjong.css?v=20261208-safe",
   "/mesopotamia-mahjong.js?v=20261206-music",
   "/mahjong-music.js?v=3",
-  "/platform.css?v=20261208-safe",
-  "/platform.js?v=20261207-math2",
+  "/platform.css?v=20261208-shop",
+  "/platform.js?v=20261208-shop",
   "/stickman-odyssey-levels.js?v=20261206m",
   "/stickman-odyssey.css?v=20261206q",
   "/stickman-odyssey.js?v=20261208a",

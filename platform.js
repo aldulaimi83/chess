@@ -44,6 +44,7 @@
   const grid = (list, extra = '') => `<div class="grid ${extra}">${list.map(card).join('')}</div>`;
   const chips = active => `<div class="chips" role="group" aria-label="Filter by category">${CATS.map(c => `<button class="chip" type="button" data-cat-filter="${c.toLowerCase()}" aria-pressed="${c.toLowerCase() === active}">${c}</button>`).join('')}</div>`;
 
+  const SHOP = 'https://stickman-math-quest-shop.printify.me/products';
   const shell = inner => `
     <a class="skip-link" href="#main">Skip to games</a>
     <header class="topbar">
@@ -52,6 +53,7 @@
         <a href="index.html"${page === 'home' ? ' aria-current="page"' : ''}>Home</a>
         <a href="games.html"${page === 'games' ? ' aria-current="page"' : ''}>All Games</a>
         <a href="dashboard.html"${page === 'dashboard' ? ' aria-current="page"' : ''}>My Games</a>
+        <a class="nav-shop" href="${SHOP}" target="_blank" rel="noopener">🛒 Shop</a>
       </nav>
       <form class="search" role="search" action="games.html"><input type="search" name="q" placeholder="Search games" aria-label="Search games" data-search autocomplete="off"></form>
       <button class="menu-button" type="button" data-menu aria-label="Open menu" aria-expanded="false">☰</button>
@@ -59,7 +61,7 @@
     <main class="main" id="main">${inner}</main>
     <footer class="footer">
       <span>© ${new Date().getFullYear()} Youooo Games · Free browser games, no downloads.</span>
-      <nav aria-label="Footer"><a href="games.html">All games</a><a href="dashboard.html">My games</a><a href="https://youooo.com">youooo.com</a><a href="https://quran.youooo.com">Quran Reader</a></nav>
+      <nav aria-label="Footer"><a href="games.html">All games</a><a href="dashboard.html">My games</a><a href="${SHOP}" target="_blank" rel="noopener">Merch shop</a><a href="https://youooo.com">youooo.com</a><a href="https://quran.youooo.com">Quran Reader</a></nav>
     </footer>`;
 
   // ---------- Pages ----------
@@ -76,6 +78,15 @@
           <div class="hero-actions"><a class="btn big" href="${g.url}" data-play="${g.id}">▶ Play now</a><a class="btn ghost" href="games.html">Browse all games</a></div>
         </div>
       </section>
+      <a class="shop-banner" href="${SHOP}" target="_blank" rel="noopener">
+        <img src="thumbs/shop-merch.webp" alt="Youooo Games t-shirts and hat" width="1200" height="720" loading="lazy">
+        <div class="shop-copy">
+          <span class="eyebrow">New · Official merch</span>
+          <h2>Wear your favorite games</h2>
+          <p>Stickman t-shirts, embroidered caps, mugs and hoodies, printed on demand and shipped to your door.</p>
+          <span class="btn big">🛒 Visit the shop</span>
+        </div>
+      </a>
       ${recent.length ? `<section class="section"><div class="section-head"><h2>Continue playing</h2><a class="text-link" href="dashboard.html">My games →</a></div>${grid(recent.slice(0, 6), 'row')}</section>` : ''}
       <section class="section" aria-labelledby="allTitle">
         <div class="section-head"><h2 id="allTitle">All games</h2><span class="count" data-count></span></div>
