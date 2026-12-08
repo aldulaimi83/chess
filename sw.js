@@ -1,5 +1,5 @@
 // Youooo Games service worker: installable app, and every game playable offline.
-const CACHE = "ygames-v19";
+const CACHE = "ygames-v20";
 const PRECACHE = [
   "/",
   "/index.html",
@@ -75,7 +75,8 @@ self.addEventListener("fetch", (e) => {
   // Pages and the manifest: newest first, cached copy when offline.
   if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith(".json") || url.pathname === "/") {
     e.respondWith(
-      fetch(req).then((response) => {
+      // no-cache: always ask the server (skips the browser's 10-minute page cache) so updates show up right away
+      fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then((response) => {
         if (response.ok) { const clone = response.clone(); caches.open(CACHE).then((c) => c.put(req, clone)); }
         return response;
       }).catch(() =>
