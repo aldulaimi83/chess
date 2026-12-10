@@ -61,49 +61,46 @@ window.__bot = setInterval(()=>{
 }, 650);
 """
 
-# ---------------------------------------------------------------- scenes
+# ---------------------------------------------------------------- scenes (short, punchy clips)
+OC = "setTimeout(()=>{const g=window.__ink.game; for(let i=0;i<5;i++) window.__ink.spawn('scribble', 200+i*140); g.rage=100; window.__ink.input.rageP=true;}, 500)"
+FLIP = "setTimeout(()=>{const g=window.__ink.game; g.rules={gflip:true,swap:false,mirror:false}; g.ruleName='gflip'; g.ruleT=6; g.banner={title:'RULE REWRITTEN',sub:'GRAVITY IS UPSIDE DOWN',t:2,red:true};}, 700)"
 def ink_scenes(rng):
-    riots = [12, 13, 14, 16, 17, 18, 9, 10]
-    bosses = [(3, 'THE ERASER WIPES\nTHE FLOOR AWAY'), (7, 'HIGHLIGHTER SWEEPS\nNEON LASERS'), (11, 'STAPLER PINS YOU\nTO THE PAGE'), (15, 'THE SHARPIE TWINS\nSWAP PLACES'), (19, 'THE FINAL BOSS\nREWRITES THE RULES')]
-    oc = "setTimeout(()=>{const g=window.__ink.game; for(let i=0;i<5;i++) window.__ink.spawn('scribble', 200+i*140); g.rage=100; window.__ink.input.rageP=true;}, 600)"
-    out = [dict(start=f"window.__ink.start('story',{rng.choice(riots)})", pre=1.5, dur=6, cap=rng.choice(['THROW THEM IN\nTHE SHREDDER', 'ONE STICKMAN.\nFIVE GANGS.', 'PARRY. DRAW.\nTHROW.']))]
-    out.append(dict(start=f"window.__ink.start('story',{rng.choice(riots)})", pre=1.2, dur=5, extra=oc, cap='OVERCLOCK:\nEVERY KILL CHAINS'))
-    for st, cap in rng.sample(bosses, 2):
-        extra = "setTimeout(()=>{const g=window.__ink.game; g.rules={gflip:true,swap:false,mirror:false}; g.ruleName='gflip'; g.ruleT=6; g.banner={title:'RULE REWRITTEN',sub:'GRAVITY IS UPSIDE DOWN',t:2,red:true};}, 900)" if st == 19 else ''
-        out.append(dict(start=f"window.__ink.start('story',{st})", pre=2.4, dur=5.5, extra=extra, cap=cap))
-    out.append(dict(start='void 0', pre=0.5, dur=4, cap='FREE. NO DOWNLOAD.\nPLAY ON YOUR PHONE', bot=False))
-    return out
-
+    riot = rng.choice([12, 13, 14, 16, 17, 18, 10])
+    boss = rng.choice([(3, ''), (7, ''), (11, ''), (15, ''), (19, FLIP)])
+    clips = [dict(start=f"window.__ink.start('story',{riot})", pre=1.6, dur=4.5),
+             dict(start=f"window.__ink.start('story',{rng.choice([12,14,17])})", pre=1.0, dur=4.0, extra=OC),
+             dict(start=f"window.__ink.start('story',{boss[0]})", pre=2.6, dur=4.5, extra=boss[1])]
+    rng.shuffle(clips[:2])
+    return clips
 def math_scenes(rng):
-    lv = rng.sample([0, 2, 4, 7, 9, 12, 14, 17, 20, 23, 25, 27], 3)
-    caps = ['PUNCH THE RIGHT\nANSWER TO PASS', 'MATH MONSTERS\nEVERYWHERE', 'SOLVE IT OR\nGET KNOCKED BACK', 'KIDS ASK TO\nPLAY THIS ONE']
-    rng.shuffle(caps)
-    out = [dict(start=f"window.__math.start({l})", pre=1.0, dur=6, cap=caps[k]) for k, l in enumerate(lv)]
-    out.append(dict(start="window.__math.start(29)", pre=1.5, dur=6, cap='BEAT THE\nEQUATION EMPEROR'))
-    out.append(dict(start='void 0', pre=0.5, dur=4, cap='FREE MATH GAME\nFOR KIDS', bot=False))
-    return out
-
+    lv = rng.sample([0, 2, 4, 7, 9, 12, 14, 17, 20, 23, 25, 27], 2)
+    return [dict(start=f"window.__math.start({lv[0]})", pre=1.2, dur=4.5), dict(start=f"window.__math.start({lv[1]})", pre=1.2, dur=4.5),
+            dict(start="window.__math.start(29)", pre=2.0, dur=4.5)]
 def gems_scenes(rng):
     lv = rng.sample(list(range(3, 40)), 2)
-    return [dict(start=f"window.__gems.startLevel({lv[0]})", pre=2.0, dur=9, cap=rng.choice(['SATISFYING\nCOMBOS', 'MATCH 3.\nNO ADS.'])),
-            dict(start=f"window.__gems.startLevel({lv[1]})", pre=2.0, dur=9, cap=rng.choice(['CHAIN REACTIONS\nFOR DAYS', 'HOW FAR CAN\nYOU GET?'])),
-            dict(start="window.__gems.showMap()", pre=0.6, dur=4, cap='100% FREE\nPLAY IN YOUR BROWSER', bot=False)]
+    return [dict(start=f"window.__gems.startLevel({lv[0]})", pre=2.2, dur=6), dict(start=f"window.__gems.startLevel({lv[1]})", pre=2.2, dur=6)]
+
+HOOKS = {
+    'ink': ['ONLY 3% BEAT\nTHE FINAL BOSS', 'RATE THIS\nCOMBO 1-10', 'I MADE THIS GAME\nWITH AI. GOOD?', 'THE SHREDDER\nNEVER MISSES', 'WAIT FOR THE\nOVERCLOCK...', 'STICKMAN VS\nA WHOLE GANG'],
+    'math': ['SOLVE IT BEFORE\nHE PUNCHES', 'MATH CLASS BUT\nIT\'S A FIGHT', 'WHAT\'S THE\nANSWER?', 'MY KID BEAT THIS.\nCAN YOU?', 'PUNCH THE RIGHT\nANSWER TO WIN'],
+    'gems': ['WAIT FOR\nTHE COMBO...', 'THIS IS SO\nSATISFYING', 'NO ADS.\nJUST COMBOS.', 'HOW FAR\nCAN YOU GET?', 'CHAIN REACTION\nINCOMING'],
+}
+# where the player is on screen (fraction of the canvas width), sampled while recording
+TRACK = {
+    'ink': "(()=>{const g=window.__ink&&window.__ink.game; return g&&g.p ? (g.p.x+g.p.w/2)/960 : .5})()",
+    'math': "(()=>{const g=window.__math&&window.__math.game; return g&&g.p ? (g.p.x+g.p.w/2-g.cam)/960 : .4})()",
+    'gems': "0.5",
+}
 
 GAME = {
-    'ink': dict(page='ink-riot.html', name='INK RIOT', logo=('INK ', 'RIOT'), bot=BOT_INK, scenes=ink_scenes, shape='wide',
-                hide="header,.ody-tip,#touch,footer,.rot-ask,.ody-info", canvas='canvas#game',
-                hook='I built this stickman fighting game with AI', modes='Story · Daily Riot · Arena · Boss Rush',
-                url='game.youooo.com/ink-riot.html',
+    'ink': dict(page='ink-riot.html', name='INK RIOT', bot=BOT_INK, scenes=ink_scenes, shape='wide',
+                hide="header,.ody-tip,#touch,footer,.rot-ask,.ody-info", canvas='canvas#game', url='game.youooo.com/ink-riot.html',
                 tags='#indiegame #gamedev #stickman #browsergames #fightinggame'),
-    'math': dict(page='stickman-math.html', name='STICKMAN MATH QUEST', logo=('STICKMAN ', 'MATH'), bot=BOT_MATH, scenes=math_scenes, shape='wide',
-                 hide="header,.ody-tip,#touch,footer,.rot-ask,.ody-info,.mq-shop", canvas='canvas#game',
-                 hook='A math game kids actually want to play', modes='30 levels · Daily Challenge · Boss fight',
-                 url='game.youooo.com/stickman-math.html',
+    'math': dict(page='stickman-math.html', name='STICKMAN MATH QUEST', bot=BOT_MATH, scenes=math_scenes, shape='wide',
+                 hide="header,.ody-tip,#touch,footer,.rot-ask,.ody-info,.mq-shop", canvas='canvas#game', url='game.youooo.com/stickman-math.html',
                  tags='#mathgames #kidsgames #homeschool #edtech #browsergames'),
-    'gems': dict(page='gems-crush.html', name='GEMS CRUSH', logo=('GEMS ', 'CRUSH'), bot=BOT_GEMS, scenes=gems_scenes, shape='square',
-                 hide="header,footer,.ag-top,.ag-foot,.seo-static", canvas='canvas#board',
-                 hook='Free match-3, no ads, no download', modes='Hundreds of levels · Boosters · Daily play',
-                 url='game.youooo.com/gems-crush.html',
+    'gems': dict(page='gems-crush.html', name='GEMS CRUSH', bot=BOT_GEMS, scenes=gems_scenes, shape='square',
+                 hide="header,footer,.ag-top,.ag-foot,.seo-static", canvas='canvas#board', url='game.youooo.com/gems-crush.html',
                  tags='#match3 #puzzlegame #casualgames #browsergames #satisfying'),
 }
 
@@ -119,6 +116,7 @@ def serve(port):
 
 # ---------------------------------------------------------------- recording
 async def record(game, scenes, work, port):
+    import time
     from playwright.async_api import async_playwright
     G = GAME[game]
     vw, vh = (1280, 720) if G['shape'] == 'wide' else (800, 800)
@@ -129,6 +127,7 @@ async def record(game, scenes, work, port):
         b = await pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--disable-background-timer-throttling', '--autoplay-policy=no-user-gesture-required'])
         for i, sc in enumerate(scenes):
             d = os.path.join(work, f'raw{i}')
+            t_ctx = time.time()
             ctx = await b.new_context(viewport={'width': vw, 'height': vh}, record_video_dir=d, record_video_size={'width': vw, 'height': vh})
             pg = await ctx.new_page()
             await pg.goto(f'http://127.0.0.1:{port}/{G["page"]}')
@@ -137,44 +136,69 @@ async def record(game, scenes, work, port):
             await pg.wait_for_timeout(900)
             if sc.get('bot', True): await pg.evaluate(G['bot'])
             await pg.evaluate(sc['start'])
+            t_start = time.time()
             if sc.get('extra'): await pg.evaluate(sc['extra'])
-            await pg.wait_for_timeout(int((sc['pre'] + sc['dur']) * 1000) + 300)
+            track = []
+            while time.time() - t_start < sc['pre'] + sc['dur'] + .3:
+                try: fx = await pg.evaluate(TRACK[game])
+                except Exception: fx = .5
+                track.append((time.time() - t_ctx, float(fx)))
+                await pg.wait_for_timeout(150)
             await ctx.close()
-            clips.append((glob.glob(os.path.join(d, '*.webm'))[0], 0.9 + sc['pre'], sc['dur'], sc['cap']))
+            off = (t_start - t_ctx) + sc['pre']
+            clips.append(dict(src=glob.glob(os.path.join(d, '*.webm'))[0], off=off, dur=sc['dur'], track=[(t - off, x) for t, x in track]))
         await b.close()
     return clips
 
 # ---------------------------------------------------------------- overlays
-def overlay(game, cap, path):
-    from PIL import Image, ImageDraw, ImageFont
-    G = GAME[game]
-    PM = lambda s: ImageFont.truetype(FONT_MARK, s)
-    IF = lambda s: ImageFont.truetype(FONT_BOLD, s) if FONT_BOLD else ImageFont.load_default()
-    wide = G['shape'] == 'wide'
-    gy, gh = (650, 608) if wide else (520, 1080)
-    im = Image.new('RGBA', (W, H), (21, 18, 20, 255)); d = ImageDraw.Draw(im)
-    def center(y, text, font, fill, spacing=10):
-        bb = d.multiline_textbbox((0, 0), text, font=font, align='center', spacing=spacing)
-        d.multiline_text(((W - (bb[2] - bb[0])) / 2 - bb[0], y), text, font=font, fill=fill, align='center', spacing=spacing)
-    d.rectangle((0, 0, W, 220 if wide else 190), fill=(243, 238, 225, 255))
-    a, bword = G['logo']; size = 150 if len(a + bword) < 12 else 104
-    f = PM(size); w1 = d.textlength(a, font=f); w2 = d.textlength(bword, font=f); x = (W - w1 - w2) / 2; y0 = 22 if wide else 12
-    d.text((x, y0), a, font=f, fill=(17, 17, 17)); d.text((x + w1, y0), bword, font=f, fill=(200, 20, 28))
-    if wide:
-        center(250, G['hook'], IF(38), (233, 228, 218)); center(330, cap, PM(84), (255, 255, 255), 14)
-    else:
-        center(215, G['hook'], IF(36), (233, 228, 218)); center(285, cap, PM(74), (255, 255, 255), 10)
-    d.rectangle((0, gy, W, gy + gh), fill=(0, 0, 0, 0))
-    d.rectangle((0, gy - 6, W, gy - 1), fill=(200, 20, 28, 255)); d.rectangle((0, gy + gh, W, gy + gh + 5), fill=(200, 20, 28, 255))
-    if wide:
-        center(1330, 'PLAY FREE', PM(96), (200, 20, 28))
-        d.rounded_rectangle((90, 1470, W - 90, 1610), radius=30, fill=(243, 238, 225, 255)); center(1490, 'game.youooo.com', PM(88), (17, 17, 17))
-        center(1650, G['modes'], IF(40), (233, 228, 218)); center(1720, 'link in bio', IF(36), (168, 161, 154))
-    else:
-        d.rounded_rectangle((90, 1640, W - 90, 1770), radius=30, fill=(243, 238, 225, 255)); center(1656, 'game.youooo.com', PM(84), (17, 17, 17))
-        center(1800, 'PLAY FREE · link in bio', IF(40), (233, 228, 218))
+def _fonts():
+    from PIL import ImageFont
+    return (lambda s: ImageFont.truetype(FONT_MARK, s)), (lambda s: ImageFont.truetype(FONT_BOLD, s) if FONT_BOLD else ImageFont.load_default())
+
+def overlay(game, hook, path):
+    """Top hook text and a slim brand bar; everything else transparent so the gameplay shows."""
+    from PIL import Image, ImageDraw
+    PM, IF = _fonts(); G = GAME[game]
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    f = PM(96)
+    bb = d.multiline_textbbox((0, 0), hook, font=f, align='center', spacing=12, stroke_width=10)
+    d.multiline_text(((W - (bb[2] - bb[0])) / 2 - bb[0], 70), hook, font=f, fill=(255, 255, 255), align='center', spacing=12, stroke_width=10, stroke_fill=(10, 10, 12))
+    # brand bar
+    d.rounded_rectangle((140, 1745, W - 140, 1845), radius=50, fill=(10, 10, 12, 200))
+    t = f"{G['name']}  ·  game.youooo.com"; fb = IF(40); tw = d.textlength(t, font=fb)
+    d.text(((W - tw) / 2, 1773), t, font=fb, fill=(255, 255, 255))
     im.save(path)
-    return gy, gh
+
+def cta(game, path):
+    """Call to action for the last two seconds."""
+    from PIL import Image, ImageDraw
+    PM, IF = _fonts(); G = GAME[game]
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((70, 1180, W - 70, 1640), radius=40, fill=(12, 12, 14, 225))
+    def c(y, txt, font, fill):
+        tw = d.textlength(txt, font=font); d.text(((W - tw) / 2, y), txt, font=font, fill=fill)
+    c(1215, 'PLAY FREE', PM(120), (255, 60, 70))
+    d.rounded_rectangle((120, 1375, W - 120, 1500), radius=30, fill=(243, 238, 225, 255))
+    c(1385, 'game.youooo.com', PM(84), (17, 17, 17))
+    c(1540, 'no download · link in bio', IF(44), (233, 228, 218))
+    im.save(path)
+
+def crop_expr(track, src_w, crop_w, dur):
+    """ffmpeg expression for a crop window that follows the player smoothly."""
+    pts = [(t, x) for t, x in track if -0.2 <= t <= dur + .3]
+    if not pts: return str((src_w - crop_w) // 2)
+    sm = []  # smooth over ~0.9 s so the camera glides
+    for i, (t, x) in enumerate(pts):
+        win = [xx for tt, xx in pts if abs(tt - t) <= .45]
+        sm.append((max(0, t), sum(win) / len(win)))
+    sm = sm[::2] or sm
+    def px(fx): return max(0, min(src_w - crop_w, fx * src_w - crop_w / 2))
+    expr = f"{px(sm[-1][1]):.1f}"
+    for (t0, x0), (t1, x1) in reversed(list(zip(sm, sm[1:]))):
+        if t1 <= t0: continue
+        a, b = px(x0), px(x1)
+        expr = f"if(lt(t,{t1:.2f}),{a:.1f}+({b - a:.1f})*(t-{t0:.2f})/{t1 - t0:.2f},{expr})"
+    return f"if(lt(t,{sm[0][0]:.2f}),{px(sm[0][1]):.1f},{expr})"
 
 # ---------------------------------------------------------------- music
 def music(path, seconds, seed):
@@ -220,17 +244,28 @@ def main():
     scenes = GAME[game]['scenes'](rng)
     clips = asyncio.run(record(game, scenes, work, port)); srv.shutdown()
     parts = []
-    for i, (src, off, dur, cap) in enumerate(clips):
-        ov = os.path.join(work, f'ov{i}.png'); gy, gh = overlay(game, cap, ov)
-        fo = dur - .25; tmp = os.path.join(work, f'tmp{i}.mp4'); dst = os.path.join(work, f'sc{i}.mp4')
-        ff('-i', src, '-i', ov, '-filter_complex',
-           f"[0:v]trim=start={off}:duration={dur},setpts=PTS-STARTPTS,fps={FPS},scale={W}:{gh}[g];[1:v]loop=-1:1,trim=duration={dur},fps={FPS}[b];"
-           f"[b][g]overlay=0:{gy}:shortest=1,fade=t=in:st=0:d=0.2,fade=t=out:st={fo}:d=0.25,format=yuv420p",
+    G = GAME[game]; wide = G['shape'] == 'wide'
+    hook = rng.choice(HOOKS[game])
+    ov = os.path.join(work, 'ov.png'); overlay(game, hook, ov)
+    ctap = os.path.join(work, 'cta.png'); cta(game, ctap)
+    for i, c in enumerate(clips):
+        dur, off = c['dur'], c['off']; last = i == len(clips) - 1
+        if wide:
+            cw = 576; xexpr = crop_expr(c['track'], 1280, cw, dur)
+            fg = f"[b]crop=w={cw}:h=720:x='{xexpr}':y=0,scale=1080:1350[fg];[bg][fg]overlay=0:340[v0]"
+        else:
+            fg = "[b]scale=1080:1080[fg];[bg][fg]overlay=0:420[v0]"
+        cta_f = f";[v0][3:v]overlay=0:0:enable='gte(t,{max(0, dur - 2.2):.2f})'[v1]" if last else ";[v0]null[v1]"
+        flt = (f"[0:v]trim=start={off:.2f}:duration={dur},setpts=PTS-STARTPTS,fps={FPS},split[a][b];"
+               f"[a]scale=-2:{H},crop={W}:{H},boxblur=24:2,eq=brightness=-0.18[bg];{fg}{cta_f};"
+               f"[v1][1:v]overlay=0:0,format=yuv420p[out]")
+        tmp = os.path.join(work, f'tmp{i}.mp4'); dst = os.path.join(work, f'sc{i}.mp4')
+        ff('-i', c['src'], '-loop', '1', '-i', ov, '-f', 'lavfi', '-i', 'anullsrc', '-loop', '1', '-i', ctap, '-filter_complex', flt, '-map', '[out]',
            '-t', str(dur), '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', str(FPS), tmp)
         os.replace(tmp, dst); parts.append(dst)
     lst = os.path.join(work, 'list.txt'); open(lst, 'w').write(''.join(f"file '{p}'\n" for p in parts))
     silent = os.path.join(work, 'silent.mp4'); ff('-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', silent)
-    total = sum(c[2] for c in clips); wav = os.path.join(work, 'music.wav'); music(wav, total + .5, day)
+    total = sum(c['dur'] for c in clips); wav = os.path.join(work, 'music.wav'); music(wav, total + .5, day)
     name = f"{game}-reel-{dt.date.today()}.mp4"; final = os.path.join(out, name); tmp = final + '.tmp.mp4'
     ff('-i', silent, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', tmp)
     os.replace(tmp, final)
@@ -242,7 +277,10 @@ def main():
     hooks = {'ink': ['I built a stickman fighting game with AI 🖋️', 'Parry. Draw. Throw them in the shredder. 👊', 'Can you beat the Editor? 🖋️'],
              'math': ['A math game my kids actually ask to play 🧮', 'Punch the right answer to win 👊', 'Math practice that feels like a video game 🎮'],
              'gems': ['Free match-3 with no ads 💎', 'That satisfying combo feeling 💎', 'How far can you get? 💎']}[game]
-    caption = (f"{rng.choice(hooks)}\n\n{G['name']} is free in your browser, on phone or computer. No download, no sign-up.\n"
+    ask = {'ink': ['Which boss looks hardest? 👇', 'Rate this combo 1-10 👇', 'Would you play this? 👇'],
+           'math': ['Comment the answer 👇', 'How fast can your kid solve it? 👇', 'Too easy or too hard? 👇'],
+           'gems': ['How many moves would you need? 👇', 'Rate the combo 1-10 👇', 'Satisfying or not? 👇']}[game]
+    caption = (f"{rng.choice(hooks)}\n{rng.choice(ask)}\n\n{G['name']} is free in your browser, on phone or computer. No download, no sign-up.\n"
                f"▶️ Play: {G['url']} (link in bio)\n\n{G['tags']} #youooogames")
     open(os.path.join(out, f'{game}-caption-{dt.date.today()}.txt'), 'w').write(caption)
     print(json.dumps({'game': game, 'reel': final, 'upload': small, 'seconds': total, 'caption': caption}, ensure_ascii=False))
