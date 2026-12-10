@@ -106,6 +106,7 @@
   // which mode each game is: story stage, endless arena, daily riot or boss rush
   function startRun(kind, arg) { transition = 1; transitionTo = () => loadRun(kind, arg); SFX.select(); }
   function loadRun(kind, arg) {
+    window.ytrack && ytrack(kind === 'story' ? 'stage-' + (arg + 1) : kind);
     let g;
     if (kind === 'story') {
       const def = STAGES[arg], wi = Math.floor(arg / 4);
@@ -325,7 +326,7 @@
     if (p.hp <= 0) playerDie(g);
     return 'hit';
   }
-  function playerDie(g) { const p = g.p; p.hp = 0; if (g.failed) return; g.failed = true; g.failT = 0; SFX.death(); splat(g, cx(p), cy(p), 30, 0, .6); g.slowmo = 1; releasePlayer(g); }
+  function playerDie(g) { const p = g.p; p.hp = 0; if (g.failed) return; window.ytrack && ytrack(g.kind === 'story' ? 'died-stage-' + (g.si + 1) : 'died-' + g.kind); g.failed = true; g.failT = 0; SFX.death(); splat(g, cx(p), cy(p), 30, 0, .6); g.slowmo = 1; releasePlayer(g); }
   function releasePlayer(g) { const p = g.p; if (p.grabbedBy) { p.grabbedBy.st = 'rec'; p.grabbedBy.at = 0; p.grabbedBy.cd = 1.4; } p.grabbedBy = null; p.mash = 0; }
   function throwYoyo(g) {
     const p = g.p, yo = p.yoyo; if (yo.state !== 'ready') return;

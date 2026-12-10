@@ -195,6 +195,7 @@
 
   // ---------- Level flow ----------
   function startLevel(n) {
+    window.ytrack && ytrack('level-' + n);
     continues = 0;
     levelN = n;
     game = new C.Game(C.levelSpec(n));
@@ -224,6 +225,7 @@
     busy = false;
   }
   async function levelWon() {
+    window.ytrack && ytrack('clear-level-' + levelN);
     state = 'bonus'; busy = true; mode = null; paintBoosts(); tip('');
     const me = game;
     if (game.moves > 0) {
@@ -277,6 +279,7 @@
       <div class="ag-actions"><button class="ag-btn" type="button" data-act="next">Level ${levelN + 1} ▶</button><button class="ag-btn ghost" type="button" data-act="map">Map</button></div>`);
   }
   function outOfMoves() {
+    window.ytrack && ytrack('fail-level-' + levelN);
     state = 'lost'; busy = false; SFX.lose(); paintBoosts();
     const left = game.goalStatus().filter((s) => s.left > 0);
     const price = continuePrice(), canBuy = save.gems >= price;

@@ -555,7 +555,7 @@
     if (g.kind === 'rush') g.rushT += dt;
     if (g.ruleName && !g.bossList.some((b) => b.alive && b.kind === 'editor')) { g.rules = { gflip: false, swap: false, mirror: false }; g.ruleName = ''; g.ruleT = null; g.banner = { title: 'RULES RESTORED', sub: '', t: 1 }; }
   }
-  function win(g) { if (g.won) return; g.won = true; g.wonT = 0; SFX.clear(); g.rules = { gflip: false, swap: false, mirror: false }; g.banner = { title: g.kind === 'rush' ? 'ALL BOSSES DOWN' : 'RIOT CLEARED', sub: `RANK ${RANKS[g.bestRank][0]}`, t: 2.2 }; }
+  function win(g) { if (g.won) return; window.ytrack && ytrack(g.kind === 'story' ? 'clear-stage-' + (g.si + 1) : 'clear-' + g.kind); g.won = true; g.wonT = 0; SFX.clear(); g.rules = { gflip: false, swap: false, mirror: false }; g.banner = { title: g.kind === 'rush' ? 'ALL BOSSES DOWN' : 'RIOT CLEARED', sub: `RANK ${RANKS[g.bestRank][0]}`, t: 2.2 }; }
   let result = null;
   function finishRun(g, won) {
     result = { kind: g.kind, won, kos: g.kos, rank: g.bestRank, dmg: Math.round(g.dmgTaken), time: g.kind === 'rush' ? g.rushT : g.time, wave: g.waveI + 1, si: g.si };

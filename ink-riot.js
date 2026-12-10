@@ -345,6 +345,7 @@
   // which mode each game is: story stage, endless arena, daily riot or boss rush
   function startRun(kind, arg) { transition = 1; transitionTo = () => loadRun(kind, arg); SFX.select(); }
   function loadRun(kind, arg) {
+    window.ytrack && ytrack(kind === 'story' ? 'stage-' + (arg + 1) : kind);
     let g;
     if (kind === 'story') {
       const def = STAGES[arg], wi = Math.floor(arg / 4);
@@ -564,7 +565,7 @@
     if (p.hp <= 0) playerDie(g);
     return 'hit';
   }
-  function playerDie(g) { const p = g.p; p.hp = 0; if (g.failed) return; g.failed = true; g.failT = 0; SFX.death(); splat(g, cx(p), cy(p), 30, 0, .6); g.slowmo = 1; releasePlayer(g); }
+  function playerDie(g) { const p = g.p; p.hp = 0; if (g.failed) return; window.ytrack && ytrack(g.kind === 'story' ? 'died-stage-' + (g.si + 1) : 'died-' + g.kind); g.failed = true; g.failT = 0; SFX.death(); splat(g, cx(p), cy(p), 30, 0, .6); g.slowmo = 1; releasePlayer(g); }
   function releasePlayer(g) { const p = g.p; if (p.grabbedBy) { p.grabbedBy.st = 'rec'; p.grabbedBy.at = 0; p.grabbedBy.cd = 1.4; } p.grabbedBy = null; p.mash = 0; }
   function throwYoyo(g) {
     const p = g.p, yo = p.yoyo; if (yo.state !== 'ready') return;
@@ -1197,7 +1198,7 @@
     if (g.kind === 'rush') g.rushT += dt;
     if (g.ruleName && !g.bossList.some((b) => b.alive && b.kind === 'editor')) { g.rules = { gflip: false, swap: false, mirror: false }; g.ruleName = ''; g.ruleT = null; g.banner = { title: 'RULES RESTORED', sub: '', t: 1 }; }
   }
-  function win(g) { if (g.won) return; g.won = true; g.wonT = 0; SFX.clear(); g.rules = { gflip: false, swap: false, mirror: false }; g.banner = { title: g.kind === 'rush' ? 'ALL BOSSES DOWN' : 'RIOT CLEARED', sub: `RANK ${RANKS[g.bestRank][0]}`, t: 2.2 }; }
+  function win(g) { if (g.won) return; window.ytrack && ytrack(g.kind === 'story' ? 'clear-stage-' + (g.si + 1) : 'clear-' + g.kind); g.won = true; g.wonT = 0; SFX.clear(); g.rules = { gflip: false, swap: false, mirror: false }; g.banner = { title: g.kind === 'rush' ? 'ALL BOSSES DOWN' : 'RIOT CLEARED', sub: `RANK ${RANKS[g.bestRank][0]}`, t: 2.2 }; }
   let result = null;
   function finishRun(g, won) {
     result = { kind: g.kind, won, kos: g.kos, rank: g.bestRank, dmg: Math.round(g.dmgTaken), time: g.kind === 'rush' ? g.rushT : g.time, wave: g.waveI + 1, si: g.si };

@@ -514,6 +514,7 @@
   function startLevel(i) { levelIndex = i; transition = 1; transitionTo = () => loadLevel(i); SFX.select(); }
   function loadLevel(i) {
     const g = buildLevel(i);
+    g.li = i; window.ytrack && ytrack(g.daily ? 'daily' : 'level-' + (i + 1));
     g.p = { x: g.start.x, y: g.start.y, w: PW, h: PH, vx: 0, vy: 0, onGround: false, coyote: 0, buffer: 0, jumps: 0, facing: 1, anim: 0, squash: 1, pose: 'idle', inv: 0, dash: 0, dashCd: 0, runT: 0, atk: null, atkCd: 0, combo: 0, comboWin: 0, pound: false, yoyo: { state: 'ready', x: 0, y: 0, vx: 0, d: 0 } };
     g.safe = { x: g.start.x, y: g.start.y };
     hearts = 3; game = g; mode = 'play';
@@ -625,7 +626,7 @@
     if (p.held) { const e = p.held; p.held = null; e.held = false; e.hurt = .3; e.vy = -320; e.vx = -p.facing * 120; }
     hearts--; p.inv = 1.3; p.vy = -420; p.vx = -p.facing * 260; g.shake = 12; g.flash = .2; SFX2.hurt(); g.combo = 0;
     toast(why, 1.2);
-    if (hearts <= 0 && !checkpoint(g)) { g.failed = true; g.failT = 0; SFX.death(); }
+    if (hearts <= 0 && !checkpoint(g)) { window.ytrack && ytrack(g.daily ? 'died-daily' : 'died-level-' + (g.li + 1)); g.failed = true; g.failT = 0; SFX.death(); }
   }
   function startWhistle(g) {
     if (g.whistleCd > 0) { toast('Whistle ready in ' + Math.ceil(g.whistleCd) + 's', 1); return; }
@@ -978,6 +979,7 @@
     g.texts.forEach((t) => { t.y -= 50 * dt; t.life -= dt; }); g.texts = g.texts.filter((t) => t.life > 0);
   }
   function finishLevel(g) {
+    window.ytrack && ytrack(g.daily ? 'clear-daily' : 'clear-level-' + (g.li + 1));
     const stars = 1 + (g.wrong === 0 ? 1 : 0) + (hearts >= 2 ? 1 : 0);
     if (g.daily) {
       const n = g.daily, r = dailyRec(n);
