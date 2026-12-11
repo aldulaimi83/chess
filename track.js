@@ -23,9 +23,22 @@
     try { var img = new Image(); img.src = ENDPOINT + '?' + q; } catch (e) { /* never break a game */ }
   }
 
+  // levels 1-30 are counted exactly; higher levels are grouped into milestones
+  // (level-50+ means levels 50-74) so one long session doesn't flood the dashboard
+  var STEPS = [30, 40, 50, 75, 100, 150, 200, 300, 500, 1000];
+  function bucket(name) {
+    var m = /^(.*-)(\d+)$/.exec(name);
+    if (!m) return name;
+    var n = +m[2];
+    if (n <= 30) return name;
+    var b = 30;
+    for (var i = 0; i < STEPS.length && STEPS[i] <= n; i++) b = STEPS[i];
+    return m[1] + b + '+';
+  }
+
   function ytrack(name) {
     if (!name) return;
-    var key = page + '/' + String(name).toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+    var key = page + '/' + bucket(String(name).toLowerCase().replace(/[^a-z0-9-]+/g, '-'));
     if (sent[key]) return;
     sent[key] = 1;
     send(key, key.replace('/', ': '), true);
