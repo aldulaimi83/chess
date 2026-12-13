@@ -1,5 +1,5 @@
 // Youooo Games service worker: installable app, and every game playable offline.
-const CACHE = "ygames-v29";
+const CACHE = "ygames-v30";
 const PRECACHE = [
   "/track.js",
   "/",

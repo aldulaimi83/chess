@@ -314,7 +314,7 @@
     }
     window.addEventListener('resize', resize);
     resize(); menu(); loop();
-    window.__mf = { get state() { return state; }, get score() { return score; }, get count() { return fruits.length; }, get fruits() { return fruits.map(f => ({ x: f.x, y: f.y, r: f.r, t: f.t })); }, get maxTier() { return Math.max(-1, ...fruits.map(f => f.t)); }, aim: x => { aimX = x; }, drop, start };
+    window.__mf = { get state() { return state; }, get score() { return score; }, get count() { return fruits.length; }, get fruits() { return fruits.map(f => ({ x: f.x, y: f.y, r: f.r, t: f.t })); }, get maxTier() { return Math.max(-1, ...fruits.map(f => f.t)); }, get current() { return current; }, aim: x => { aimX = x; }, drop, start };
   })();
   </script>
 </body>
