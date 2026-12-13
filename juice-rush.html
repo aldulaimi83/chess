@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Juice Rush — Slice Fruit Game Online Free | Youooo Games</title>
+  <meta name="description" content="Play Juice Rush free: swipe to slice flying fruit, chain combos, dodge bombs. Classic, 60-second Rush and a Daily Juice challenge. Made for phones, no download." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://game.youooo.com/juice-rush.html" />
+  <meta name="theme-color" content="#0d0e1a" />
+  <meta property="og:title" content="Juice Rush — Slice Fruit, Free Online | Youooo Games" />
+  <meta property="og:description" content="Swipe to slice fruit, chain combos and dodge bombs. Free in your browser, made for phones." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://game.youooo.com/juice-rush.html" />
+  <link rel="stylesheet" href="arcade.css?v=6" />
+  <style>
+    #board { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: crosshair; border-radius: 14px; }
+    .jr-title { font-size: 2rem !important; }
+    .jr-sub { font-size: .9rem; }
+    .ag-panel .jr-sub { margin: 0 0 10px; }
+    .jr-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 0 0 10px; }
+    .jr-chip { padding: 5px 10px; border-radius: 99px; background: var(--chip); font-weight: 800; font-size: .82rem; }
+    .jr-xp { margin: 4px 0 14px; text-align: left; }
+    .jr-xp-top { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: 5px; }
+    .jr-xp-top span { color: #ffb547; font-weight: 800; }
+    .jr-bar { height: 10px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+    .jr-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff9a1f, #ff3b55); border-radius: 99px; }
+    .jr-ch { text-align: left; margin: 14px 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--chip); font-size: .86rem; }
+    .jr-ch b { display: block; margin-bottom: 6px; }
+    .jr-ch div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+    .jr-ch div.done { opacity: .6; text-decoration: line-through; }
+    .jr-ch small { color: var(--muted); white-space: nowrap; }
+    .ag-panel .jr-up { color: #69db7c; font-weight: 800; margin: 0 0 10px; }
+    .ag-btn small { font-weight: 600; opacity: .75; font-size: .78rem; margin-left: 6px; }
+    .jr-small { margin-top: 4px; width: 100%; padding: 10px; font-size: .92rem; }
+    .jr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 14px; }
+    .jr-opt { padding: 10px 4px; border-radius: 12px; border: 2px solid transparent; background: var(--chip); color: var(--ink); font: 800 .86rem system-ui, sans-serif; cursor: pointer; }
+    .jr-opt small { display: block; font-weight: 600; color: var(--muted); font-size: .7rem; margin-top: 2px; }
+    .jr-opt.sel { border-color: #ff9a1f; }
+    .jr-opt:disabled { opacity: .5; cursor: default; }
+    /* Phones: the board fills the whole screen under the header. */
+    html.jr-phone .ag-main { margin: 0; padding: 0; gap: 14px; }
+    html.jr-phone .ag-stage { padding: 0; border: 0; border-radius: 0; background: #000; box-shadow: none; }
+    html.jr-phone #board { border-radius: 0; }
+    html.jr-phone .ag-overlay { border-radius: 0; overflow-y: auto; align-items: start; padding: 14px 0; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+    html.jr-phone .ag-panel { margin: auto 0; }
+    html.jr-phone .ag-side, html.jr-phone .ag-about { padding: 0 12px; }
+    html.jr-phone .ag-stats { display: none; }
+    .jr-rotate { display: none; }
+    @media (orientation: landscape) and (max-height: 520px) {
+      html.jr-phone .jr-rotate { display: grid; place-items: center; position: fixed; inset: 0; z-index: 50; background: #0b0c14; color: #fff; font: 800 1.2rem system-ui, sans-serif; text-align: center; padding: 20px; }
+    }
+    @media (max-width: 860px) { .ag-main { grid-template-columns: 1fr; } }
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"VideoGame","name":"Juice Rush","url":"https://game.youooo.com/juice-rush.html","description":"Swipe to slice flying fruit, chain combos and dodge bombs. Classic, Rush and Daily Juice modes. Free in the browser, made for phones.","genre":["Arcade","Casual"],"gamePlatform":["Web browser","Mobile"],"applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"Youooo Games"}}
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3c95568bc0b4d2382a4e6c5a51c4242"}'></script>
+  <script src="holiday.js?v=2" defer></script>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Youooo Games">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="/install.js?v=1" defer></script>
+  <script src="track.js" defer></script>
+</head>
+<body>
+  <div class="jr-rotate">📱 Turn your phone upright to slice!</div>
+  <header class="ag-bar">
+    <a class="ag-back" href="games.html">← Games</a>
+    <h1 class="ag-title">🍹 Juice Rush</h1>
+    <div class="ag-stats">
+      <div class="ag-stat"><small>Score</small><b id="score">0</b></div>
+      <div class="ag-stat"><small id="thirdLbl">Lives</small><b id="third">❤❤❤</b></div>
+      <div class="ag-stat"><small>Best</small><b id="best">0</b></div>
+    </div>
+    <div class="ag-controls">
+      <button class="ag-icon" id="soundBtn" type="button"></button>
+      <button class="ag-icon" id="pauseBtn" type="button" aria-label="Pause">⏸</button>
+    </div>
+  </header>
+
+  <main class="ag-main">
+    <section class="ag-stage" id="stage" aria-label="Juice Rush board">
+      <canvas id="board" width="400" height="640"></canvas>
+      <div class="ag-overlay" id="overlay" hidden></div>
+    </section>
+    <aside class="ag-side">
+      <div class="ag-card">
+        <h2>How to play</h2>
+        <ul>
+          <li>Swipe across fruit to slice it. Use two fingers on a phone!</li>
+          <li>Slice 3 or more fruit in one swipe for a combo bonus.</li>
+          <li>Don't slice the bombs ✕.</li>
+          <li>Classic: a fruit that falls uncut costs a life. Rush: score as much as you can in 60 seconds.</li>
+        </ul>
+      </div>
+      <div class="ag-card">
+        <h2>Special fruit</h2>
+        <ul>
+          <li><b>Golden:</b> slice it again and again for more points.</li>
+          <li><b>Freeze:</b> slows time down.</li>
+          <li><b>Frenzy:</b> fruit pours in from the sides.</li>
+          <li><b>x2:</b> double points for 8 seconds.</li>
+        </ul>
+      </div>
+      <div class="ag-card ag-keys">
+        <h2>Controls</h2>
+        <p>Phone: swipe with one or more fingers. Computer: hold the mouse button and swipe. <kbd>P</kbd> pauses.</p>
+      </div>
+      <div class="ag-card">
+        <h2>More games</h2>
+        <div class="ag-more"><a href="merge-fruit.html">Merge Fruit</a><a href="gems-crush.html">Gems Crush</a><a href="ink-riot.html">INK RIOT</a><a href="snake.html">Snake</a><a href="games.html">All games</a></div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="ag-about">
+    <div class="ag-card">
+      <h2>Play Juice Rush online free</h2>
+      <p>Juice Rush is a fast fruit slicing game made for phones. Fruit flies up, you swipe to slice it into juicy halves, and big swipes that cut several fruits at once score combo bonuses. Watch out for bombs. Play Classic with three lives, race the clock in the 60-second Rush, or try the Daily Juice, where everyone gets the same fruit today. Finish daily challenges, keep your day streak going, level up and unlock new blades and boards. No download and no sign-up.</p>
+      <div class="ag-faq">
+        <h2>Frequently asked questions</h2>
+        <h3>How do you play Juice Rush?</h3>
+        <p>Swipe your finger (or drag the mouse) across the fruit to slice it. Slice several in one swipe for a combo. Avoid the bombs.</p>
+        <h3>What is the Daily Juice?</h3>
+        <p>A 60-second round where every player gets the same fruit today. Share your score and see who sliced the most.</p>
+        <h3>How do I unlock new blades?</h3>
+        <p>Every game and every daily challenge gives XP. New blades unlock at levels 3, 5, 8, 12 and 16, and new boards at levels 4 and 10.</p>
+        <h3>Does it work on phones?</h3>
+        <p>Yes, it is made for phones first. On a phone the board fills the screen and you can slice with more than one finger.</p>
+      </div>
+    </div>
+  </section>
+
+  <script src="arcade.js?v=4"></script>
+  <script src="juice-rush.js?v=1"></script>
+</body>
+</html>
