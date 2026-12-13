@@ -185,7 +185,7 @@
     const v = b.createRadialGradient(W / 2, H / 2, H * .25, W / 2, H / 2, H * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.45)'); b.fillStyle = v; b.fillRect(0, 0, W, H);
   }
   function stain(x, y, col, size) {
-    sc.globalAlpha = .28; sc.fillStyle = col;
+    sc.globalAlpha = .2; sc.fillStyle = col;
     for (let i = 0; i < 9; i++) { const a = Math.random() * 6.283, d = Math.random() * size; sc.beginPath(); sc.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, size * (.25 + Math.random() * .45), 0, 6.283); sc.fill(); }
     for (let i = 0; i < 6; i++) { const a = Math.random() * 6.283, d = size * (1 + Math.random() * 1.6); sc.beginPath(); sc.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 2 + Math.random() * 3, 0, 6.283); sc.fill(); }
     sc.globalAlpha = 1;
@@ -394,7 +394,7 @@
     if (S.shake > 0) S.shake = Math.max(0, S.shake - 40 * realDt);
     if (S.flash > 0) S.flash = Math.max(0, S.flash - 2.5 * realDt);
     // slowly fade the juice stains
-    sc.globalCompositeOperation = 'destination-out'; sc.fillStyle = `rgba(0,0,0,${.12 * realDt})`; sc.fillRect(0, 0, W, H); sc.globalCompositeOperation = 'source-over';
+    sc.globalCompositeOperation = 'destination-out'; sc.fillStyle = `rgba(0,0,0,${.35 * realDt})`; sc.fillRect(0, 0, W, H); sc.globalCompositeOperation = 'source-over';
     // trails age out
     const now = performance.now();
     for (const [id, tr] of trails) { while (tr.length && now - tr[0].t > 140) tr.shift(); if (!tr.length && !down.has(id)) trails.delete(id); }
@@ -468,7 +468,7 @@
   const down = new Set();
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); actx();
-    down.add(e.pointerId); canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    down.add(e.pointerId); try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
     const p = toLocal(e); trails.set(e.pointerId, [{ x: p.x, y: p.y, t: performance.now() }]);
   });
   canvas.addEventListener('pointermove', e => {

@@ -19,7 +19,7 @@ SITE = os.path.dirname(HERE)
 FONT_MARK = os.path.join(HERE, 'assets', 'PermanentMarker-Regular.ttf')
 FONT_BOLD = next((f for f in ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf'] if os.path.exists(f)), None)
 W, H, FPS = 1080, 1920, 30
-GAMES = ['ink', 'math', 'gems', 'merge']
+GAMES = ['ink', 'math', 'gems', 'merge', 'juice']
 EPOCH = dt.date(2026, 12, 10)
 
 # ---------------------------------------------------------------- bots (run inside the page)
@@ -75,6 +75,53 @@ window.__bot = setInterval(()=>{
 }, 420);
 """
 
+BOT_JUICE = r"""
+(function(){
+  const cv = document.getElementById('board'); let busy = false, pid = 40;
+  function ev(type, x, y, id){ const r = cv.getBoundingClientRect(), J = window.__jr;
+    cv.dispatchEvent(new PointerEvent(type, {pointerId: id, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true,
+      clientX: r.left + x / J.W * r.width, clientY: r.top + y / J.H * r.height})); }
+  function at(it, dt){ return {x: it.x + it.vx*dt, y: it.pinned > 0 ? it.y : it.y + it.vy*dt + 410*dt*dt}; }
+  function swipe(pts, id){ busy = true; let i = 0; ev('pointerdown', pts[0].x, pts[0].y, id);
+    const iv = setInterval(()=>{ i++;
+      const danger = i < pts.length && window.__jr.game.items.some(b => b.kind === 'bomb' && Math.hypot(pts[i].x - b.x, pts[i].y - b.y) < b.r + 30);
+      if (danger) i = pts.length;
+      if (i < pts.length) ev('pointermove', pts[i].x, pts[i].y, id);
+      else { clearInterval(iv); ev('pointerup', pts[pts.length-1].x, pts[pts.length-1].y, id); setTimeout(()=>busy=false, 60 + Math.random()*120); } }, 16); }
+  window.__bot = setInterval(()=>{
+    const J = window.__jr; if (!J) return;
+    if (J.state === 'over' || J.state === 'menu') { J.start(J.game ? J.game.mode : 'rush'); return; }
+    if (J.state !== 'play' || busy) return;
+    const G = J.game, H = J.H, bombs = G.items.filter(i => i.kind === 'bomb');
+    const gold = G.items.find(i => i.kind === 'gold' && (i.pinned > 0 || (i.y < H * .5 && i.vy > -250)));
+    pid++;
+    if (gold) { // zig-zag across the golden fruit
+      const pts = []; for (let k = 0; k < 10; k++) { const p = at(gold, k*.016*0.5); pts.push({x: p.x + (k % 2 ? 55 : -55), y: p.y + (k-5)*6}); }
+      return swipe(pts, pid); }
+    let fr = G.items.filter(i => i.kind !== 'bomb' && i.kind !== 'gold' && i.y < H - 70 && i.y > 40);
+    if (!fr.length) return;
+    const n = 6, dt = .016;
+    // a group of fruit close together, sliced in one sweep (combos)
+    fr.sort((a, b) => a.x - b.x);
+    let best = [fr[0]];
+    for (let s = 0; s < fr.length; s++) { const grp = [fr[s]]; for (let j = s+1; j < fr.length; j++) if (Math.abs(fr[j].y - fr[s].y) < 140) grp.push(fr[j]); if (grp.length > best.length) best = grp; }
+    const tgt = best.map((it, k) => at(it, dt * (2 + k * (n-2) / Math.max(1, best.length))));
+    const first = tgt[0], last = tgt[tgt.length-1], pts = [];
+    const dir = best.length > 1 ? 1 : (Math.random() < .5 ? 1 : -1);
+    const ang = best.length > 1 ? 0 : (Math.random()-.5)*1.4;
+    const sx = (best.length > 1 ? first.x - 45 : first.x - 60*dir), sy = (best.length > 1 ? first.y : first.y - 60*Math.sin(ang)*dir);
+    const ex = (best.length > 1 ? last.x + 45 : first.x + 60*dir), ey = (best.length > 1 ? last.y : first.y + 60*Math.sin(ang)*dir);
+    for (let k = 0; k <= n; k++) { const t = k / n; let x = sx + (ex - sx)*t, y = sy + (ey - sy)*t;
+      if (best.length > 1) { const i2 = Math.min(tgt.length-1, Math.round(t*(tgt.length-1))); y = y*.3 + tgt[i2].y*.7; }
+      pts.push({x, y}); }
+    // never cut through a bomb
+    const hit = bombs.some(b => pts.some(p => Math.hypot(p.x - (b.x + b.vx*.08), p.y - (b.y + b.vy*.08)) < b.r + 34));
+    if (hit) return;
+    swipe(pts, pid);
+  }, 70);
+})();
+"""
+
 # ---------------------------------------------------------------- scenes (short, punchy clips)
 OC = "setTimeout(()=>{const g=window.__ink.game; for(let i=0;i<5;i++) window.__ink.spawn('scribble', 200+i*140); g.rage=100; window.__ink.input.rageP=true;}, 500)"
 FLIP = "setTimeout(()=>{const g=window.__ink.game; g.rules={gflip:true,swap:false,mirror:false}; g.ruleName='gflip'; g.ruleT=6; g.banner={title:'RULE REWRITTEN',sub:'GRAVITY IS UPSIDE DOWN',t:2,red:true};}, 700)"
@@ -93,6 +140,11 @@ def math_scenes(rng):
 def merge_scenes(rng):
     a, b = rng.choice([7, 9, 11]), rng.choice([26, 32, 38])
     return [dict(start="window.__mf.start()", pre=a, dur=6), dict(start="window.__mf.start()", pre=b, dur=6.5)]
+JUICE_POW = "setTimeout(()=>{const G=window.__jr.game; G.nextWave=0; window.__jr.spawn('%s');}, %d)"
+def juice_scenes(rng):
+    p1 = 'gold'; p2 = rng.choice(['frenzy', 'double', 'ice'])
+    return [dict(start="window.__jr.start('rush')", pre=rng.choice([2.5, 3.0]), dur=6, extra=JUICE_POW % (p1, 2300)),
+            dict(start="window.__jr.start('rush')", pre=rng.choice([15, 17]), dur=6.5, extra=JUICE_POW % ('gold', 15500) + ";" + JUICE_POW % (p2, 18500))]
 def gems_scenes(rng):
     lv = rng.sample(list(range(3, 40)), 2)
     return [dict(start=f"window.__gems.startLevel({lv[0]})", pre=2.2, dur=6), dict(start=f"window.__gems.startLevel({lv[1]})", pre=2.2, dur=6)]
@@ -101,6 +153,7 @@ HOOKS = {
     'ink': ['ONLY 3% BEAT\nTHE FINAL BOSS', 'RATE THIS\nCOMBO 1-10', 'I MADE THIS GAME\nWITH AI. GOOD?', 'THE SHREDDER\nNEVER MISSES', 'WAIT FOR THE\nOVERCLOCK...', 'STICKMAN VS\nA WHOLE GANG'],
     'math': ['SOLVE IT BEFORE\nHE PUNCHES', 'MATH CLASS BUT\nIT\'S A FIGHT', 'WHAT\'S THE\nANSWER?', 'MY KID BEAT THIS.\nCAN YOU?', 'PUNCH THE RIGHT\nANSWER TO WIN'],
     'gems': ['WAIT FOR\nTHE COMBO...', 'THIS IS SO\nSATISFYING', 'NO ADS.\nJUST COMBOS.', 'HOW FAR\nCAN YOU GET?', 'CHAIN REACTION\nINCOMING'],
+    'juice': ['HOW MANY CAN\nYOU SLICE?', 'WAIT FOR THE\nGOLDEN FRUIT...', 'DON\'T HIT\nTHE BOMB', 'THIS IS WAY TOO\nSATISFYING', 'NO ADS.\nJUST JUICE.'],
     'merge': ['CAN YOU MAKE\nA WATERMELON?', 'WAIT FOR THE\nBIG MERGE...', 'ONE MORE\nDROP...', 'WEIRDLY\nSATISFYING', 'NO ADS.\nJUST FRUIT.'],
 }
 # where the player is on screen (fraction of the canvas width), sampled while recording
@@ -109,6 +162,7 @@ TRACK = {
     'math': "(()=>{const g=window.__math&&window.__math.game; return g&&g.p ? (g.p.x+g.p.w/2-g.cam)/960 : .4})()",
     'gems': "0.5",
     'merge': "0.5",
+    'juice': "0.5",
 }
 
 GAME = {
@@ -124,6 +178,9 @@ GAME = {
     'merge': dict(page='merge-fruit.html', name='MERGE FRUIT', bot=BOT_MERGE, scenes=merge_scenes, shape='tall',
                   hide="header,footer,.ag-top,.ag-foot,.seo-static,#overlay", canvas='canvas#jar', url='game.youooo.com/merge-fruit.html',
                   tags='#mergefruit #watermelongame #puzzlegame #satisfying #browsergames'),
+    'juice': dict(page='juice-rush.html', name='JUICE RUSH', bot=BOT_JUICE, scenes=juice_scenes, shape='slim',
+                  hide="header,footer,aside,.ag-about,.jr-rotate,#overlay", canvas='canvas#board', url='game.youooo.com/juice-rush.html',
+                  tags='#fruitgame #slicing #satisfying #mobilegames #browsergames'),
 }
 
 # ---------------------------------------------------------------- local server
@@ -141,7 +198,7 @@ async def record(game, scenes, work, port):
     import time
     from playwright.async_api import async_playwright
     G = GAME[game]
-    vw, vh = {'wide': (1280, 720), 'square': (800, 800), 'tall': (760, 1080)}[G['shape']]
+    vw, vh = {'wide': (1280, 720), 'square': (800, 800), 'tall': (760, 1080), 'slim': (700, 1120)}[G['shape']]
     css = (f"html,body{{margin:0!important;background:#000!important;overflow:hidden!important}} {G['hide']}{{display:none!important}}"
            f" {G['canvas']}{{position:fixed!important;left:0!important;top:0!important;width:{vw}px!important;height:{vh}px!important;z-index:9999!important;max-width:none!important;max-height:none!important}}")
     clips = []
@@ -277,6 +334,8 @@ def main():
             fg = f"[b]crop=w={cw}:h=720:x='{xexpr}':y=0,scale=1080:1350[fg];[bg][fg]overlay=0:340[v0]"
         elif G['shape'] == 'tall':
             fg = "[b]scale=992:1410[fg];[bg][fg]overlay=44:335[v0]"
+        elif G['shape'] == 'slim':
+            fg = "[b]scale=880:1408[fg];[bg][fg]overlay=100:335[v0]"
         else:
             fg = "[b]scale=1080:1080[fg];[bg][fg]overlay=0:420[v0]"
         cta_f = f";[v0][3:v]overlay=0:0:enable='gte(t,{max(0, dur - 2.2):.2f})'[v1]" if last else ";[v0]null[v1]"
@@ -301,10 +360,12 @@ def main():
     hooks = {'ink': ['I built a stickman fighting game with AI 🖋️', 'Parry. Draw. Throw them in the shredder. 👊', 'Can you beat the Editor? 🖋️'],
              'math': ['A math game my kids actually ask to play 🧮', 'Punch the right answer to win 👊', 'Math practice that feels like a video game 🎮'],
              'gems': ['Free match-3 with no ads 💎', 'That satisfying combo feeling 💎', 'How far can you get? 💎'],
+             'juice': ['Swipe. Slice. Juice. 🍉🔪', 'How many fruit can you slice in 60 seconds? 🍉', 'My family asked for a fruit slicing game, so I made one 🍉'],
              'merge': ['Can you grow a watermelon? 🍉', 'The most satisfying puzzle game 🍉', 'Just one more drop... 🍒➡️🍉']}[game]
     ask = {'ink': ['Which boss looks hardest? 👇', 'Rate this combo 1-10 👇', 'Would you play this? 👇'],
            'math': ['Comment the answer 👇', 'How fast can your kid solve it? 👇', 'Too easy or too hard? 👇'],
            'gems': ['How many moves would you need? 👇', 'Rate the combo 1-10 👇', 'Satisfying or not? 👇'],
+           'juice': ['What\'s your best score? 👇', 'Biggest combo you can get? 👇', 'Classic or Rush? 👇'],
            'merge': ['What fruit did you reach? 👇', 'Satisfying or stressful? 👇', 'Best score you can get? 👇']}[game]
     caption = (f"{rng.choice(hooks)}\n{rng.choice(ask)}\n\n{G['name']} is free in your browser, on phone or computer. No download, no sign-up.\n"
                f"▶️ Play: {G['url']} (link in bio)\n\n{G['tags']} #youooogames")
