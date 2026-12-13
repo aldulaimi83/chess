@@ -95,7 +95,9 @@ BOT_JUICE = r"""
   window.__bot = setInterval(()=>{
     const J = window.__jr; if (!J) return;
     if (J.state === 'over' || J.state === 'menu') { J.start(J.game ? J.game.mode : 'rush'); return; }
-    if (J.state !== 'play' || busy) return;
+    if (J.state !== 'play') return;
+    J.game.items = J.game.items.filter(i => i.kind !== 'bomb');  // reels: no bombs on screen (TikTok's filter flags them)
+    if (busy) return;
     const G = J.game, H = J.H, bombs = G.items.filter(i => i.kind === 'bomb');
     const gold = G.items.find(i => i.kind === 'gold' && (i.pinned > 0 || (i.y < H * .5 && i.vy > -250)));
     pid++;
@@ -157,7 +159,7 @@ HOOKS = {
     'ink': ['ONLY 3% BEAT\nTHE FINAL BOSS', 'RATE THIS\nCOMBO 1-10', 'I MADE THIS GAME\nWITH AI. GOOD?', 'THE SHREDDER\nNEVER MISSES', 'WAIT FOR THE\nOVERCLOCK...', 'STICKMAN VS\nA WHOLE GANG'],
     'math': ['SOLVE IT BEFORE\nHE PUNCHES', 'MATH CLASS BUT\nIT\'S A FIGHT', 'WHAT\'S THE\nANSWER?', 'MY KID BEAT THIS.\nCAN YOU?', 'PUNCH THE RIGHT\nANSWER TO WIN'],
     'gems': ['WAIT FOR\nTHE COMBO...', 'THIS IS SO\nSATISFYING', 'NO ADS.\nJUST COMBOS.', 'HOW FAR\nCAN YOU GET?', 'CHAIN REACTION\nINCOMING'],
-    'juice': ['HOW MANY CAN\nYOU SLICE?', 'WAIT FOR THE\nGOLDEN FRUIT...', 'DON\'T HIT\nTHE BOMB', 'THIS IS WAY TOO\nSATISFYING', 'NO ADS.\nJUST JUICE.'],
+    'juice': ['HOW MUCH JUICE\nCAN YOU MAKE?', 'WAIT FOR THE\nGOLDEN FRUIT...', 'THIS IS WAY TOO\nSATISFYING', 'NO ADS.\nJUST JUICE.'],
     'merge': ['CAN YOU MAKE\nA WATERMELON?', 'WAIT FOR THE\nBIG MERGE...', 'ONE MORE\nDROP...', 'WEIRDLY\nSATISFYING', 'NO ADS.\nJUST FRUIT.'],
 }
 # where the player is on screen (fraction of the canvas width), sampled while recording
@@ -184,7 +186,7 @@ GAME = {
                   tags='#mergefruit #watermelongame #puzzlegame #satisfying #browsergames'),
     'juice': dict(page='juice-rush.html', name='JUICE RUSH', bot=BOT_JUICE, scenes=juice_scenes, shape='slim',
                   hide="header,footer,aside,.ag-about,.jr-rotate,#overlay", canvas='canvas#board', url='game.youooo.com/juice-rush.html',
-                  tags='#fruitgame #slicing #satisfying #mobilegames #browsergames'),
+                  tags='#fruitgame #satisfying #casualgames #mobilegames #browsergames'),
 }
 
 # ---------------------------------------------------------------- local server
@@ -366,7 +368,7 @@ def main():
     hooks = {'ink': ['I built a stickman fighting game with AI 🖋️', 'Parry. Draw. Throw them in the shredder. 👊', 'Can you beat the Editor? 🖋️'],
              'math': ['A math game my kids actually ask to play 🧮', 'Punch the right answer to win 👊', 'Math practice that feels like a video game 🎮'],
              'gems': ['Free match-3 with no ads 💎', 'That satisfying combo feeling 💎', 'How far can you get? 💎'],
-             'juice': ['Swipe. Slice. Juice. 🍉🔪', 'How many fruit can you slice in 60 seconds? 🍉', 'My family asked for a fruit slicing game, so I made one 🍉'],
+             'juice': ['Swipe the fruit. Make juice. 🍉🍊', 'How much fruit can you juice in 60 seconds? 🍉', 'My family asked for a fruit swiping game, so I made one 🍉'],
              'merge': ['Can you grow a watermelon? 🍉', 'The most satisfying puzzle game 🍉', 'Just one more drop... 🍒➡️🍉']}[game]
     ask = {'ink': ['Which boss looks hardest? 👇', 'Rate this combo 1-10 👇', 'Would you play this? 👇'],
            'math': ['Comment the answer 👇', 'How fast can your kid solve it? 👇', 'Too easy or too hard? 👇'],
