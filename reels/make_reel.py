@@ -20,6 +20,10 @@ FONT_MARK = os.path.join(HERE, 'assets', 'PermanentMarker-Regular.ttf')
 FONT_BOLD = next((f for f in ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf'] if os.path.exists(f)), None)
 W, H, FPS = 1080, 1920, 30
 GAMES = ['ink', 'math', 'gems', 'merge', 'juice']
+# Daily plan (since Dec 13): the fruit games every day (10x the views), plus one of the others in turn.
+DAILY = ['juice', 'merge']
+ROTATE = ['ink', 'gems', 'math']
+def plan(day): return DAILY + [ROTATE[day % len(ROTATE)]]
 EPOCH = dt.date(2026, 12, 10)
 
 # ---------------------------------------------------------------- bots (run inside the page)
@@ -313,9 +317,11 @@ def ff(*args):
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument('--plan', action='store_true', help="print today's games (one per line) and exit")
     ap.add_argument('--game', choices=GAMES); ap.add_argument('--day', type=int); ap.add_argument('--out', default=os.path.join(SITE, '..', 'reel-out'))
     a = ap.parse_args()
     day = a.day if a.day is not None else (dt.date.today() - EPOCH).days
+    if a.plan: print('\n'.join(plan(day))); return
     game = a.game or GAMES[day % len(GAMES)]
     rng = random.Random(day * 7919 + 17)
     out = os.path.abspath(a.out); work = os.path.join(out, 'work'); shutil.rmtree(work, ignore_errors=True); os.makedirs(work)
