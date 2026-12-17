@@ -6,5 +6,8 @@ a game.youooo.com brand bar and a PLAY FREE call to action in the last 2 seconds
 adds a synth soundtrack, and writes the reel, a smaller upload copy (< 3.8 MB) and a caption file
 to `../reel-out/`.
 
-Options: `--game ink|math|gems`, `--day N` (variety seed), `--out DIR`.
+`--plan` prints today's games: since Dec 17 only the fruit games, Juice Rush and Merge Fruit.
+The other games can still be filmed with `--game`.
+
+Options: `--game ink|math|gems|merge|juice`, `--day N` (variety seed), `--out DIR`.
 Needs Python Playwright, Google Chrome, ffmpeg, Pillow and numpy.

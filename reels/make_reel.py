@@ -20,10 +20,9 @@ FONT_MARK = os.path.join(HERE, 'assets', 'PermanentMarker-Regular.ttf')
 FONT_BOLD = next((f for f in ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf'] if os.path.exists(f)), None)
 W, H, FPS = 1080, 1920, 30
 GAMES = ['ink', 'math', 'gems', 'merge', 'juice']
-# Daily plan (since Dec 13): the fruit games every day (10x the views), plus one of the others in turn.
+# Daily plan (since Dec 17): only the fruit games, which get about 10x the views of the others.
 DAILY = ['juice', 'merge']
-ROTATE = ['ink', 'gems', 'math']
-def plan(day): return DAILY + [ROTATE[day % len(ROTATE)]]
+def plan(day): return list(DAILY)
 EPOCH = dt.date(2026, 12, 10)
 
 # ---------------------------------------------------------------- bots (run inside the page)
