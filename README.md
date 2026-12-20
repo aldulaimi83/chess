@@ -16,6 +16,8 @@ Shared platform code lives in `platform.css` and `platform.js`.
 | Game | Page | Notes |
 | --- | --- | --- |
 | Dominoes | `domino.html` | 2 to 4 players vs computer or online; rules in `domino-engine.js`, rooms in `party-room.js` |
+| Juice Rush VR | `juice-rush-vr.html` | Meta Quest browser (WebXR); `vr/juice.js` on the shared `vr/core.js` |
+| INK RIOT VR | `ink-riot-vr.html` | Meta Quest browser (WebXR); `vr/ink.js`, enemy drawings in `vr/ink-art.js` |
 | Chess | `chess.html` | Engine in `chess-engine.js` (also runs as a Web Worker for the AI) |
 | Checkers | `checkers.html` | Forced captures, multi-jumps, kings, 3 AI levels |
 | Gems Crush | `gems-crush.html` | Match-3 with line gems, bombs, rainbow gems and levels |
@@ -29,3 +31,7 @@ The five classic games share `arcade.css` and `arcade.js` (header, overlays, gen
 ## Never commit secrets
 
 This repository is public and served as a website. `.gitignore` blocks key files (`*.pem`, `*.key`), `.env` files and similar. Keep credentials out of this repo.
+
+## VR games
+
+`vr/three-vr.js` is a trimmed build of three.js 0.187 (MIT). The "Play in VR" button (`vr-button.js`) only appears on devices that support immersive VR.
