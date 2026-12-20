@@ -61,7 +61,7 @@ export class Bits { // juice and ink drops, drawn in one call
 // ---------- The headset ----------
 export function boot(o) { // { build(app), update(app, dt, t), pause(bool), onEnter(), onExit() }
   const canvas = document.getElementById('view'), ui = document.getElementById('ui'), btn = document.getElementById('enter'), msg = document.getElementById('msg');
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { msg.textContent = 'This browser has 3D graphics turned off, so the VR scene can\u2019t show here.'; throw e; }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFoveation(1);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(70, 1, .05, 90); camera.position.set(0, 1.6, .6);
   const app = { renderer, scene, camera, head: V(0, 1.6, 0), headQ: new T.Quaternion(), eye: 1.6, hands: [], inVR: false, t: 0, session: null };

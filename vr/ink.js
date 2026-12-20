@@ -1,6 +1,6 @@
 // INK RIOT VR: Tamer's riot from his own eyes. Punch, guard, parry, duck, draw ink, throw.
-import { T, V, clamp, rand, seeded, store, track, today, tone, noise, canvasTex, Sign, Texts, Bits, boot } from './core.js';
-import { art, SIZE, PAD, TUNES } from './ink-art.js';
+import { T, V, clamp, rand, seeded, store, track, today, tone, noise, canvasTex, Sign, Texts, Bits, boot } from './core.js?v=2';
+import { art, SIZE, PAD, TUNES } from './ink-art.js?v=2';
 const FONT = '"Permanent Marker", Impact, sans-serif', INK = '#111', RED = '#c8141c', CREAM = '#fffaf0';
 const WORLDS = [['THE LINED PAGE', '#f3eee1'], ['GRAPH DISTRICT', '#e9efe2'], ['STAPLE YARDS', '#e8dcc2'], ['SKETCH ALLEY', '#ebe6dd'], ["THE EDITOR'S DESK", '#e6dad0']];
 const FOES = { scribble: { name: 'SCRIBBLE', h: .55, y: .98, hp: 2, spd: 1.9, dmg: 6, wind: .4 }, brute: { name: 'DOODLE BRUTE', h: 2, hp: 14, spd: .8, dmg: 16, wind: .8 }, knight: { name: 'RULER KNIGHT', h: 1.7, hp: 8, spd: 1.05, dmg: 11, wind: .6 }, sniper: { name: 'PENCIL SNIPER', h: 1.6, hp: 4, spd: 1.2, dmg: 10, wind: 1.1, far: 3.4 }, bomber: { name: 'INK BOMBER', h: .72, y: .95, hp: 3, spd: 1.35, dmg: 18, wind: 1.1 } };

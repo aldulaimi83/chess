@@ -1,6 +1,6 @@
 // Juice Rush VR: the same rules as juice-rush.js, with a blade in each hand at a night-market juice stall.
 // Shares XP, level and chosen blade with the normal game. VR scores are kept apart.
-import { T, V, clamp, rand, seeded, store, track, today, tone, noise, canvasTex, Sign, Texts, Bits, boot } from './core.js';
+import { T, V, clamp, rand, seeded, store, track, today, tone, noise, canvasTex, Sign, Texts, Bits, boot } from './core.js?v=2';
 const FONT = 'Inter, system-ui, sans-serif';
 const FRUITS = [
   { id: 'melon', r: .125, skin: '#2f8f3a', flesh: '#ff3b55', rind: '#e9f7c9', juice: '#ff2d4b', seeds: '#1b1b1b', w: 3 }, { id: 'orange', r: .085, skin: '#ff9420', flesh: '#ffa53d', rind: '#fff1d6', juice: '#ff9a1f', seg: 1, leaf: 1, w: 5 },

@@ -1,5 +1,5 @@
 // The INK RIOT cast, drawn by the same code as ink-riot.js (copied from it), turned into paper cutouts for VR.
-import { canvasTex } from './core.js';
+import { canvasTex } from './core.js?v=2';
 let ctx = null, boilK = 0;
 const INK = '#111', RED = '#c8141c';
 const hash = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
