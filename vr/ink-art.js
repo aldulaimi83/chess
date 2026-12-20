@@ -1,5 +1,5 @@
 // The INK RIOT cast, drawn by the same code as ink-riot.js (copied from it), turned into paper cutouts for VR.
-import { canvasTex } from './core.js?v=2';
+import { canvasTex } from './core.js?v=3';
 let ctx = null, boilK = 0;
 const INK = '#111', RED = '#c8141c';
 const hash = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -134,9 +134,10 @@ export const SIZE = { scribble: [20, 28], brute: [46, 72], knight: [30, 58], sni
 export const PAD = 40;
 const BOSS = { eraser: 1, highlighter: 1, stapler: 1, twins: 1, editor: 1 }, cache = {};
 // frame: walk0, walk1, wind, act, hurt, stun. dir: which way the figure faces.
+export function dropArt(type) { Object.keys(cache).forEach((k) => { if (k.startsWith(type)) { cache[k].dispose(); delete cache[k]; } }); }
 export function art(type, frame, dir, twin = 0) {
   const key = type + frame + dir + twin; if (cache[key]) return cache[key];
-  const [w, h] = SIZE[type], k = BOSS[type] ? 3 : 4, cw = Math.round((w + PAD * 2) * k), ch = Math.round((h + PAD * 2) * k);
+  const [w, h] = SIZE[type], k = BOSS[type] ? 4.5 : 6.5, cw = Math.round((w + PAD * 2) * k), ch = Math.round((h + PAD * 2) * k);
   const a = document.createElement('canvas'); a.width = cw; a.height = ch; ctx = a.getContext('2d'); ctx.scale(k, k); ctx.translate(PAD, PAD); boilK = frame === 'walk1' ? 2 : 1;
   const t = { walk0: .05, walk1: .2 }[frame] || .1, flash = frame === 'hurt';
   if (BOSS[type]) drawBoss({ time: .05, rng: Math.random }, { kind: type, x: 0, y: 0, w, h, dir, t, flashT: flash ? 1 : 0, shakeT: 0, stun: frame === 'stun' ? 1 : 0, st: { wind: type === 'highlighter' ? 'lwind' : 'wind', act: type === 'editor' ? 'strike' : 'slash' }[frame] || 'idle', at: frame === 'act' ? 1 : 0, vx: 30, vy: 0, jaw: frame === 'wind' ? 1.6 : 0, rage: twin > 1 ? 1 : 0, twin: twin % 2, name: twin % 2 ? 'RED' : 'BLACK' });

@@ -62,17 +62,17 @@ export class Bits { // juice and ink drops, drawn in one call
 export function boot(o) { // { build(app), update(app, dt, t), pause(bool), onEnter(), onExit() }
   const canvas = document.getElementById('view'), ui = document.getElementById('ui'), btn = document.getElementById('enter'), msg = document.getElementById('msg');
   let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { msg.textContent = 'This browser has 3D graphics turned off, so the VR scene can\u2019t show here.'; throw e; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFoveation(1);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFoveation(o.foveation === undefined ? 1 : o.foveation); if (o.sharp) renderer.xr.setFramebufferScaleFactor(o.sharp);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(70, 1, .05, 90); camera.position.set(0, 1.6, .6);
   const app = { renderer, scene, camera, head: V(0, 1.6, 0), headQ: new T.Quaternion(), eye: 1.6, hands: [], inVR: false, t: 0, session: null };
   const hands = app.hands = [0, 1].map((i) => {
-    const h = { i, side: i ? 'right' : 'left', grip: renderer.xr.getControllerGrip(i), ray: renderer.xr.getController(i), pos: V(), prev: V(), vel: V(), q: new T.Quaternion(), trigger: false, squeeze: false, trigP: false, sqP: false, menuP: false, on: false, bare: false, src: null, fresh: true, _m: false,
+    const h = { i, side: i ? 'right' : 'left', grip: renderer.xr.getControllerGrip(i), ray: renderer.xr.getController(i), pos: V(), prev: V(), vel: V(), q: new T.Quaternion(), trigger: false, squeeze: false, trigP: false, sqP: false, menuP: false, aP: false, _a: false, dir: V(0, 0, -1), on: false, bare: false, src: null, fresh: true, _m: false,
       pulse(s = .5, ms = 40) { try { const g = h.src && h.src.gamepad; const a = g && g.hapticActuators && g.hapticActuators[0]; if (a) a.pulse(s, ms); } catch (e) { /* no rumble */ } } };
     scene.add(h.grip); scene.add(h.ray);
     h.ray.addEventListener('connected', (e) => { h.src = e.data; h.side = e.data.handedness === 'left' ? 'left' : e.data.handedness === 'right' ? 'right' : i ? 'right' : 'left'; h.bare = !!e.data.hand; h.on = true; h.fresh = true; if (o.onHand) o.onHand(h); });
     h.ray.addEventListener('disconnected', () => { h.on = false; h.src = null; h.trigger = h.squeeze = false; });
-    h.ray.addEventListener('selectstart', () => { h.trigger = true; h.trigP = true; if (h.bare) { h.squeeze = true; h.sqP = true; } }); h.ray.addEventListener('selectend', () => { h.trigger = false; if (h.bare) h.squeeze = false; });
-    h.ray.addEventListener('squeezestart', () => { h.squeeze = true; h.sqP = true; }); h.ray.addEventListener('squeezeend', () => { h.squeeze = false; });
+    h.ray.addEventListener('selectstart', () => { if (h.bare) { h.trigger = h.trigP = h.squeeze = h.sqP = true; } }); h.ray.addEventListener('selectend', () => { if (h.bare) h.trigger = h.squeeze = false; });
+    
     return h;
   });
   scene.add(camera); o.build(app);
@@ -86,7 +86,7 @@ export function boot(o) { // { build(app), update(app, dt, t), pause(bool), onEn
   function resize() { if (renderer.xr.isPresenting) return; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   addEventListener('resize', resize); resize();
 
-  let last = 0; const tmp = V();
+  let last = 0; const tmp = V(), rq = new T.Quaternion();
   renderer.setAnimationLoop((ts, frame) => {
     const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; app.t += dt;
     if (frame && renderer.xr.isPresenting) {
@@ -95,12 +95,15 @@ export function boot(o) { // { build(app), update(app, dt, t), pause(bool), onEn
       for (const h of hands) {
         h.prev.copy(h.pos); h.grip.updateMatrixWorld(true); h.grip.getWorldPosition(h.pos); h.grip.getWorldQuaternion(h.q); if (h.fresh) { h.prev.copy(h.pos); h.vel.set(0, 0, 0); h.fresh = false; }
         if (dt > 0) { tmp.copy(h.pos).sub(h.prev).divideScalar(dt); h.vel.lerp(tmp, .55); }
-        const g = h.src && h.src.gamepad, m = !!(g && !h.bare && ((g.buttons[4] && g.buttons[4].pressed) || (g.buttons[5] && g.buttons[5].pressed))); h.menuP = m && !h._m; h._m = m;
+        const g = h.src && h.src.gamepad, m = !!(g && !h.bare && ((g.buttons[4] && g.buttons[4].pressed) || (g.buttons[5] && g.buttons[5].pressed))); h.menuP = m && !h._m; h._m = m; h.dir.set(0, 0, -1).applyQuaternion(h.ray.getWorldQuaternion(rq));
+        if (g && !h.bare) { // read the buttons directly: a light press counts, and nothing is missed
+          const val = (k) => (g.buttons[k] ? Math.max(g.buttons[k].value || 0, g.buttons[k].pressed ? 1 : 0) : 0), tr = val(0) > (h.trigger ? .15 : .3), sq = val(1) > (h.squeeze ? .15 : .3), a = val(4) > .5; if (tr && !h.trigger) h.trigP = true; if (sq && !h.squeeze) h.sqP = true; h.trigger = tr; h.squeeze = sq; h.aP = a && !h._a; h._a = a;
+        }
       }
     }
     const live = !app.session || app.session.visibilityState === 'visible';
     if (live) o.update(app, dt, app.t);
-    hands.forEach((h) => { h.trigP = h.sqP = h.menuP = false; });
+    hands.forEach((h) => { h.trigP = h.sqP = h.menuP = h.aP = false; });
     renderer.render(scene, camera);
   });
 
