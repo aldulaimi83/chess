@@ -3,6 +3,7 @@
   'use strict';
 
   const GAMES = [
+    { id: 'cluck-climb', title: 'Cluck Climb', cat: 'Platformer', tags: ['Multiplayer', 'VR', 'Online'], url: 'cluck-climb.html', badge: 'New', desc: 'Run with your arms, climb the farm, shape-shift into 5 animals and egg-fight with up to 8 players in 3 worlds. Play on Meta Quest, phone or computer.' },
     { id: 'ink-riot', title: 'INK RIOT', cat: 'Arcade', tags: ['Fighting', 'Daily'], url: 'ink-riot.html', badge: 'New', desc: 'Fast stickman fighting in a torn-up notebook city. Parry, draw ink blades and walls, throw enemies into the shredder, beat 5 bosses and the Daily Riot.' },
     { id: 'domino', title: 'Dominoes', cat: 'Strategy', tags: ['Up to 4 Players', 'Online', 'vs Computer'], url: 'domino.html', badge: 'New', desc: 'Dominoes for up to 4 players. Create a room, invite friends with a link, or play the computer. Teams or solo.' },
     { id: 'stickman-odyssey', title: 'Stickman Odyssey', cat: 'Platformer', tags: ['Adventure', 'Yo-yo'], url: 'stickman-odyssey.html', badge: 'New', desc: '20 levels, 5 bosses and sneaky trap floors. Swing with the yo-yo, whistle to reveal secret paths.' },

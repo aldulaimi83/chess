@@ -18,6 +18,7 @@ Shared platform code lives in `platform.css` and `platform.js`.
 | Dominoes | `domino.html` | 2 to 4 players vs computer or online; rules in `domino-engine.js`, rooms in `party-room.js` |
 | Juice Rush VR | `juice-rush-vr.html` | Meta Quest browser (WebXR); `vr/juice.js` on the shared `vr/core.js` |
 | INK RIOT VR | `ink-riot-vr.html` | Meta Quest browser (WebXR); `vr/ink.js`, enemy drawings in `vr/ink-art.js` |
+| Cluck Climb | `cluck-climb.html` | VR, phone and computer together; `vr/cluck.js`, online play in `vr/net.js` (Firebase `rooms/cluck`), voice only in private rooms |
 | Chess | `chess.html` | Engine in `chess-engine.js` (also runs as a Web Worker for the AI) |
 | Checkers | `checkers.html` | Forced captures, multi-jumps, kings, 3 AI levels |
 | Gems Crush | `gems-crush.html` | Match-3 with line gems, bombs, rainbow gems and levels |

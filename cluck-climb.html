@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>Cluck Climb: Free Multiplayer Climbing Game for VR, Phone and Computer | Youooo Games</title>
+  <meta name="description" content="Run with your arms, climb the farm, shape-shift into 5 animals, throw eggs and travel to 3 worlds with up to 8 players. Free on Meta Quest, phones and computers." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://game.youooo.com/cluck-climb.html" />
+  <meta property="og:title" content="Cluck Climb: climb, shape-shift and egg-fight together" />
+  <meta property="og:description" content="Free multiplayer game for Meta Quest, phones and computers. No download." />
+  <meta property="og:image" content="https://game.youooo.com/thumbs/cluck-climb.webp" />
+  <link rel="stylesheet" href="vr/vr.css?v=1" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3c95568bc0b4d2382a4e6c5a51c4242"}'></script>
+  <script src="track.js" defer></script>
+  <style>
+    [hidden] { display: none !important; } #view { touch-action: none; outline: none; } .play { overflow: hidden; } #ui { overflow-y: auto; max-height: 100dvh; } .vr-card { width: min(460px, 100%); padding: 18px; }
+    .vr-card h1 { color: #ffd23d; font-size: 2.1rem; } .vr-card p { margin-bottom: 10px; } .vr-card button { min-height: 48px; padding: 10px; font-size: 1.02rem; } .vr-card button.g { background: #ffffff1f; color: #fff; }
+    .pick { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: center; background: #ffffff12; border-radius: 14px; padding: 8px; margin-bottom: 10px; } .pick button { margin: 0; } .pick b { display: block; line-height: 1.2; } .pick small { color: #cfd2e8; }
+    details { background: #ffffff12; border-radius: 14px; padding: 12px; margin-bottom: 10px; text-align: start; } summary { font-weight: 900; cursor: pointer; } details > div { display: flex; gap: 8px; margin-top: 10px; } details button { margin: 0; } #code { flex: 1; min-width: 0; border: 0; border-radius: 12px; padding: 0 12px; background: #ffffff24; color: #fff; font: 800 1.1rem ui-monospace, monospace; text-transform: uppercase; letter-spacing: .12em; } .chk { display: flex; gap: 10px; align-items: start; margin-top: 12px; font-size: .95rem; } .chk input { width: 22px; height: 22px; flex: none; }
+    .code { font: 900 2.2rem/1.1 ui-monospace, monospace; letter-spacing: .18em; color: #ffd23d; margin: 4px 0 10px; } .safe { font-size: .86rem; }
+    #flat { position: fixed; inset: 0; z-index: 4; pointer-events: none; font-weight: 900; text-shadow: 0 2px 4px #0009; } #top { display: flex; gap: 12px; align-items: center; padding: calc(10px + env(safe-area-inset-top)) 14px; flex-wrap: wrap; } #hearts { color: #ff5a6e; font-size: 1.25rem; letter-spacing: 1px; } #top button { pointer-events: auto; margin-inline-start: auto; border: 0; border-radius: 12px; padding: 10px 14px; background: #1b2238cc; color: #fff; font: 800 .9rem system-ui; } #bMic { margin-inline-start: 0 !important; }
+    #ban { position: absolute; left: 0; right: 0; top: 17%; text-align: center; padding: 0 16px; } #banA { font-size: clamp(1.5rem, 6vw, 2.8rem); color: #ffd23d; line-height: 1.1; } #banB { font-size: 1.05rem; }
+    #pads { position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); display: none; grid-template-columns: 74px 74px; gap: 10px; } @media (pointer: coarse) { #pads { display: grid; } } #pads button { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; width: 74px; height: 74px; border: 0; border-radius: 50%; background: #1b2238b8; color: #fff; font: 900 .86rem system-ui; } #bJump { background: #ff8a1fdd !important; }
+    #stick { position: fixed; width: 112px; height: 112px; margin: -56px; border-radius: 50%; border: 3px solid #fff8; } #knob { position: absolute; inset: 30px; border-radius: 50%; background: #fffc; }
+  </style>
+</head>
+<body class="no-vr">
+  <canvas id="view" tabindex="0" aria-label="Cluck Climb world"></canvas>
+  <div id="ui"><div class="vr-card">
+    <h1>Cluck Climb</h1>
+    <div id="step1">
+      <p>Climb, shape-shift and egg-fight with up to 8 players. VR, phone and computer play together.</p>
+      <div class="pick"><button class="g" type="button" id="sPrev" aria-label="Previous animal">‹</button><div><b id="shapeName"></b><small id="shapePow"></small></div><button class="g" type="button" id="sNext" aria-label="Next animal">›</button></div>
+      <div class="pick" id="shapes" style="grid-template-columns:1fr auto"><div><small>Your name</small><b id="nick"></b></div><button class="g" type="button" id="dice" style="padding:10px 16px">New name</button></div>
+      <button type="button" id="open">Play with everyone</button>
+      <details id="friends"><summary>Play with friends (private room)</summary><div><button type="button" id="make">Create a room</button></div><div><input id="code" maxlength="6" placeholder="CODE" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="g" type="button" id="join" style="width:auto;padding:10px 20px">Join</button></div><label class="chk"><input type="checkbox" id="voice" checked><span>Voice chat. Only people with your room code can hear you, so share it with people you know.</span></label></details>
+      <p class="safe">Open play has no voice and no typing, only silly made-up names.</p>
+    </div>
+    <div id="step2" hidden>
+      <p id="roomInfo"></p><div class="code" id="roomCode" hidden></div>
+      <button type="button" id="enter" hidden>Enter VR</button>
+      <button type="button" id="flatGo">Play on this screen</button>
+      <button class="g" type="button" id="share">Invite a friend</button>
+      <button class="g" type="button" id="leave">Back</button>
+      <p class="safe">VR: push the ground with your hands to run and jump. Clear the space around you.</p>
+    </div>
+    <p id="msg" role="alert"></p>
+  </div></div>
+  <a class="vr-back" href="games.html">← Games</a>
+  <div id="flat" hidden>
+    <div id="top"><span id="hearts"></span><span id="corn"></span><span id="who"></span><button type="button" id="bMenu">Menu</button><button type="button" id="bMic" hidden>Mic on</button></div>
+    <div id="ban" hidden><div id="banA"></div><div id="banB"></div></div>
+    <div id="stick" hidden><div id="knob"></div></div>
+    <div id="pads"><button type="button" id="bShape">ANIMAL</button><button type="button" id="bPunch">BONK</button><button type="button" id="bEgg">EGG</button><button type="button" id="bJump">JUMP</button></div>
+  </div>
+  <script type="module" src="vr/cluck.js?v=1"></script>
+</body>
+</html>
