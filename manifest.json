@@ -19,7 +19,7 @@
     { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Daily Word", "url": "/daily-word.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Dominoes", "url": "/domino.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
     { "name": "Stickman Odyssey", "url": "/stickman-odyssey.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
     { "name": "Chess", "url": "/chess.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
     { "name": "Merge Fruit", "url": "/merge-fruit.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }

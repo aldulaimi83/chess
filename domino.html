@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dominoes Online with Friends, 2 to 4 Players | دومنة | Youooo Games</title>
+  <meta name="description" content="Play dominoes (دومنة) free with up to 4 players. Create a room and invite friends with a link, or play against the computer. Teams or solo, Arabic and English, no signup." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://game.youooo.com/domino.html" />
+  <meta name="theme-color" content="#0d0e1a" />
+  <meta property="og:title" content="Play dominoes with me · العب دومنة وياي" />
+  <meta property="og:description" content="Tap to join the table. Up to 4 players, free, no download and no signup." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://game.youooo.com/thumbs/domino.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="arcade.css?v=6" />
+  <link rel="stylesheet" href="domino.css?v=1" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"VideoGame","name":"Youooo Dominoes","alternateName":"دومنة","url":"https://game.youooo.com/domino.html","description":"Dominoes for 2 to 4 players, online with friends or against the computer.","genre":["Board game","Dominoes"],"gamePlatform":"Web browser","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":4},"inLanguage":["en","ar"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3c95568bc0b4d2382a4e6c5a51c4242"}'></script>
+  <script src="holiday.js?v=2" defer></script>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Youooo Games">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="/install.js?v=1" defer></script>
+  <script src="track.js" defer></script>
+</head>
+<body>
+  <header class="ag-bar">
+    <a class="ag-back" href="index.html" data-t="back">← Games</a>
+    <h1 class="ag-title" data-t="title">Dominoes</h1>
+    <div class="ag-controls dm-ctl">
+      <button class="ag-icon" id="langBtn" type="button">ع</button>
+      <button class="ag-icon" id="soundBtn" type="button"></button>
+      <button class="ag-icon" id="menuBtn" type="button" aria-label="New game">☰</button>
+    </div>
+  </header>
+  <main class="ag-main">
+    <section class="ag-stage dm-stage" id="stage" aria-label="Domino table">
+      <div class="dm-plates" id="plates"></div>
+      <div class="dm-board" id="board"></div>
+      <p class="dm-say" id="say" role="status"></p>
+      <div class="dm-hand" id="hand"></div>
+      <div class="ag-overlay dm-ov" id="overlay" hidden></div>
+    </section>
+    <aside class="ag-side">
+      <div class="ag-card"><h2 data-t="scores">Scores</h2><div id="scores"></div><div class="ag-actions" style="margin-top:14px"><button class="ag-btn" type="button" id="inviteBtn" data-t="invite" hidden></button><button class="ag-btn ghost" type="button" id="newBtn" data-t="newGame">New game</button></div></div>
+      <div class="ag-card"><h2 data-t="howH">How to play</h2><ul id="how"></ul></div>
+      <div class="ag-card"><h2 data-t="more">More games</h2><div class="ag-more"><a href="checkers.html">Checkers</a><a href="chess.html">Chess</a><a href="juice-rush.html">Juice Rush</a><a href="mesopotamia-mahjong.html">Mahjong</a><a href="games.html">All games</a></div></div>
+    </aside>
+  </main>
+  <script src="arcade.js?v=4"></script>
+  <script src="party-room.js?v=1"></script>
+  <script src="domino-engine.js?v=1"></script>
+  <script src="domino.js?v=1"></script>
+</body>
+</html>
