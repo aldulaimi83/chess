@@ -29,7 +29,7 @@
   const BOTS = { en: ['', 'Salim', 'Abbas', 'Nadia'], ar: ['', 'سليم', 'عباس', 'نادية'] };
 
   // ---------- State ----------
-  let G = null, log = [], me = 0, room = null, key = '', sel = null, changed = 0, sentAt = 0, shown = '', panelKey = '', sawStep = -1, timers = [], lobbyIds = null, peek = false;
+  let G = null, log = [], me = 0, room = null, key = '', sel = null, changed = 0, sentAt = 0, shown = '', panelKey = '', sawStep = -1, timers = [], lobbyIds = null, peek = false, handHtml = '';
   const ov = $('overlay');
   const panel = (k, html) => { if (html === null) { panelKey = ''; Arcade.overlay(ov, null); return; } if (panelKey === k + html) return; panelKey = k + html; Arcade.overlay(ov, html); };
   const isPanel = (k) => panelKey.startsWith(k);
@@ -95,7 +95,8 @@
     $('board').innerHTML = boardSvg();
     const mine = G.phase === 'play' && G.turn === me, h = G.hands[me];
     $('hand').className = 'dm-hand' + (h.length > 7 ? ' many' : '');
-    $('hand').innerHTML = h.map((id) => { const ok = mine && G.options(me, id).length; return `<button type="button" data-t="${id}" class="${ok ? 'ok' : mine ? 'no' : ''}${sel === id ? ' sel' : ''}" aria-label="${TILES[id].join('-')}">${upright(id)}</button>`; }).join('');
+    const hh = h.map((id) => { const ok = mine && G.options(me, id).length; return `<button type="button" data-t="${id}" class="${ok ? 'ok' : mine ? 'no' : ''}${sel === id ? ' sel' : ''}" aria-label="${TILES[id].join('-')}">${upright(id)}</button>`; }).join('');
+    if ($('hand').innerHTML === '' || hh !== handHtml) { handHtml = hh; $('hand').innerHTML = hh; } // keep the buttons in place so a background refresh can't swallow a tap
     const own = ev.filter((q) => q.s === me).pop();
     $('say').textContent = (G.phase !== 'play' ? '' : mine ? (sel !== null ? t('pick') : own && own.drew ? t('youDrew')(own.drew) : G.must !== null ? t('must') : t('yourTurn')) : own && own.pass ? t('youPass') : t('turnOf')(nameOf(G.turn))) + (G.n < 4 && G.phase === 'play' ? ` · ${t('pile')}: ${G.pile.length}` : '');
     $('scores').innerHTML = G.scores.map((v, i) => `<div class="dm-score"><span>${esc(sideName(i))}</span><b dir="ltr">${v} / ${G.target}</b></div>`).join('');
