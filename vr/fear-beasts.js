@@ -1,16 +1,16 @@
 // PRIMAL FEAR VR: the creatures. Bodies are posed by code every frame, and the room's host does the thinking for everyone.
 import { T, V, clamp, rand, seeded, canvasTex } from './core.js?v=4';
-import { bake, mtx, plain, glow, GS2, GK, GB, GT, UP, TAU } from './fear-maps.js?v=1';
-const limbG = new T.LatheGeometry([[0, -.5], [.5, -.49], [.6, -.42], [.66, -.2], [.95, .12], [1, .3], [.86, .45], [.5, .5], [0, .505]].map(([x, y]) => new T.Vector2(x, y)), 10), mats = {}; const matOf = (c) => mats[c] || (mats[c] = new T.MeshLambertMaterial({ color: c, map: hide }));
+import { bake, mtx, plain, glow, GS2, GK, GB, GT, UP, TAU } from './fear-maps.js?v=2';
+export const limbG = new T.LatheGeometry([[0, -.5], [.5, -.49], [.6, -.42], [.66, -.2], [.95, .12], [1, .3], [.86, .45], [.5, .5], [0, .505]].map(([x, y]) => new T.Vector2(x, y)), 10), mats = {}; const matOf = (c) => mats[c] || (mats[c] = new T.MeshLambertMaterial({ color: c, map: hide }));
 // skin: blotches, veins and dirt, so light never falls on a plain colour
 const hide = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#b5b0aa'; g.fillRect(0, 0, w, h); const r = seeded(31); for (let i = 0; i < 150; i++) { const x = r() * w, y = r() * h, R = 5 + r() * 26, q = g.createRadialGradient(x, y, 0, x, y, R), c = r() < .65 ? '25,8,6' : '235,220,205'; q.addColorStop(0, `rgba(${c},${.12 + r() * .25})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - R, y - R, R * 2, R * 2); } for (let i = 0; i < 34; i++) { let x = r() * w, y = r() * h; g.strokeStyle = `rgba(45,12,16,${.15 + r() * .25})`; g.lineWidth = .7 + r() * 1.2; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += r() * 26 - 13; y += r() * 30 - 9; g.lineTo(x, y); } g.stroke(); } }); hide.wrapS = hide.wrapT = T.RepeatWrapping;
 const flesh = new T.MeshLambertMaterial({ vertexColors: true, map: hide });
 export const KINDS = [
-  { id: 'STALKER', tip: 'It follows in silence. Look behind you.', walk: 2.1, run: 4.5, reach: 3, skin: '#2b2a2e', hip: 1.3, sh: 2.05, head: 2.42, w: .24, r: .055 },
-  { id: 'SCREAMER', tip: 'If it sees you, everything hears it.', walk: 1.7, run: 3.5, reach: 2.1, skin: '#5d4b44', hip: .85, sh: 1.45, head: 1.72, w: .3, r: .065 },
-  { id: 'CRAWLER', tip: 'Walls, ceilings, vents and trees. Nowhere is too high.', walk: 2.4, run: 4.1, reach: 99, skin: '#54423b', hip: .5, sh: .55, head: .62, w: .3, r: .05, four: 1, vents: 1 },
-  { id: 'MIMIC', tip: 'Not every monkey that calls you is a friend.', walk: 1.5, run: 4, reach: 2, skin: '#38261c', hip: .75, sh: 1.2, head: 1.5, w: .27, r: .07 },
-  { id: 'WATCHER', tip: 'Do not stare at it for too long.', walk: 1.2, run: 4.8, reach: 2.7, skin: '#1c1b1f', hip: 1.1, sh: 1.8, head: 2.2, w: .26, r: .05, robe: 1 } ];
+  { id: 'STALKER', tip: 'It follows in silence. Look behind you.', walk: 2.1, run: 5.2, reach: 3, skin: '#2b2a2e', hip: 1.3, sh: 2.05, head: 2.42, w: .24, r: .055 },
+  { id: 'SCREAMER', tip: 'If it sees you, everything hears it.', walk: 1.7, run: 4.1, reach: 2.1, skin: '#5d4b44', hip: .85, sh: 1.45, head: 1.72, w: .3, r: .065 },
+  { id: 'CRAWLER', tip: 'Walls, ceilings, vents and trees. Nowhere is too high.', walk: 2.4, run: 4.8, reach: 99, skin: '#54423b', hip: .5, sh: .55, head: .62, w: .3, r: .05, four: 1, vents: 1 },
+  { id: 'MIMIC', tip: 'Not every monkey that calls you is a friend.', walk: 1.5, run: 4.7, reach: 2, skin: '#38261c', hip: .75, sh: 1.2, head: 1.5, w: .27, r: .07 },
+  { id: 'WATCHER', tip: 'Do not stare at it for too long.', walk: 1.2, run: 5.5, reach: 2.7, skin: '#1c1b1f', hip: 1.1, sh: 1.8, head: 2.2, w: .26, r: .05, robe: 1 } ];
 const ball = (c, x, y, z, a, b, d, rx = 0, rz = 0) => [GS2, c, mtx(x, y, z, rx, 0, rz, a, b, d)], spike = (c, x, y, z, r, h, rx = 0, rz = 0) => [GK, c, mtx(x, y, z, rx, 0, rz, r, h, r)];
 function teeth(y, z, w, n, h, up, c = '#d8cfae') { const o = []; for (let i = 0; i < n; i++) { const a = (i / (n - 1) - .5) * 2; o.push(spike(c, a * w, y, z + a * a * .05, .014, h * (.7 + ((i * 7) % 5) * .12), up ? 0 : Math.PI)); } return o; }
 const HEAD = [ // looking down -z

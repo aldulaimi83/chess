@@ -24,7 +24,7 @@ export class Net {
   }
   drop(id) { const p = this.players.get(id); if (!p) return; this.players.delete(id); if (this.voice) this.voice.close(id); if (this.on.gone) this.on.gone(p); }
   // about 7 updates a second while others are here, a slow heartbeat when you are alone
-  send(make) { if (!this.code || !this.up) return; const n = performance.now(); if (n - this.sent < (this.players.size ? 140 : 1500)) return; this.sent = n; this.last = `${this.seq = (this.seq + 1) % 1000},${make()}`; set(this.r(`p/${this.id}/s`), this.last).catch(() => {}); }
+  send(make) { if (!this.code || !this.up) return; const n = performance.now(); if (n - this.sent < (this.players.size ? (this.on.rate || 140) : 1500)) return; this.sent = n; this.last = `${this.seq = (this.seq + 1) % 1000},${make()}`; set(this.r(`p/${this.id}/s`), this.last).catch(() => {}); }
   event(k, d) { if (!this.code || !this.up) return; const e = push(this.r('e'), { f: this.id, t: serverTimestamp(), k, d }); setTimeout(() => remove(e).catch(() => {}), 5000); }
   leave() { this.unsub.forEach((f) => f()); this.unsub = []; clearInterval(this.beat); if (this.voice) this.voice.stop(); this.voice = null; [...this.players.keys()].forEach((k) => this.drop(k)); if (this.code) { remove(this.r('p/' + this.id)).catch(() => {}); if (this.priv) remove(this.r('v/' + this.id)).catch(() => {}); } this.code = null; }
   async startVoice(ctx) { if (!this.priv) return false; const v = new Voice(this, ctx); await v.open(); this.voice = v; return true; }

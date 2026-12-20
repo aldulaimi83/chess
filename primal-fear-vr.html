@@ -40,29 +40,26 @@
       <button type="button" id="open">Play with everyone</button>
       <details id="friends"><summary>Play with friends (private room)</summary><div><button type="button" id="make">Create a room</button></div><div><input id="code" maxlength="6" placeholder="CODE" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="g" type="button" id="join" style="width:auto;padding:10px 20px">Join</button></div><label class="chk"><input type="checkbox" id="voice" checked><span>Voice chat that fades with distance. Only people with your room code can hear you, so share it with people you know.</span></label></details>
       <div class="pick" style="grid-template-columns:1fr auto"><div><small>Your name</small><b id="nick"></b></div><button class="g" type="button" id="dice" style="padding:10px 16px">New name</button></div>
-      <button class="g" type="button" id="toShop">Fur, hats and badges</button>
       <label class="chk"><input type="checkbox" id="soft"><span>Softer scares: fade to black, no face in your face.</span></label>
       <p class="safe" style="margin-top:12px">Scary game with sudden loud sounds. No blood. Best for ages 12 and up. Headphones help. Open rooms have no voice and no typing.</p>
     </div>
     <div id="step2" hidden>
       <p id="roomInfo"></p><div class="code" id="roomCode" hidden></div>
-      <div id="pick"><label>Mode<select id="selMode"></select></label><small id="modeD"></small><label>Place<select id="selMap"></select></label><label>Difficulty<select id="selHard"></select></label></div>
       <button type="button" id="enter" hidden>Enter VR</button>
       <button type="button" id="flatGo">Play on this screen</button>
       <button class="g" type="button" id="share">Invite a friend</button>
       <button class="g" type="button" id="leave">Back</button>
-      <details><summary>How to play</summary><p style="margin-top:10px"><b>VR:</b> push the ground and walls with your hands. Grip holds on. Trigger turns your light on and off. A or X calls your friends. Hold a generator to start it.</p><p><b>Computer:</b> WASD, mouse to look, Space to jump and climb, Shift to run, C to creep, L for light, E to use, Q to call.</p><p><b>To hide:</b> get in a locker, vent or mine cart, light off, and stay still.</p></details>
+      <details><summary>How to play</summary><p style="margin-top:10px"><b>VR:</b> push the ground and walls with your hands. Grip holds on. Trigger turns your light on and off. A or X calls your friends. Hold a generator to start it.</p><p><b>Computer:</b> WASD, mouse to look, Space to jump and climb, Shift to run, C to creep, L for light, E to use buttons and generators, Q to call.</p><p><b>The hut:</b> you start in a safe hut. Change the mode on the computer, the map on the board and your look in the store next door. Walk out to start. The beeper on your wrist gets faster and louder when something is close.</p><p><b>To hide:</b> get in a locker, vent or mine cart, light off, and stay still.</p></details>
     </div>
-    <div id="shop" hidden><p id="coins"></p><div class="grid" id="furs"></div><div class="grid" id="hats"></div><p id="badges"></p><button class="g" type="button" id="shopBack">Back</button></div>
     <p id="msg" role="alert"></p>
   </div></div>
   <a class="vr-back" href="games.html">← Games</a>
   <div id="flat" hidden>
     <div id="top"><span id="hearts"></span><span id="stat"></span><span id="who"></span><button type="button" id="bMenu">Menu</button><button type="button" id="bMic" hidden>Mic on</button></div>
-    <div id="ban" hidden><div id="banA"></div><div id="banB"></div></div><button type="button" id="bGo" hidden>Start the round</button><div id="hid" hidden>HIDDEN</div><div id="tip" hidden>Hold E or USE to start the generator</div><div id="prog" hidden><div id="bar"></div></div>
+    <div id="ban" hidden><div id="banA"></div><div id="banB"></div></div><div id="hid" hidden>HIDDEN</div><div id="tip" hidden>Hold E or USE to start the generator</div><div id="prog" hidden><div id="bar"></div></div>
     <div id="stick" hidden><div id="knob"></div></div>
     <div id="pads"><button type="button" id="bLight">LIGHT</button><button type="button" id="bUse">USE</button><button type="button" id="bRun">RUN</button><button type="button" id="bJump">CLIMB</button></div>
   </div>
-  <script type="module" src="vr/fear.js?v=1"></script>
+  <script type="module" src="vr/fear.js?v=2"></script>
 </body>
 </html>

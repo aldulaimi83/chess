@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Online play check</title><body style="font:18px system-ui;padding:20px"><h1>Online play check</h1><pre id="o">Checking…</pre>
 <script type="module">
-import { Net } from './net.js?v=2';
+import { Net } from './net.js?v=3';
 const G = new URLSearchParams(location.search).get('g') === 'fear' ? 'fear' : 'cluck', o = document.getElementById('o'), say = (s) => { o.textContent += '\n' + s; }, wait = (t) => new Promise((r) => setTimeout(r, t));
 try {
   let seen = 0, got = 0; const h = (a) => ({ state() { seen++; }, gone() {}, event(e) { if (a && e.k === 'bell') got++; } });
