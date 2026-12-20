@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Online play check</title><body style="font:18px system-ui;padding:20px"><h1>Online play check</h1><pre id="o">Checking…</pre>
+<script type="module">
+import { Net } from './net.js?v=1';
+const o = document.getElementById('o'), say = (s) => { o.textContent += '\n' + s; }, wait = (t) => new Promise((r) => setTimeout(r, t));
+try {
+  let seen = 0, got = 0; const h = (a) => ({ state() { seen++; }, gone() {}, event(e) { if (a && e.k === 'bell') got++; } });
+  const a = new Net('cluck', h(true)), b = new Net('cluck', h(false)); const c = await a.create(); say('Private room made: ' + a.code); await b.joinCode(a.code); say('Second player joined: ' + b.code);
+  for (let i = 0; i < 12; i++) { a.send(() => '0,0,0,94,900,0,0,0,0,0,0,0,0,0,1,0,0'); b.send(() => '0,1,0,94,900,0,0,0,0,0,0,0,0,0,2,0,0'); await wait(150); }
+  b.event('bell', [0]); await wait(1500); say('Position updates received: ' + seen); say('Events received: ' + got); say('Players in room: ' + (await a.count(a.code))); await b.leave(); await a.leave(); say(seen && got ? 'ONLINE PLAY WORKS' : 'PROBLEM: no updates'); } catch (e) { say('PROBLEM: ' + e.message); }
+</script>
