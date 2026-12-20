@@ -3,6 +3,7 @@
   'use strict';
 
   const GAMES = [
+    { id: 'iq-challenge', title: 'IQ Challenge', cat: 'Puzzle', tags: ['Brain test', 'Arabic & English', 'Challenge friends'], url: 'iq-challenge.html', badge: 'New', desc: '30 puzzles in 20 minutes, like a real IQ test: patterns, numbers, shapes, logic and memory. Free results right away, a picture to share, and a link to challenge a friend. English and Arabic.' },
     { id: 'primal-fear-vr', title: 'Primal Fear VR', cat: 'Adventure', tags: ['Multiplayer', 'VR', 'Horror', 'Online'], url: 'primal-fear-vr.html', badge: 'New', desc: 'Run and climb with your hands while five creatures hunt you by sight and sound. Story, escape, survival, infection and hide and seek, alone or with up to 8 players. Play on Meta Quest, phone or computer.' },
     { id: 'cluck-climb', title: 'Cluck Climb', cat: 'Platformer', tags: ['Multiplayer', 'VR', 'Online'], url: 'cluck-climb.html', badge: 'New', desc: 'Run with your arms, climb the farm, shape-shift into 5 animals and egg-fight with up to 8 players in 3 worlds. Play on Meta Quest, phone or computer.' },
     { id: 'ink-riot', title: 'INK RIOT', cat: 'Arcade', tags: ['Fighting', 'Daily'], url: 'ink-riot.html', badge: 'New', desc: 'Fast stickman fighting in a torn-up notebook city. Parry, draw ink blades and walls, throw enemies into the shredder, beat 5 bosses and the Daily Riot.' },

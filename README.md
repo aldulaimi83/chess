@@ -16,6 +16,7 @@ Shared platform code lives in `platform.css` and `platform.js`.
 | Game | Page | Notes |
 | --- | --- | --- |
 | Dominoes | `domino.html` | 2 to 4 players vs computer or online; rules in `domino-engine.js`, rooms in `party-room.js` |
+| IQ Challenge | `iq-challenge.html` | 30 generated puzzles, English and Arabic; `iq-engine.js` builds and checks questions from a seed, `iq.js` runs the test, result picture and challenge links; anonymous score counts in Firebase `rooms/iq/STATS/p` |
 | Juice Rush VR | `juice-rush-vr.html` | Meta Quest browser (WebXR); `vr/juice.js` on the shared `vr/core.js` |
 | INK RIOT VR | `ink-riot-vr.html` | Meta Quest browser (WebXR); `vr/ink.js`, enemy drawings in `vr/ink-art.js` |
 | Cluck Climb | `cluck-climb.html` | VR, phone and computer together; `vr/cluck.js`, online play in `vr/net.js` (Firebase `rooms/cluck`), voice only in private rooms |
