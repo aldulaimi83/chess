@@ -17,7 +17,7 @@ export class Net {
   hello() { const me = this.r('p/' + this.id); onDisconnect(me).remove(); update(me, { t: serverTimestamp(), s: this.last || '' }).catch(() => {}); if (this.priv) onDisconnect(this.r('v/' + this.id)).remove(); }
   async join(code, priv) {
     this.leave(); this.code = code; this.priv = priv; this.born = Date.now(); this.hello();
-    const upd = (s) => { const id = s.key, v = s.val(); if (id === this.id || !v || typeof v.s !== 'string' || v.s.length > 220) return; let p = this.players.get(id); if (!p) { p = { id, s: '', at: 0 }; this.players.set(id, p); } if (v.s !== p.s) { p.s = v.s; p.at = performance.now(); if (v.s && this.on.state) this.on.state(p, v.s.split(',')); } };
+    const upd = (s) => { const id = s.key, v = s.val(); if (id === this.id || !v || typeof v.s !== 'string' || v.s.length > 320) return; let p = this.players.get(id); if (!p) { p = { id, s: '', at: 0 }; this.players.set(id, p); } if (v.s !== p.s) { p.s = v.s; p.at = performance.now(); if (v.s && this.on.state) this.on.state(p, v.s.split(',')); } };
     const list = this.r('p'); this.unsub.push(onValue(list, (s) => { s.forEach(upd); }), onChildRemoved(list, (s) => this.drop(s.key)));
     this.unsub.push(onChildAdded(query(this.r('e'), limitToLast(12)), (s) => { const e = s.val(); if (e && e.f !== this.id && Date.now() - this.born > 1500 && Math.abs(this.now() - (e.t || 0)) < 6000 && this.on.event) this.on.event(e); }));
     this.beat = setInterval(() => { update(this.r('p/' + this.id), { t: serverTimestamp() }).catch(() => {}); const n = performance.now(); this.players.forEach((p) => { if (n - p.at > 9000) this.drop(p.id); }); }, 5000); return this;

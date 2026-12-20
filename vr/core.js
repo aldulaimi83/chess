@@ -1,6 +1,6 @@
 // Shared VR engine for the Youooo VR games (Meta Quest browser, WebXR).
 // Handles the headset session, both hands or controllers, sound, signs, floating text and particles.
-import * as T from './three-vr.js';
+import * as T from './three-vr.js?v=2';
 export { T };
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
