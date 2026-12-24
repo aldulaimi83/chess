@@ -66,7 +66,7 @@ export function boot(o) { // { build(app), update(app, dt, t), pause(bool), onEn
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(70, 1, .05, 90); camera.position.set(0, 1.6, .6);
   const app = { renderer, scene, camera, head: V(0, 1.6, 0), headQ: new T.Quaternion(), eye: 1.6, hands: [], inVR: false, t: 0, session: null };
   const hands = app.hands = [0, 1].map((i) => {
-    const h = { i, side: i ? 'right' : 'left', grip: renderer.xr.getControllerGrip(i), ray: renderer.xr.getController(i), pos: V(), prev: V(), vel: V(), q: new T.Quaternion(), trigger: false, squeeze: false, trigP: false, sqP: false, menuP: false, aP: false, _a: false, dir: V(0, 0, -1), on: false, bare: false, src: null, fresh: true, _m: false,
+    const h = { i, side: i ? 'right' : 'left', grip: renderer.xr.getControllerGrip(i), ray: renderer.xr.getController(i), pos: V(), prev: V(), vel: V(), q: new T.Quaternion(), trigger: false, squeeze: false, trigP: false, sqP: false, menuP: false, aP: false, _a: false, dir: V(0, 0, -1), on: false, bare: false, src: null, fresh: true, _m: false, seen: false, jp: V(), jq: new T.Quaternion(),
       pulse(s = .5, ms = 40) { try { const g = h.src && h.src.gamepad; const a = g && g.hapticActuators && g.hapticActuators[0]; if (a) a.pulse(s, ms); } catch (e) { /* no rumble */ } } };
     scene.add(h.grip); scene.add(h.ray);
     h.ray.addEventListener('connected', (e) => { h.src = e.data; h.side = e.data.handedness === 'left' ? 'left' : e.data.handedness === 'right' ? 'right' : i ? 'right' : 'left'; h.bare = !!e.data.hand; h.on = true; h.fresh = true; if (o.onHand) o.onHand(h); });
@@ -86,16 +86,23 @@ export function boot(o) { // { build(app), update(app, dt, t), pause(bool), onEn
   function resize() { if (renderer.xr.isPresenting) return; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   addEventListener('resize', resize); resize();
 
-  let last = 0; const tmp = V(), rq = new T.Quaternion();
+  let last = 0; const tmp = V(), rq = new T.Quaternion(), jx = V(), jy = V(), jz = V(), jm = new T.Matrix4();
+  function readJoints(h, frame) { // palm position and pointing direction from the knuckles: steady with an open hand or a fist
+    const hand = h.src && h.src.hand; if (!hand) return false; const ref = renderer.xr.getReferenceSpace(); if (h.jsrc !== hand) { h.jsrc = hand; h.js = [...hand.values()]; h.jmat = new Float32Array(400); h.jrad = new Float32Array(25).fill(.009); }
+    try { if (!frame.fillPoses(h.js, ref, h.jmat)) return false; if (frame.fillJointRadii) frame.fillJointRadii(h.js, h.jrad); } catch (e) { return false; }
+    const at = (v, i) => v.set(h.jmat[i * 16 + 12], h.jmat[i * 16 + 13], h.jmat[i * 16 + 14]); at(h.jp, 0); at(jz, 11).sub(h.jp); const len = jz.length(); if (!(len > .02 && len < .3)) return false; h.jp.addScaledVector(jz, .8);
+    jz.multiplyScalar(-1 / len); at(jy, 6); at(jx, 21); jy.sub(jx); jx.crossVectors(jy, jz); if (jx.lengthSq() < 1e-8) return false; jx.normalize(); jy.crossVectors(jz, jx); h.jq.setFromRotationMatrix(jm.makeBasis(jx, jy, jz)); return true;
+  }
   renderer.setAnimationLoop((ts, frame) => {
     const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; app.t += dt;
     if (frame && renderer.xr.isPresenting) {
       if (needAlign && --needAlign === 0) { if (!base) base = renderer.xr.getReferenceSpace(); align(frame); }
       const p = frame.getViewerPose(renderer.xr.getReferenceSpace()); if (p) { const a = p.transform; app.head.set(a.position.x, a.position.y, a.position.z); app.headQ.set(a.orientation.x, a.orientation.y, a.orientation.z, a.orientation.w); }
       for (const h of hands) {
-        h.prev.copy(h.pos); h.grip.updateMatrixWorld(true); h.grip.getWorldPosition(h.pos); h.grip.getWorldQuaternion(h.q); if (h.fresh) { h.prev.copy(h.pos); h.vel.set(0, 0, 0); h.fresh = false; }
+        const joints = !!(o.joints && h.bare); h.seen = joints ? h.on && readJoints(h, frame) : h.on; if (joints && !h.seen) { h.fresh = true; h.menuP = h._m = false; continue; } // games that ask for joints get real finger data, and know when a hand is out of sight
+        h.prev.copy(h.pos); if (joints) { h.pos.copy(h.jp); h.q.copy(h.jq); } else { h.grip.updateMatrixWorld(true); h.grip.getWorldPosition(h.pos); h.grip.getWorldQuaternion(h.q); } if (h.fresh) { h.prev.copy(h.pos); h.vel.set(0, 0, 0); h.fresh = false; }
         if (dt > 0) { tmp.copy(h.pos).sub(h.prev).divideScalar(dt); h.vel.lerp(tmp, .55); }
-        const g = h.src && h.src.gamepad, m = !!(g && !h.bare && ((g.buttons[4] && g.buttons[4].pressed) || (g.buttons[5] && g.buttons[5].pressed))); h.menuP = m && !h._m; h._m = m; h.dir.set(0, 0, -1).applyQuaternion(h.ray.getWorldQuaternion(rq));
+        const g = h.src && h.src.gamepad, m = joints ? !!(g && g.buttons[4] && g.buttons[4].pressed) : !!(g && !h.bare && ((g.buttons[4] && g.buttons[4].pressed) || (g.buttons[5] && g.buttons[5].pressed))); h.menuP = m && !h._m; h._m = m; h.dir.set(0, 0, -1).applyQuaternion(h.ray.getWorldQuaternion(rq));
         if (g && !h.bare) { // read the buttons directly: a light press counts, and nothing is missed
           const val = (k) => (g.buttons[k] ? Math.max(g.buttons[k].value || 0, g.buttons[k].pressed ? 1 : 0) : 0), tr = val(0) > (h.trigger ? .15 : .3), sq = val(1) > (h.squeeze ? .15 : .3), a = val(4) > .5; if (tr && !h.trigger) h.trigP = true; if (sq && !h.squeeze) h.sqP = true; h.trigger = tr; h.squeeze = sq; h.aP = a && !h._a; h._a = a;
         }
