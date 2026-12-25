@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DUM TEK VR: Free Hand-Tracking Rhythm Game for Meta Quest | Youooo Games</title>
+  <meta name="description" content="Hit, slash, clap and drum to five original Arabic electronic tracks with your bare hands. A free hand-tracking rhythm game for Meta Quest. No controllers, no download." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://game.youooo.com/dumtek-vr.html" />
+  <meta property="og:title" content="DUM TEK: drum with your bare hands in VR" />
+  <meta property="og:description" content="Ride a flying carpet and drum to five original tracks. Free on Meta Quest, no controllers." />
+  <meta property="og:image" content="https://game.youooo.com/thumbs/dumtek-vr.webp" />
+  <link rel="stylesheet" href="vr/vr.css?v=1" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3c95568bc0b4d2382a4e6c5a51c4242"}'></script>
+  <script src="track.js" defer></script>
+  <style>#view { touch-action: none; } .vr-card { background: #0e0b2ae6; } .vr-card h1 { color: #ffe0a0; } .vr-card button { background: linear-gradient(#ffe0a0, #ffb86a); } .vr-card .g { background: #ffffff1f; color: #fff; } #quit { position: fixed; z-index: 3; top: 14px; left: 14px; padding: 10px 14px; border: 0; border-radius: 12px; background: #000a; color: #fff; font: 700 1rem Inter, system-ui, sans-serif; } #quit[hidden] { display: none; }</style>
+</head>
+<body class="no-vr">
+  <canvas id="view" aria-label="DUM TEK"></canvas>
+  <div id="ui"><div class="vr-card">
+    <h1>DUM TEK</h1>
+    <p>Ride a flying carpet through a midnight city and drum with your bare hands. <b>Dum</b> is the deep hit, <b>tek</b> is the sharp one.</p>
+    <p class="need">Made for a VR headset. On a Meta Quest, open this page in the Browser app.</p>
+    <button id="enter" type="button" hidden>Play in VR</button>
+    <button id="flatGo" class="g" type="button">Try it on this screen</button>
+    <p id="msg" role="alert"></p>
+    <ul><li><b>Left hand hits turquoise, right hand hits gold.</b> Swing the way the arrow points.</li><li>Hit the big drum with both hands. Clap when the ring closes. Follow the ribbons.</li><li>Five original songs, four levels. On Easy you can't lose.</li><li>No controllers needed. To leave a song, hold your palms together above your head.</li><li>Clear some space around you.</li></ul>
+  </div></div>
+  <button id="quit" type="button" hidden>← Menu</button>
+  <a class="vr-back" href="games.html">← Games</a>
+  <script type="module" src="vr/dumtek.js?v=1"></script>
+</body>
+</html>

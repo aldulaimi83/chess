@@ -3,6 +3,7 @@
   'use strict';
 
   const GAMES = [
+    { id: 'dumtek-vr', title: 'DUM TEK', cat: 'Arcade', tags: ['VR', 'Hand tracking', 'Rhythm', 'Music'], url: 'dumtek-vr.html', badge: 'New', desc: 'Ride a flying carpet and drum with your bare hands. Hit, slash and clap to five original Arabic electronic tracks on four levels. No controllers: Meta Quest, phone or computer.' },
     { id: 'starcradle-vr', title: 'Starcradle', cat: 'Arcade', tags: ['VR', 'Hand tracking', 'Music', 'All ages'], url: 'starcradle-vr.html', badge: 'New', desc: 'Five strings of light between your ten fingers. Bounce sleepy stars home, wake five giants made of night sky, and hear the song you played. Bare hands on Meta Quest, or try it on a phone or computer.' },
     { id: 'iq-challenge', title: 'IQ Challenge', cat: 'Puzzle', tags: ['Brain test', 'Arabic & English', 'Challenge friends'], url: 'iq-challenge.html', badge: 'New', desc: '30 puzzles in 20 minutes, like a real IQ test: patterns, numbers, shapes, logic and memory. Free results right away, a picture to share, and a link to challenge a friend. English and Arabic.' },
     { id: 'primal-fear-vr', title: 'Primal Fear VR', cat: 'Adventure', tags: ['Multiplayer', 'VR', 'Horror', 'Online'], url: 'primal-fear-vr.html', badge: 'New', desc: 'Run and climb with your hands while five creatures hunt you by sight and sound. Story, escape, survival, infection and hide and seek, alone or with up to 8 players. Play on Meta Quest, phone or computer.' },
