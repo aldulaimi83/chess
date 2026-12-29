@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3c95568bc0b4d2382a4e6c5a51c4242"}'></script>
   <script src="track.js" defer></script>
-  <style>#view { touch-action: none; } .vr-card { background: #0e0b2ae6; } .vr-card h1 { color: #ffe0a0; } .vr-card button { background: linear-gradient(#ffe0a0, #ffb86a); } .vr-card .g { background: #ffffff1f; color: #fff; } #quit { position: fixed; z-index: 3; top: 14px; left: 14px; padding: 10px 14px; border: 0; border-radius: 12px; background: #000a; color: #fff; font: 700 1rem Inter, system-ui, sans-serif; } #quit[hidden] { display: none; }</style>
+  <style>#view { touch-action: none; } .vr-card { background: #0e0b2ae6; } .vr-card h1 { color: #ffe0a0; } .vr-card button { background: linear-gradient(#ffe0a0, #ffb86a); } .vr-card .g { background: #ffffff1f; color: #fff; } #quit { position: fixed; z-index: 3; top: 14px; left: 14px; padding: 10px 14px; border: 0; border-radius: 12px; background: #000a; color: #fff; font: 700 1rem Inter, system-ui, sans-serif; } #quit[hidden] { display: none; } #band { position: fixed; z-index: 3; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; border-radius: 16px; background: #0e0b2acc; } #band[hidden] { display: none; } #band button { border: 0; border-radius: 11px; padding: 10px 14px; min-height: 44px; background: #ffffff1f; color: #fff; font: 800 .95rem Inter, system-ui, sans-serif; } #band button[aria-pressed=true] { background: linear-gradient(#ffe0a0, #ffb86a); color: #1a1430; } #band [hidden] { display: none; }</style>
 </head>
 <body class="no-vr">
   <canvas id="view" aria-label="Starcradle"></canvas>
@@ -25,10 +25,11 @@
     <button id="enter" type="button" hidden>Play in VR</button>
     <button id="flatGo" class="g" type="button">Try it on this screen</button>
     <p id="msg" role="alert"></p>
-    <ul><li><b>Touch your fingertips together, then pull them apart.</b> Five strings appear.</li><li>Bounce each star 3 times and it flies home. Tilt your hands to steer.</li><li>Clap to lift every falling star. Shake off the Hushlings.</li><li>No controllers needed. Play sitting or standing.</li></ul>
+    <ul><li><b>Touch your fingertips together, then pull them apart.</b> Five strings appear.</li><li>Bounce each star 3 times and it flies home. Tilt your hands to steer.</li><li>Clap to lift every falling star. Shake off the Hushlings.</li><li><b>New: the Music Room.</b> A real piano, drum set and xylophone you play with your bare hands.</li><li>No controllers needed. Play sitting or standing.</li></ul>
   </div></div>
   <button id="quit" type="button" hidden>← Menu</button>
+  <div id="band" hidden><button type="button" data-i="piano">Piano</button><button type="button" data-i="drums">Drums</button><button type="button" data-i="xylo">Xylophone</button><button type="button" id="pedal">Pedal</button></div>
   <a class="vr-back" href="games.html">← Games</a>
-  <script type="module" src="vr/cradle.js?v=1"></script>
+  <script type="module" src="vr/cradle.js?v=2"></script>
 </body>
 </html>
