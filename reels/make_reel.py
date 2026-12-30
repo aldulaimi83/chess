@@ -19,10 +19,19 @@ SITE = os.path.dirname(HERE)
 FONT_MARK = os.path.join(HERE, 'assets', 'PermanentMarker-Regular.ttf')
 FONT_BOLD = next((f for f in ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf'] if os.path.exists(f)), None)
 W, H, FPS = 1080, 1920, 30
-GAMES = ['ink', 'math', 'gems', 'merge', 'juice']
-# Daily plan (since Dec 17): only the fruit games, which get about 10x the views of the others.
-DAILY = ['juice', 'merge']
-def plan(day): return list(DAILY)
+GAMES = ['ink', 'math', 'gems', 'merge', 'juice', 'snake', 'chess', 'checkers']
+# Daily plan (Ahmed, Dec 30 2026): two different games a day, no fruit games, no VR games.
+# Round-robin over ROTATION: every game comes back every 3 days, the same pair every 15 days,
+# and the 3 days of a round never repeat a game.
+ROTATION = ['ink', 'snake', 'chess', 'math', 'gems', 'checkers']
+def _pairs(items):
+    a, out = list(items), []
+    for _ in range(len(a) - 1):
+        out += [(a[i], a[-1 - i]) for i in range(len(a) // 2)]
+        a = [a[0], a[-1]] + a[1:-1]
+    return out
+PAIRS = _pairs(ROTATION)
+def plan(day): return list(PAIRS[day % len(PAIRS)])
 EPOCH = dt.date(2026, 12, 10)
 
 # ---------------------------------------------------------------- bots (run inside the page)
@@ -127,6 +136,67 @@ BOT_JUICE = r"""
 })();
 """
 
+BOT_SNAKE = r"""
+(function(){
+  const S = window.__snake, N = 20; let lastHead = '';
+  const DIRS = {up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]};
+  const key = (x,y) => x+','+y;
+  function blocked(body){ const b = new Set(body.slice(0, -1).map(p => key(p.x,p.y))); return b; }
+  function flood(sx, sy, b){ const seen = new Set([key(sx,sy)]), q = [[sx,sy]]; while(q.length){ const [x,y] = q.shift();
+    for (const d of Object.values(DIRS)) { const nx=x+d[0], ny=y+d[1], k=key(nx,ny); if(nx<0||ny<0||nx>=N||ny>=N||b.has(k)||seen.has(k)) continue; seen.add(k); q.push([nx,ny]); } } return seen.size; }
+  function bfs(sx, sy, tx, ty, b){ const prev = new Map([[key(sx,sy), null]]), q = [[sx,sy]];
+    while(q.length){ const [x,y] = q.shift(); if (x===tx && y===ty) break;
+      for (const [nm,d] of Object.entries(DIRS)) { const nx=x+d[0], ny=y+d[1], k=key(nx,ny); if(nx<0||ny<0||nx>=N||ny>=N||b.has(k)||prev.has(k)) continue; prev.set(k, [x,y,nm]); q.push([nx,ny]); } }
+    let k = key(tx,ty); if (!prev.has(k)) return null; let first = null;
+    while (prev.get(k)) { const [x,y,nm] = prev.get(k); first = nm; k = key(x,y); } return first; }
+  window.__bot = setInterval(()=>{
+    if (S.state === 'over') { S.start(); return; }
+    if (S.state !== 'play') return;
+    const sn = S.snake, h = sn[0], hk = key(h.x,h.y); if (hk === lastHead) return; lastHead = hk;
+    const b = blocked(sn), tgt = S.food;
+    const opts = Object.entries(DIRS).map(([nm,d]) => ({nm, x:h.x+d[0], y:h.y+d[1]})).filter(o => o.x>=0&&o.y>=0&&o.x<N&&o.y<N&&!b.has(key(o.x,o.y)));
+    if (!opts.length) return;
+    opts.forEach(o => { const b2 = new Set(b); b2.add(hk); o.room = flood(o.x, o.y, b2); });
+    const want = tgt ? bfs(h.x, h.y, tgt.x, tgt.y, b) : null, safe = sn.length + 2;
+    let pick = opts.find(o => o.nm === want && o.room >= safe);
+    if (!pick) pick = opts.sort((p,q) => q.room - p.room)[0];
+    S.setDir(pick.nm);
+  }, 12);
+})();
+"""
+# a longer snake from the start (the reel is only a few seconds long)
+SNAKE_GROW = r"""(()=>{const s=window.__snake.snake; s.length=0; const m=10;
+  for(let x=m;x>=2;x--) s.push({x,y:m}); for(let x=2;x<=17;x++) s.push({x,y:m+1}); for(let x=17;x>=6;x--) s.push({x,y:m+2});})()"""
+BOT_CHESS = r"""
+(function(){
+  const C = window.__chess, E = window.ChessEngine; let busy = false;
+  window.__bot = setInterval(()=>{
+    if (busy || C.over || C.thinking) return;
+    const r = E.search(C.state, {timeMs: 150, maxDepth: 2, noise: 30}); const m = r && r.move; if (!m) return;
+    busy = true; C.click(m.from);
+    setTimeout(()=>{ C.click(m.to); const pb = document.querySelector('[data-promo="q"],[data-promo="Q"]'); if (pb) pb.click(); busy = false; }, 280);
+  }, 700);
+})();
+"""
+CHESS_START = r"""(()=>{const C=window.__chess,E=window.ChessEngine; C.setCfg({mode:'friend',level:'easy',side:'w'}); C.newGame(false);
+  for(let k=0;k<%d;k++){ if(C.over) break; const m=E.search(C.state,{timeMs:60,maxDepth:2,noise:%d}).move; if(!m) break; C.click(m.from); C.click(m.to);
+    const pb=document.querySelector('[data-promo="q"],[data-promo="Q"]'); if(pb) pb.click(); }})()"""
+BOT_CHECKERS = r"""
+(function(){
+  const K = window.__ck; let busy = false;
+  window.__bot = setInterval(()=>{
+    if (busy || K.over || K.thinking) return;
+    const ms = K.moves(); if (!ms.length) return;
+    const top = Math.max(...ms.map(m => m.caps)); const c = ms.filter(m => m.caps === top);
+    const m = c[Math.floor(Math.random() * c.length)]; busy = true; let i = 0;
+    const st = setInterval(()=>{ K.click(m.path[i]); i++; if (i >= m.path.length) { clearInterval(st); busy = false; } }, 260);
+  }, 750);
+})();
+"""
+CHECKERS_START = r"""(()=>{const K=window.__ck; K.setCfg({mode:'friend',level:'easy',side:'r'}); K.newGame(false);
+  for(let k=0;k<%d;k++){ if(K.over) break; const ms=K.moves(); if(!ms.length) break; const top=Math.max(...ms.map(m=>m.caps)); const c=ms.filter(m=>m.caps===top);
+    const m=c[Math.floor(Math.random()*c.length)]; m.path.forEach(i=>K.click(i)); }})()"""
+
 # ---------------------------------------------------------------- scenes (short, punchy clips)
 OC = "setTimeout(()=>{const g=window.__ink.game; for(let i=0;i<5;i++) window.__ink.spawn('scribble', 200+i*140); g.rage=100; window.__ink.input.rageP=true;}, 500)"
 FLIP = "setTimeout(()=>{const g=window.__ink.game; g.rules={gflip:true,swap:false,mirror:false}; g.ruleName='gflip'; g.ruleT=6; g.banner={title:'RULE REWRITTEN',sub:'GRAVITY IS UPSIDE DOWN',t:2,red:true};}, 700)"
@@ -154,11 +224,24 @@ def gems_scenes(rng):
     lv = rng.sample(list(range(3, 40)), 2)
     return [dict(start=f"window.__gems.startLevel({lv[0]})", pre=2.2, dur=6), dict(start=f"window.__gems.startLevel({lv[1]})", pre=2.2, dur=6)]
 
+def snake_scenes(rng):
+    return [dict(start="window.__snake.start();" + SNAKE_GROW, pre=rng.choice([1.0, 1.5]), dur=6),
+            dict(start="window.__snake.start();" + SNAKE_GROW, pre=rng.choice([8, 10]), dur=6.5)]
+def chess_scenes(rng):
+    a, b = rng.choice([6, 8, 10]), rng.choice([18, 22, 26])
+    return [dict(start=CHESS_START % (a, rng.choice([20, 40])), pre=0.6, dur=6), dict(start=CHESS_START % (b, rng.choice([20, 40])), pre=0.6, dur=6.5)]
+def checkers_scenes(rng):
+    a, b = rng.choice([4, 6, 8]), rng.choice([14, 18, 22])
+    return [dict(start=CHECKERS_START % a, pre=0.6, dur=6), dict(start=CHECKERS_START % b, pre=0.6, dur=6.5)]
+
 HOOKS = {
     'ink': ['ONLY 3% BEAT\nTHE FINAL BOSS', 'RATE THIS\nCOMBO 1-10', 'I MADE THIS GAME\nWITH AI. GOOD?', 'THE SHREDDER\nNEVER MISSES', 'WAIT FOR THE\nOVERCLOCK...', 'STICKMAN VS\nA WHOLE GANG'],
     'math': ['SOLVE IT BEFORE\nHE PUNCHES', 'MATH CLASS BUT\nIT\'S A FIGHT', 'WHAT\'S THE\nANSWER?', 'MY KID BEAT THIS.\nCAN YOU?', 'PUNCH THE RIGHT\nANSWER TO WIN'],
     'gems': ['WAIT FOR\nTHE COMBO...', 'THIS IS SO\nSATISFYING', 'NO ADS.\nJUST COMBOS.', 'HOW FAR\nCAN YOU GET?', 'CHAIN REACTION\nINCOMING'],
     'juice': ['HOW MUCH JUICE\nCAN YOU MAKE?', 'WAIT FOR THE\nGOLDEN FRUIT...', 'THIS IS WAY TOO\nSATISFYING', 'NO ADS.\nJUST JUICE.'],
+    'snake': ['HOW LONG CAN\nYOU GET IT?', 'THE SNAKE\nNEVER STOPS', 'CLASSIC SNAKE.\nNO ADS.', 'ONE WRONG TURN\nAND IT\'S OVER'],
+    'chess': ['WHO WINS\nTHIS ONE?', 'GUESS THE\nNEXT MOVE', 'FREE CHESS.\nNO SIGN-UP.', 'CAN YOU BEAT\nTHE COMPUTER?'],
+    'checkers': ['WATCH THE\nJUMPS...', 'WHO WINS\nTHIS ONE?', 'FREE CHECKERS.\nNO ADS.', 'CAN YOU BEAT\nTHE COMPUTER?'],
     'merge': ['CAN YOU MAKE\nA WATERMELON?', 'WAIT FOR THE\nBIG MERGE...', 'ONE MORE\nDROP...', 'WEIRDLY\nSATISFYING', 'NO ADS.\nJUST FRUIT.'],
 }
 # where the player is on screen (fraction of the canvas width), sampled while recording
@@ -168,6 +251,7 @@ TRACK = {
     'gems': "0.5",
     'merge': "0.5",
     'juice': "0.5",
+    'snake': "0.5", 'chess': "0.5", 'checkers': "0.5",
 }
 
 GAME = {
@@ -186,6 +270,15 @@ GAME = {
     'juice': dict(page='juice-rush.html', name='JUICE RUSH', bot=BOT_JUICE, scenes=juice_scenes, shape='slim',
                   hide="header,footer,aside,.ag-about,.jr-rotate,#overlay", canvas='canvas#board', url='game.youooo.com/juice-rush.html',
                   tags='#fruitgame #satisfying #casualgames #mobilegames #browsergames'),
+    'snake': dict(page='snake.html', name='SNAKE', bot=BOT_SNAKE, scenes=snake_scenes, shape='square',
+                  hide="header,footer,aside,.ag-top,.ag-foot,.seo-static,.ag-about,#overlay,.snake-pad,.ag-toast", canvas='canvas#board', url='game.youooo.com/snake.html',
+                  tags='#snakegame #retrogaming #arcadegames #classicgames #browsergames'),
+    'chess': dict(page='chess.html', name='CHESS', bot=BOT_CHESS, scenes=chess_scenes, shape='square',
+                  hide="header,footer,aside,.ag-top,.ag-foot,.seo-static,.ag-about,#overlay,.ag-toast", canvas='div#board', url='game.youooo.com/chess.html',
+                  tags='#chess #chesspuzzle #boardgames #strategygames #browsergames'),
+    'checkers': dict(page='checkers.html', name='CHECKERS', bot=BOT_CHECKERS, scenes=checkers_scenes, shape='square',
+                     hide="header,footer,aside,.ag-top,.ag-foot,.seo-static,.ag-about,#overlay,.ag-toast", canvas='div#board', url='game.youooo.com/checkers.html',
+                     tags='#checkers #draughts #boardgames #strategygames #browsergames'),
 }
 
 # ---------------------------------------------------------------- local server
@@ -368,11 +461,17 @@ def main():
              'math': ['A math game my kids actually ask to play 🧮', 'Punch the right answer to win 👊', 'Math practice that feels like a video game 🎮'],
              'gems': ['Free match-3 with no ads 💎', 'That satisfying combo feeling 💎', 'How far can you get? 💎'],
              'juice': ['Swipe the fruit. Make juice. 🍉🍊', 'How much fruit can you juice in 60 seconds? 🍉', 'My family asked for a fruit swiping game, so I made one 🍉'],
+             'snake': ['Classic Snake, free and no ads 🐍', 'How long can you make the snake? 🐍', 'The game everyone played on their first phone 🐍'],
+             'chess': ['Free chess in your browser ♟️', 'Play chess against the computer, no sign-up ♟️', 'Quick game of chess? ♟️'],
+             'checkers': ['Free checkers in your browser 🔴⚫', 'Double jump! 🔴⚫', 'Play checkers against the computer or a friend 🔴⚫'],
              'merge': ['Can you grow a watermelon? 🍉', 'The most satisfying puzzle game 🍉', 'Just one more drop... 🍒➡️🍉']}[game]
     ask = {'ink': ['Which boss looks hardest? 👇', 'Rate this combo 1-10 👇', 'Would you play this? 👇'],
            'math': ['Comment the answer 👇', 'How fast can your kid solve it? 👇', 'Too easy or too hard? 👇'],
            'gems': ['How many moves would you need? 👇', 'Rate the combo 1-10 👇', 'Satisfying or not? 👇'],
            'juice': ['What\'s your best score? 👇', 'Biggest combo you can get? 👇', 'Classic or Rush? 👇'],
+           'snake': ['What\'s your high score? 👇', 'Did you play this as a kid? 👇', 'Easy, normal or fast? 👇'],
+           'chess': ['What\'s the best move here? 👇', 'Who wins: white or black? 👇', 'Easy, medium or hard? 👇'],
+           'checkers': ['Who wins this one? 👇', 'Do you always take the jump? 👇', 'Checkers or chess? 👇'],
            'merge': ['What fruit did you reach? 👇', 'Satisfying or stressful? 👇', 'Best score you can get? 👇']}[game]
     caption = (f"{rng.choice(hooks)}\n{rng.choice(ask)}\n\n{G['name']} is free in your browser, on phone or computer. No download, no sign-up.\n"
                f"▶️ Play: {G['url']} (link in bio)\n\n{G['tags']} #youooogames")
