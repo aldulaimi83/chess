@@ -17,21 +17,14 @@ import http.server, socketserver, functools
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
 FONT_MARK = os.path.join(HERE, 'assets', 'PermanentMarker-Regular.ttf')
+FONT_AR = os.path.join(HERE, 'assets', 'Cairo-Black-Arabic.ttf')  # SIL OFL, see assets/Cairo-OFL.txt
 FONT_BOLD = next((f for f in ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf'] if os.path.exists(f)), None)
 W, H, FPS = 1080, 1920, 30
-GAMES = ['ink', 'math', 'gems', 'merge', 'juice', 'snake', 'chess', 'checkers']
+GAMES = ['ink', 'math', 'gems', 'merge', 'juice', 'snake', 'chess', 'checkers', 'domino']
 # Daily plan (Ahmed, Dec 30 2026): two different games a day, no fruit games, no VR games.
-# Round-robin over ROTATION: every game comes back every 3 days, the same pair every 15 days,
-# and the 3 days of a round never repeat a game.
-ROTATION = ['ink', 'snake', 'chess', 'math', 'gems', 'checkers']
-def _pairs(items):
-    a, out = list(items), []
-    for _ in range(len(a) - 1):
-        out += [(a[i], a[-1 - i]) for i in range(len(a) // 2)]
-        a = [a[0], a[-1]] + a[1:-1]
-    return out
-PAIRS = _pairs(ROTATION)
-def plan(day): return list(PAIRS[day % len(PAIRS)])
+# Day d plays ROTATION[d % 7] and ROTATION[(d + 3) % 7]: every game twice a week, never two days running.
+ROTATION = ['ink', 'snake', 'chess', 'domino', 'math', 'gems', 'checkers']
+def plan(day): n = len(ROTATION); return [ROTATION[day % n], ROTATION[(day + 3) % n]]
 EPOCH = dt.date(2026, 12, 10)
 
 # ---------------------------------------------------------------- bots (run inside the page)
@@ -197,6 +190,19 @@ CHECKERS_START = r"""(()=>{const K=window.__ck; K.setCfg({mode:'friend',level:'e
   for(let k=0;k<%d;k++){ if(K.over) break; const ms=K.moves(); if(!ms.length) break; const top=Math.max(...ms.map(m=>m.caps)); const c=ms.filter(m=>m.caps===top);
     const m=c[Math.floor(Math.random()*c.length)]; m.path.forEach(i=>K.click(i)); }})()"""
 
+BOT_DOMINO = r"""
+window.__bot = setInterval(()=>{
+  const D = window.Domino, M = window.__dm, g = window.__dmg; if (!g) return;
+  if (g.phase !== 'play') return;
+  const m = D.bot(g, 'hard'); if (m == null) return; g.apply(m); M.preview(g);
+}, 1000);
+"""
+# a 4-player team game in Arabic; the reel's own table is driven through the page's preview hook
+DOMINO_START = r"""(()=>{ if (document.documentElement.lang !== 'ar') document.getElementById('langBtn').click();
+  const D = window.Domino; const g = D.create(%d, {n: 4, teams: true, target: 100});
+  for (let k = 0; k < %d && g.phase === 'play'; k++) g.apply(D.bot(g, 'hard'));
+  window.__dmg = g; window.__dm.preview(g); })()"""
+
 # ---------------------------------------------------------------- scenes (short, punchy clips)
 OC = "setTimeout(()=>{const g=window.__ink.game; for(let i=0;i<5;i++) window.__ink.spawn('scribble', 200+i*140); g.rage=100; window.__ink.input.rageP=true;}, 500)"
 FLIP = "setTimeout(()=>{const g=window.__ink.game; g.rules={gflip:true,swap:false,mirror:false}; g.ruleName='gflip'; g.ruleT=6; g.banner={title:'RULE REWRITTEN',sub:'GRAVITY IS UPSIDE DOWN',t:2,red:true};}, 700)"
@@ -233,6 +239,10 @@ def chess_scenes(rng):
 def checkers_scenes(rng):
     a, b = rng.choice([4, 6, 8]), rng.choice([14, 18, 22])
     return [dict(start=CHECKERS_START % a, pre=0.6, dur=6), dict(start=CHECKERS_START % b, pre=0.6, dur=6.5)]
+def domino_scenes(rng):
+    seed = rng.randint(1, 10**8)
+    return [dict(start=DOMINO_START % (seed, rng.choice([2, 3, 4])), pre=0.8, dur=6),
+            dict(start=DOMINO_START % (seed, rng.choice([11, 12, 13])), pre=0.8, dur=6.5)]
 
 HOOKS = {
     'ink': ['ONLY 3% BEAT\nTHE FINAL BOSS', 'RATE THIS\nCOMBO 1-10', 'I MADE THIS GAME\nWITH AI. GOOD?', 'THE SHREDDER\nNEVER MISSES', 'WAIT FOR THE\nOVERCLOCK...', 'STICKMAN VS\nA WHOLE GANG'],
@@ -242,6 +252,7 @@ HOOKS = {
     'snake': ['HOW LONG CAN\nYOU GET IT?', 'THE SNAKE\nNEVER STOPS', 'CLASSIC SNAKE.\nNO ADS.', 'ONE WRONG TURN\nAND IT\'S OVER'],
     'chess': ['WHO WINS\nTHIS ONE?', 'GUESS THE\nNEXT MOVE', 'FREE CHESS.\nNO SIGN-UP.', 'CAN YOU BEAT\nTHE COMPUTER?'],
     'checkers': ['WATCH THE\nJUMPS...', 'WHO WINS\nTHIS ONE?', 'FREE CHECKERS.\nNO ADS.', 'CAN YOU BEAT\nTHE COMPUTER?'],
+    'domino': ['دومنة مع أهلك\nحتى لو ببلد ثاني', 'منو يغلب؟\nأربعة لاعبين', 'دومنة أونلاين\nبالمجان'],
     'merge': ['CAN YOU MAKE\nA WATERMELON?', 'WAIT FOR THE\nBIG MERGE...', 'ONE MORE\nDROP...', 'WEIRDLY\nSATISFYING', 'NO ADS.\nJUST FRUIT.'],
 }
 # where the player is on screen (fraction of the canvas width), sampled while recording
@@ -251,7 +262,7 @@ TRACK = {
     'gems': "0.5",
     'merge': "0.5",
     'juice': "0.5",
-    'snake': "0.5", 'chess': "0.5", 'checkers': "0.5",
+    'snake': "0.5", 'chess': "0.5", 'checkers': "0.5", 'domino': "0.5",
 }
 
 GAME = {
@@ -279,6 +290,9 @@ GAME = {
     'checkers': dict(page='checkers.html', name='CHECKERS', bot=BOT_CHECKERS, scenes=checkers_scenes, shape='square',
                      hide="header,footer,aside,.ag-top,.ag-foot,.seo-static,.ag-about,#overlay,.ag-toast", canvas='div#board', url='game.youooo.com/checkers.html',
                      tags='#checkers #draughts #boardgames #strategygames #browsergames'),
+    'domino': dict(page='domino.html', name='DOMINO · دومنة', bot=BOT_DOMINO, scenes=domino_scenes, shape='tall',
+                   hide="header,footer,aside,.ag-top,.ag-foot,.ag-head,.seo-static,.ag-about,#overlay,.ag-toast,.dm-ctl", canvas='section#stage', url='game.youooo.com/domino.html',
+                   tags='#دومنة #دومينو #العراق #ألعاب #youooogames', arabic=True),
 }
 
 # ---------------------------------------------------------------- local server
@@ -337,9 +351,10 @@ def overlay(game, hook, path):
     from PIL import Image, ImageDraw
     PM, IF = _fonts(); G = GAME[game]
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    f = PM(96)
+    from PIL import ImageFont
+    f = ImageFont.truetype(FONT_AR, 104) if G.get('arabic') else PM(96)
     bb = d.multiline_textbbox((0, 0), hook, font=f, align='center', spacing=12, stroke_width=10)
-    d.multiline_text(((W - (bb[2] - bb[0])) / 2 - bb[0], 70), hook, font=f, fill=(255, 255, 255), align='center', spacing=12, stroke_width=10, stroke_fill=(10, 10, 12))
+    d.multiline_text(((W - (bb[2] - bb[0])) / 2 - bb[0], 70 - (25 if G.get('arabic') else 0)), hook, font=f, fill=(255, 255, 255), align='center', spacing=12, stroke_width=10, stroke_fill=(10, 10, 12))
     # brand bar
     d.rounded_rectangle((140, 1745, W - 140, 1845), radius=50, fill=(10, 10, 12, 200))
     t = f"{G['name']}  ·  game.youooo.com"; fb = IF(40); tw = d.textlength(t, font=fb)
@@ -354,10 +369,12 @@ def cta(game, path):
     d.rounded_rectangle((70, 1180, W - 70, 1640), radius=40, fill=(12, 12, 14, 225))
     def c(y, txt, font, fill):
         tw = d.textlength(txt, font=font); d.text(((W - tw) / 2, y), txt, font=font, fill=fill)
-    c(1215, 'PLAY FREE', PM(120), (255, 60, 70))
+    from PIL import ImageFont
+    AR = lambda n: ImageFont.truetype(FONT_AR, n)
+    c(1195 if G.get('arabic') else 1215, 'العب مجاناً' if G.get('arabic') else 'PLAY FREE', AR(118) if G.get('arabic') else PM(120), (255, 60, 70))
     d.rounded_rectangle((120, 1375, W - 120, 1500), radius=30, fill=(243, 238, 225, 255))
     c(1385, 'game.youooo.com', PM(84), (17, 17, 17))
-    c(1540, 'no download · link in bio', IF(44), (233, 228, 218))
+    c(1525 if G.get('arabic') else 1540, 'بدون تحميل، الرابط بالبايو' if G.get('arabic') else 'no download · link in bio', AR(50) if G.get('arabic') else IF(44), (233, 228, 218))
     im.save(path)
 
 def crop_expr(track, src_w, crop_w, dur):
@@ -464,6 +481,7 @@ def main():
              'snake': ['Classic Snake, free and no ads 🐍', 'How long can you make the snake? 🐍', 'The game everyone played on their first phone 🐍'],
              'chess': ['Free chess in your browser ♟️', 'Play chess against the computer, no sign-up ♟️', 'Quick game of chess? ♟️'],
              'checkers': ['Free checkers in your browser 🔴⚫', 'Double jump! 🔴⚫', 'Play checkers against the computer or a friend 🔴⚫'],
+             'domino': [''],
              'merge': ['Can you grow a watermelon? 🍉', 'The most satisfying puzzle game 🍉', 'Just one more drop... 🍒➡️🍉']}[game]
     ask = {'ink': ['Which boss looks hardest? 👇', 'Rate this combo 1-10 👇', 'Would you play this? 👇'],
            'math': ['Comment the answer 👇', 'How fast can your kid solve it? 👇', 'Too easy or too hard? 👇'],
@@ -472,7 +490,16 @@ def main():
            'snake': ['What\'s your high score? 👇', 'Did you play this as a kid? 👇', 'Easy, normal or fast? 👇'],
            'chess': ['What\'s the best move here? 👇', 'Who wins: white or black? 👇', 'Easy, medium or hard? 👇'],
            'checkers': ['Who wins this one? 👇', 'Do you always take the jump? 👇', 'Checkers or chess? 👇'],
+           'domino': [''],
            'merge': ['What fruit did you reach? 👇', 'Satisfying or stressful? 👇', 'Best score you can get? 👇']}[game]
+    if G.get('arabic'):
+        caption = (rng.choice(['دومنة أونلاين مع أهلك وأصدقائك، حتى لو كل واحد ببلد 🎲', 'أربعة لاعبين، فريقين، ودومنة على الطريقة اللي نعرفها 🎲', 'أنا بتكساس وأخوي بالعراق، ونلعب دومنة سوا كل يوم 🎲'])
+                   + "\n" + rng.choice(['سوّي غرفة وابعث الرابط لأهلك 👇', 'منو أحسن لاعب دومنة بعائلتكم؟ 👇', 'تاك لصديق تريد تغلبه 👇'])
+                   + "\n\nمجاناً بالمتصفح، على التلفون أو الكمبيوتر. بدون تحميل وبدون تسجيل.\n"
+                   + f"▶️ العب: {G['url']} (الرابط بالبايو)\n\n{G['tags']}")
+        open(os.path.join(out, f'{game}-caption-{dt.date.today()}.txt'), 'w').write(caption)
+        print(json.dumps({'game': game, 'reel': final, 'upload': small, 'seconds': total, 'caption': caption}, ensure_ascii=False))
+        return
     caption = (f"{rng.choice(hooks)}\n{rng.choice(ask)}\n\n{G['name']} is free in your browser, on phone or computer. No download, no sign-up.\n"
                f"▶️ Play: {G['url']} (link in bio)\n\n{G['tags']} #youooogames")
     open(os.path.join(out, f'{game}-caption-{dt.date.today()}.txt'), 'w').write(caption)
